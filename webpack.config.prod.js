@@ -2,7 +2,7 @@ const { merge } = require('webpack-merge');
 const { EsbuildPlugin } = require('esbuild-loader');
 const baseConfig = require('./webpack.config.base');
 
-const a = merge(baseConfig, {
+module.exports = merge(baseConfig, {
     mode: 'production',
     optimization: {
         minimizer: [
@@ -12,5 +12,3 @@ const a = merge(baseConfig, {
         ],
     },
 });
-console.log(a);
-module.exports = a;
