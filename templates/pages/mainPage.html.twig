@@ -5,6 +5,8 @@
 {% block body %}
 <div id="app"></div>
     <script>
-        window.mountMainPage('#app');
+        window.mountMainPage('#app', {
+            number: {{ number }},
+        });
     </script>
 {% endblock %}

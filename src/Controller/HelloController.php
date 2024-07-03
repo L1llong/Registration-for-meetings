@@ -15,6 +15,6 @@ class HelloController extends AbstractController
     {
         $number = random_int(0, 100);
 
-        return $this->render('pages/mainPage.html.twig');
+        return $this->render('pages/mainPage.html.twig', ['number' => $number]);
     }
 }
