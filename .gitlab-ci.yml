@@ -1,0 +1,18 @@
+stages:
+  - deploy
+
+Build && Deploy sup-project:
+  stage: deploy
+  rules:
+    - if: '($CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev") && ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event")'
+  tags:
+    - student-runner
+  variables:
+    PATH_TO_ROOT_DIRECTORY: /var/www/sup-$CI_COMMIT_BRANCH
+  script:
+    - cd $PATH_TO_ROOT_DIRECTORY
+    - git pull
+    - composer install
+    - pnpm install
+    - pnpm build
+
