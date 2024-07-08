@@ -14,7 +14,7 @@ class User
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $username = null;
+    private ?string $login = null;
 
     #[ORM\Column(length: 255)]
     private ?string $password = null;
@@ -24,14 +24,14 @@ class User
         return $this->id;
     }
 
-    public function getUsername(): ?string
+    public function getLogin(): ?string
     {
-        return $this->username;
+        return $this->login;
     }
 
-    public function setUsername(string $username): static
+    public function setLogin(string $login): static
     {
-        $this->username = $username;
+        $this->login = $login;
 
         return $this;
     }
