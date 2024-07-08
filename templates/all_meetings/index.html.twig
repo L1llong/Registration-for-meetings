@@ -1,0 +1,46 @@
+{# templates/all_meetings/index.html.twig #}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Главная</title>
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+        }
+        th {
+            background-color: #f2f2f2;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+<h1>All Meetings</h1>
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Date</th>
+        <th>Place</th>
+        <th>Status</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for meeting in meetings %}
+        <tr>
+            <td>{{ meeting.id }}</td>
+            <td>{{ meeting.name }}</td>
+            <td>{{ meeting.date }}</td>
+            <td>{{ meeting.place }}</td>
+            <td>{{ meeting.status }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</body>
+</html>
