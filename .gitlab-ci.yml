@@ -15,4 +15,4 @@ Build && Deploy sup-project:
     - composer install
     - pnpm install
     - pnpm build
-
+    - php ./bin/console doctrine:migrations:migrate --no-interaction
