@@ -1,12 +1,24 @@
 <template>
-    <div class="block">
-        Hello from <span>future</span> main page!
-        <img src="../../../assets/img/logo.png" alt="" class="logo__image">
-        <second-level-header></second-level-header>
-    </div>
+    <MainLayout>
+<!--       <div class="block">-->
+<!--            <DefaultHeader :username="props.username"/>-->
+<!--            Hello from <span>future</span> main page!-->
+<!--        </div>-->
+
+<slot>
+    <SecondLevelHeader></SecondLevelHeader>
+</slot>
+    </MainLayout>
 </template>
 
 <script setup>
+import MainLayout from "../../../components/blocks/MainLayout.vue";
+const props = defineProps({
+    username: {
+        type: String,
+        default: () => 'Пользователь'
+    }
+});
 
 import SecondLevelHeader from "../../../components/blocks/SecondLevelHeader.vue";
 </script>
@@ -15,11 +27,11 @@ import SecondLevelHeader from "../../../components/blocks/SecondLevelHeader.vue"
 @import "../../../assets/styles/reset.css";
 
 .block {
-    color: red;
-
+    color: black;
+    width: 100vw;
+    height: 100vh;
     span {
         color: blue;
     }
 }
-
 </style>
