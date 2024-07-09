@@ -1,20 +1,23 @@
 <template>
-    <div class="main-page">
-        Hello World
+    <div class="block">
+        Hello from <span>future</span> main page!
+        <img src="../../../assets/img/logo.png" alt="" class="logo__image">
     </div>
-    <p>{{ props.number }}</p>
 </template>
 
 <script setup>
-const props = defineProps({
-    number: Number,
-});
 
-console.log(props);
 </script>
 
 <style lang="scss" scoped>
-.main-page {
-    font-size: 14px;
+@import "../../../assets/styles/reset.css";
+
+.block {
+    color: red;
+
+    span {
+        color: blue;
+    }
 }
+
 </style>
