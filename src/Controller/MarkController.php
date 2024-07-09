@@ -42,7 +42,8 @@ class MarkController extends AbstractController
                     'id' => $part->getId(),
                     'name' => $personRepository->findBy(["id"=>$part->getPerson()])[0]->getName(),
                     'post' => $personRepository->findBy(["id"=>$part->getPerson()])[0]->getPost(),
-                    'isPresent'=>$part->isPresent()
+                    'isPresent'=>$part->isPresent(),
+                    'isHere'=>$here_id
                 ];
             }
         }
@@ -54,7 +55,8 @@ class MarkController extends AbstractController
                         'id' => $part->getId(),
                         'name' => $personRepository->findBy(["id"=>$part->getPerson()])[0]->getName(),
                         'post' => $personRepository->findBy(["id"=>$part->getPerson()])[0]->getPost(),
-                        'isPresent'=>$part->isPresent()
+                        'isPresent'=>$part->isPresent(),
+                        'isHere'=>$here_id
                     ];
                 }
             }
@@ -63,15 +65,19 @@ class MarkController extends AbstractController
             foreach ($participants as $part) {
                 if (!$part->isPresent())
                     $data[] = [
-                        'position' => $part->getgetPosition(),
+                        'position' => $part->getPosition(),
                         'id' => $part->getId(),
                         'name' => $personRepository->findBy(["id"=>$part->getPerson()])[0]->getName(),
                         'post' => $personRepository->findBy(["id"=>$part->getPerson()])[0]->getPost(),
-                        'isPresent'=>$part->isPresent()
+                        'isPresent'=>$part->isPresent(),
+                        'isHere'=>$here_id
                     ];
             }
         }
-        return $this->json($data);
+//        return $this->json($data);
+        return $this->render('mark/ParticipantList.html.twig',[
+            'data' => $data,
+        ]);
     }
     #[Route('/mark/{participant_id}', name: 'ap_mark')]
     public function EditParticipant(ParticipantRepository $participantRepository, PersonRepository $personRepository, \Symfony\Component\HttpFoundation\Request $request){

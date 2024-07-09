@@ -1,0 +1,48 @@
+<html>
+<head>
+    <title>Главная</title>
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+        }
+        th {
+            background-color: #f2f2f2;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+<h1></h1>
+<table>
+    <thead>
+    <tr>
+        <th>Position</th>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Post</th>
+        <th>isPresent</th>
+        <th>isHere</th>
+
+    </tr>
+    </thead>
+    <tbody>
+    {% for dat in data %}
+        <tr>
+            <td>{{ dat.position }}</td>
+            <td>{{ dat.id }}</td>
+            <td>{{ dat.name }}</td>
+            <td>{{ dat.post }}</td>
+            <td>{{ dat.isPresent }}</td>
+            <td>{{ dat.isHere }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</body>
+</html>
+

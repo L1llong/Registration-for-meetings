@@ -20,9 +20,8 @@ class ParticipantRepository extends ServiceEntityRepository
 
     public function getRowsByColumn($meeting_id)
     {
-        return $this->createQueryBuilder('m')
-            ->innerJoin(Participant::class,'p')
-            ->where("p.meeting = :value")
+        return $this->createQueryBuilder('p')
+            ->andWhere("p.meeting = :value")
             ->setParameter('value', $meeting_id)
             ->getQuery()
             ->getResult();
