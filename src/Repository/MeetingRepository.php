@@ -17,7 +17,7 @@ class MeetingRepository extends ServiceEntityRepository
         parent::__construct($registry, Meeting::class);
     }
 
-    public function getPlannedWeekWeeting()
+    public function getPlannedWeekMeeting()
     {
         $now = (new \DateTime())->setTime(0, 0, 0);
         $datetime = new \DateTime('+7 days');
@@ -34,17 +34,38 @@ class MeetingRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    public function getDraftMeeting()
+    {
+        return $this->createQueryBuilder('m')
+            ->innerJoin('m.status', 's')
+            ->where('s.id = :statusId')
+            ->setParameter('statusId', 2)
+            ->orderBy('m.id', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
 
-//    public function findLastWeekMeetings()
-//    {
-//        $date = new \DateTime('-7 days');
-//        return $this->createQueryBuilder('m')
-//            ->where('m.date >= :date')
-//            ->setParameter('date', $date)
-//            ->orderBy('m.date', 'ASC')
-//            ->getQuery()
-//            ->getResult();
-//    }
+    public function getBasketMeeting()
+    {
+        return $this->createQueryBuilder('m')
+            ->innerJoin('m.status', 's')
+            ->where('s.id = :statusId')
+            ->setParameter('statusId', 3)
+            ->orderBy('m.id', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function getCompletedMeeting()
+    {
+        return $this->createQueryBuilder('m')
+            ->innerJoin('m.status', 's')
+            ->where('s.id = :statusId')
+            ->setParameter('statusId', 4)
+            ->orderBy('m.datetime', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
 
 
     //    /**
