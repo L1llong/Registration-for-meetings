@@ -35,23 +35,38 @@
                     </div>
                 </li>
             </ul>
-
-            <div class="header-sort">
-                <div class="header-sort__item">
-                    |
+<!--            <div class="sort-block">
+                <div class="header-sort">
+                    <div class="header-sort__item">|</div>
+                    <img @click="onSortedItem" src="/js/assets/img/sort.png" alt="" class="header-sort__icon">
+                    <div class="header-sort__item">Фильтр</div>
                 </div>
-                <img src="/js/assets/img/sort.png" alt="" class="header-sort__icon">
-                <div class="header-sort__item">
-                    Фильтр
-                </div>
-
-            </div>
+                <ul class="sort__list sorted" id="sort__list">
+                    <li>Имя</li>
+                    <li>Дата</li>
+                    <li>Статус</li>
+                </ul>
+            </div>-->
         </div>
     </div>
 </template>
 
-<script setup>
-
+<script>
+export default {
+    name: "SecondLevelHeader",
+    methods: {
+        onSortedItem() {
+            const sortWindow = document.getElementById('sort__list');
+            if (sortWindow.classList.contains('sort__list')) {
+                sortWindow.classList.remove('sort__list')
+                sortWindow.classList.add('sort__list-view')
+            } else {
+                sortWindow.classList.remove('sort__list-view')
+                sortWindow.classList.add('sort__list')
+            }
+        }
+    }
+}
 </script>
 
 <style lang="scss">
@@ -84,15 +99,18 @@ body {
     justify-content: space-between;
     font-size: 24px;
 }
-.content__link{
+
+.content__link {
     text-decoration: none;
     color: black;;
 }
+
 .test {
     background-color: #9A41FE;
     color: white;
 }
-.active{
+
+.active {
     color: white;
 }
 
@@ -105,17 +123,39 @@ body {
     font-size: 12px;
     border-radius: 50%;
 }
-.header-sort{
+
+.header-sort {
     display: flex;
     gap: 20px;
     align-items: center;
+    position: relative;
 }
-
+.sort-block{
+    position: relative;
+}
+.sorted{
+    position: absolute;
+    top:20px;
+    left:10px;
+    list-style-type: none;
+}
 .none {
     display: none;
 }
-.header-sort__icon{
+
+.header-sort__icon {
     width: 25px;
     height: 20px;
+}
+
+.sort__list {
+    display: none;
+    list-style-type: none;
+    font-size: 12px;
+    position: absolute;
+}
+
+.sort__list-view {
+    display: block;
 }
 </style>
