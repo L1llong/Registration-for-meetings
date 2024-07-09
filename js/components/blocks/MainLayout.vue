@@ -1,6 +1,9 @@
 <template>
-    <div class="container">
         <DefaultHeader/>
+    <div class="container">
+        <slot>
+
+        </slot>
     </div>
 </template>
 
@@ -11,8 +14,7 @@ import DefaultHeader from "./DefaultHeader.vue";
 <style lang="scss" scoped>
 .container {
     font-size: 14px;
-    margin-left: 40px;
-    margin-right: 40px;
+
     color: black;
 }
 </style>

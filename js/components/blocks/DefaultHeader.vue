@@ -28,12 +28,14 @@ const props = defineProps({
 <style lang="scss" scoped>
 .default-header {
     height: 10%;
-    width: 100%;
+    width: 100vw;
+    border-bottom: solid 1px #dddddd;
     font-size: 24px;
-    box-shadow: 0 5px 5px grey;
     display: grid;
     grid-template-columns: 20% 60% 20%;
-    align-items: center
+    align-items: center;
+    padding: 0 20px;
+
 }
 nav.header-menu {
     display: flex;
