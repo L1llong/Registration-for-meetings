@@ -26,7 +26,7 @@ class Meeting
     private ?string $place = null;
 
     #[ORM\ManyToOne(inversedBy: 'meetings')]
-    private ?status $status = null;
+    private ?Status $status = null;
 
     /**
      * @var Collection<int, MeetingWorkGroup>
