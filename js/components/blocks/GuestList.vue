@@ -3,10 +3,16 @@
         <div class="guest__container">
             <div class="guest__container-layout">
                 <h1>Список гостей</h1>
-                <div class="container__search">
-                    <input v-model="this.search" class="container__search-input" type="text" placeholder="Найти по ФИО">
-                    <img src="/js/assets/img/search.png" alt="">
+                <div class="input__btn-container">
+                    <div class="container__search">
+                        <input v-model="this.search" class="container__search-input" type="text" placeholder="Найти по ФИО">
+                        <img src="/js/assets/img/search.png" alt="">
+                    </div>
+                    <div class="guest__btn">
+                        <button>Добавить нового гостя</button>
+                    </div>
                 </div>
+
             </div>
 
             <div class="guest__container__table">
@@ -26,10 +32,6 @@
             </div>
         </div>
 
-        <div class="guest__btn">
-            <hr>
-            <button>Добавить нового гостя</button>
-        </div>
     </div>
 </template>
 
@@ -83,62 +85,6 @@ export default defineComponent({
                     {id: 2, fullName: 'Петров Алексей Иванович', position: '2-й зам'},
                     {id: 3, fullName: 'Иванова Регина Алексеевна', position: '3-й зам'},
                 ]
-            },
-            {
-                id: 6, fullName: 'Иванов Иван Алексеевич', position: 'Управляющая компания',
-                assintance: [
-                    {id: 1, fullName: 'Петрова Анна Сергеевна', position: '1-й зам'},
-                    {id: 2, fullName: 'Петров Алексей Иванович', position: '2-й зам'},
-                    {id: 3, fullName: 'Иванова Регина Алексеевна', position: '3-й зам'},
-                ]
-            },
-            {
-                id: 1, fullName: 'Иванов Иван Алексеевич', position: 'Управляющая компания',
-                assintance: [
-                    {id: 1, fullName: 'Петрова Анна Сергеевна', position: '1-й зам'},
-                    {id: 2, fullName: 'Петров Алексей Иванович', position: '2-й зам'},
-                    {id: 3, fullName: 'Иванова Регина Алексеевна', position: '3-й зам'},
-                ]
-            },
-            {
-                id: 2, fullName: 'Иванов Иван Алексеевич', position: 'Управляющая компания',
-                assintance: [
-                    {id: 1, fullName: 'Петрова Анна Сергеевна', position: '1-й зам'},
-                    {id: 2, fullName: 'Петров Алексей Иванович', position: '2-й зам'},
-                    {id: 3, fullName: 'Иванова Регина Алексеевна', position: '3-й зам'},
-                ]
-            },
-            {
-                id: 3, fullName: 'Иванов Иван Алексеевич', position: 'Управляющая компания',
-                assintance: [
-                    {id: 1, fullName: 'Петрова Анна Сергеевна', position: '1-й зам'},
-                    {id: 2, fullName: 'Петров Алексей Иванович', position: '2-й зам'},
-                    {id: 3, fullName: 'Иванова Регина Алексеевна', position: '3-й зам'},
-                ]
-            },
-            {
-                id: 4, fullName: 'Иванов Иван Алексеевич', position: 'Управляющая компания',
-                assintance: [
-                    {id: 1, fullName: 'Петрова Анна Сергеевна', position: '1-й зам'},
-                    {id: 2, fullName: 'Петров Алексей Иванович', position: '2-й зам'},
-                    {id: 3, fullName: 'Иванова Регина Алексеевна', position: '3-й зам'},
-                ]
-            },
-            {
-                id: 5, fullName: 'Иванов Иван Алексеевич', position: 'Управляющая компания',
-                assintance: [
-                    {id: 1, fullName: 'Петрова Анна Сергеевна', position: '1-й зам'},
-                    {id: 2, fullName: 'Петров Алексей Иванович', position: '2-й зам'},
-                    {id: 3, fullName: 'Иванова Регина Алексеевна', position: '3-й зам'},
-                ]
-            },
-            {
-                id: 6, fullName: 'Иванов Иван Алексеевич', position: 'Управляющая компания',
-                assintance: [
-                    {id: 1, fullName: 'Петрова Анна Сергеевна', position: '1-й зам'},
-                    {id: 2, fullName: 'Петров Алексей Иванович', position: '2-й зам'},
-                    {id: 3, fullName: 'Иванова Регина Алексеевна', position: '3-й зам'},
-                ]
             }]
 
         const filteredGuests = computed(() => {
@@ -157,8 +103,10 @@ export default defineComponent({
 </script>
 
 <style lang="scss">
-.guest__container{
+.guest__page{
     font-size: 16px;
+}
+.guest__container{
     font-weight: 600;
 
 }
@@ -182,6 +130,7 @@ export default defineComponent({
         height: 100%;
         margin: 0 auto;
         padding: 10px 5px 0 5px;
+        border-color: #CFCED4;
     }
 
     img {
@@ -220,9 +169,20 @@ export default defineComponent({
     border-bottom: none;
 }
 .guest__btn{
-    width: 100%;
-    position: fixed;
-    bottom:0
+& button{
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    background-color: #EFEBF4;
+    color:#3A0078
+}
+
+}
+.input__btn-container{
+    margin: 30px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
 }
 
 </style>
