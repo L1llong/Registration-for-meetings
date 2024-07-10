@@ -4,7 +4,9 @@ namespace App\Repository;
 
 use App\Entity\Participant;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Flex\Response;
 
 /**
  * @extends ServiceEntityRepository<Participant>
@@ -15,6 +17,40 @@ class ParticipantRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Participant::class);
     }
+
+    public function getRowsByColumn($meeting_id)
+    {
+        return $this->createQueryBuilder('p')
+            ->andWhere("p.meeting = :value")
+            ->setParameter('value', $meeting_id)
+            ->getQuery()
+            ->getResult();
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     //    /**
     //     * @return Participant[] Returns an array of Participant objects

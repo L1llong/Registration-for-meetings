@@ -47,4 +47,13 @@ class MainPageController extends AbstractController
             'tab' => $active_tab,
         ]);
     }
+//    #[Route('/main_page/meeting_{id}', name: 'meeting_details.html.twig')]
+//    public function meetingDetails(int $id): Response
+//    {
+//        $participants =
+//        // Логика для отображения деталей собрания
+//        return $this->render('main_page/meeting_details.html.twig', [
+//            'meeting_id' => $id,
+//        ]);
+//    }
 }
