@@ -9,9 +9,9 @@
             </ul>
         </nav>
         <div class="user-menu">
-            <img src="/js/assets/img/user.png" alt="user" class="user-menu__img">
+            <img src="/js/assets/img/User.svg" alt="user" class="user-menu__img">
             <p>{{ props.username }}</p>
-            <img src="/js/assets/img/expand.png" alt="user" class="user-menu__img">
+            <img src="/js/assets/img/Vector.svg" alt="user" class="user-menu__img">
         </div>
     </header>
 </template>
@@ -27,30 +27,40 @@ const props = defineProps({
 
 <style lang="scss" scoped>
 .default-header {
-    height: 10%;
-    width: 100vw;
-    border-bottom: solid 1px #dddddd;
+    height: 92px;
     font-size: 24px;
+    box-shadow: 0 3px 5px grey;
     display: grid;
     grid-template-columns: 20% 60% 20%;
     align-items: center;
-    padding: 0 20px;
-
+    padding-left: 20px;
+    padding-right: 20px;
 }
 nav.header-menu {
     display: flex;
-    justify-content: space-between;
+    margin-left: auto;
+    margin-right: auto;
 }
 nav.header-menu ul {
     display: flex;
     flex-direction: row;
     align-items: center;
+    padding-left: 0;
     gap: 120px;
     li {
         list-style: none;
+        padding: 8px 28px;
+        transition: 0.5s;
+        border-radius: 16px;
         a {
             text-decoration: none;
             color: black;
+        }
+    }
+    li:hover {
+        background-color: #EFEBF4;
+        a {
+            color: #3A0078;
         }
     }
 }
@@ -58,8 +68,14 @@ div.user-menu {
     display: flex;
     flex-direction: row;
     align-items: center;
+    margin-left: auto;
+    margin-right: auto;
 }
 img.user-menu__img {
     width: 24px;
+    margin: 8px;
+}
+img.user-menu__expand {
+    cursor: pointer;
 }
 </style>
