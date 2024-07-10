@@ -4,6 +4,7 @@
 <!--            <DefaultHeader :username="props.username"/>-->
 <!--            Hello from <span>future</span> main page!-->
 <!--        </div>-->
+
     </MainLayout>
 
 </template>
