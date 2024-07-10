@@ -1,20 +1,18 @@
 <template>
-    <div class="main-page">
-        Hello World
-    </div>
-    <p>{{ props.number }}</p>
+    <MainLayout :username="props.username">
+        <slot><SecondLevelHeader></SecondLevelHeader></slot>
+    </MainLayout>
 </template>
 
 <script setup>
+import MainLayout from "../../../components/blocks/MainLayout.vue";
 const props = defineProps({
-    number: Number,
+    username: String,
 });
 
-console.log(props);
+import SecondLevelHeader from "../../../components/blocks/SecondLevelHeader.vue";
 </script>
 
 <style lang="scss" scoped>
-.main-page {
-    font-size: 14px;
-}
+@import "../../../assets/styles/reset.css";
 </style>

@@ -18,6 +18,18 @@ class ParticipantRepository extends ServiceEntityRepository
         parent::__construct($registry, Participant::class);
     }
 
+    public function getParticipantFromMeeting($id)
+    {
+        return $this->createQueryBuilder('p')
+            ->innerJoin('p.person', 'pers')
+            ->innerJoin('p.meeting', 'm')
+            ->innerJoin('p.workGroup', 'wg')
+            ->innerJoin('wg.meetingWorkGroups', 'mwg')
+            ->where('m.id = :meetingId')
+            ->setParameter('meetingId', $id)
+            ->orderBy('mwg.position', 'ASC');
+    }
+
     public function getRowsByColumn($column,$value)
     {
         return $this->createQueryBuilder('par')
@@ -26,30 +38,6 @@ class ParticipantRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
     //    /**
