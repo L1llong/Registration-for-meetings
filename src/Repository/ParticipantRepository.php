@@ -18,11 +18,11 @@ class ParticipantRepository extends ServiceEntityRepository
         parent::__construct($registry, Participant::class);
     }
 
-    public function getRowsByColumn($meeting_id)
+    public function getRowsByColumn($column,$value)
     {
-        return $this->createQueryBuilder('p')
-            ->andWhere("p.meeting = :value")
-            ->setParameter('value', $meeting_id)
+        return $this->createQueryBuilder('par')
+            ->andWhere('par.'.$column.' = :value')
+            ->setParameter('value', $value)
             ->getQuery()
             ->getResult();
     }
