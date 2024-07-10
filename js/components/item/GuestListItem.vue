@@ -9,38 +9,33 @@
             </div>
         </td>
         <td>
-            <img @click="toggleAssistants" :src="ellipsImg" alt="Троеточие" class="row__img">
+            <!--@click= $emit('delete',item.id)-->
+            <img :src="deleteImg" alt="Троеточие" class="row__img">
         </td>
     </tr>
 </template>
 
 <script>
+import { ref, computed } from 'vue'
+
 export default {
-    data() {
-        return {
-            showAssistants: false
-        };
-    },
     props: {
         item: {
             type: Object,
             required: true
         }
     },
-    computed: {
-        arrowImg() {
-            return '/js/assets/img/Vector.svg'
-        },
-        ellipsImg() {
-            return '/js/assets/img/ellips.png';
-        }
-    },
-    methods: {
-        toggleAssistants() {
-            this.showAssistants = !this.showAssistants;
+    setup(props) {
+        const item = props.item
+
+        const deleteImg = computed(() => '/js/assets/img/delete.png')
+
+        return {
+            item,
+            deleteImg
         }
     }
-};
+}
 </script>
 
 <style lang="scss">
@@ -48,14 +43,17 @@ export default {
     font-size: 12px;
 }
 .row__img{
-    width:32px ;
-    height: 32px;
+    width:20px ;
+    height:20px;
+    transition:0.2s;
+    &:hover{
+        width:24px;
+        height: 24px;
+
+    }
 }
 .assistance-list{
     margin-bottom: 5px;
 }
-.guest__list-row:hover{
-    background-color: silver;
-    border-radius: 5px;
-}
+
 </style>

@@ -1,11 +1,5 @@
 <template>
-    <MainLayout>
-<!--        <div class="block">-->
-<!--            <DefaultHeader :username="props.username"/>-->
-<!--            Hello from <span>future</span> main page!-->
-<!--        </div>-->
-
-    </MainLayout>
+    <MainLayout></MainLayout>
 
 </template>
 
