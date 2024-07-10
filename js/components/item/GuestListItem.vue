@@ -1,54 +1,55 @@
 <template>
-<div class="list__item">
-    <div class="list__item-id">
-        {{item.id}}
-    </div>
-    <div class="list__item-fullname">
-        {{item.fullName}}
-    </div>
-    <div class="list__item-position">
-        {{item.position}}
-    </div>
-    <div v-for="assintance in item.assintance" :key="assintance.id" class="list__item-assintance">
+    <div class="list__item">
+        <div class="list__item-checkbox">
+            <input type="checkbox">
+        </div>
+        <div class="list__item-id">
+            {{ item.id }}
+        </div>
+        <div class="list__item-fullname">
+            {{ item.fullName }}
+        </div>
+        <div class="list__item-position">
+            {{ item.position }}
+        </div>
+        <div class="list__item-assintance">
+            <div v-for="assintance in item.assintance" :key="assintance.id" class="list__item-assintance">
+                {{ assintance.fullName }}
+                {{ assintance.position }}
+            </div>
+        </div>
 
+        <div class="list__item-btn">
+            ...
+        </div>
     </div>
-    <div class="list__item-btn">
-
-    </div>
-</div>
 </template>
 
 <script>
-import { defineProps } from 'vue';
+
 
 export default {
-    setup(props) {
-        const {item, prop2} = defineProps({
-            item: {
-                type: Object,
-                default:{id:1, fullName: 'Иванов Иван Алексеевич', position: 'Управляющая компания',
-                    assintance:[
-                        {id:1, fullName: 'Петрова Анна Сергеевна', position: 'Управляющая компания'},
-                        {id:2, fullName: 'Петров Алексей Иванович', position: 'Управляющая компания'},
-                        {id:3, fullName: 'Иванова Регина Алексеевна', position: 'Управляющая компания'},
-                    ]}
-            },
-            prop2: {
-                type: Number,
-                default: 0
-            }
-        });
-
-        // Дополнительная логика компонента
-
+    data() {
         return {
-            item,
-            prop2
-        };
+            id: this.item.id,
+            fullName: this.item.fullName,
+            position: this.item.position,
+            assintance: this.item.assintance
+        }
+    },
+    props: {
+        item: {
+            type: Object,
+            required: true
+        }
     }
 }
 </script>
 
 <style lang="scss">
-
+.list__item {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+}
 </style>

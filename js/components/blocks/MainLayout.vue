@@ -1,11 +1,13 @@
 <template>
     <div class="container">
         <DefaultHeader/>
+        <GuestList></GuestList>
     </div>
 </template>
 
 <script setup>
 import DefaultHeader from "./DefaultHeader.vue";
+import GuestList from "./GuestList.vue";
 </script>
 
 <style lang="scss" scoped>

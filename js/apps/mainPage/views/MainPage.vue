@@ -5,11 +5,13 @@
 <!--            Hello from <span>future</span> main page!-->
 <!--        </div>-->
     </MainLayout>
+
 </template>
 
 <script setup>
 import DefaultHeader from "../../../components/blocks/DefaultHeader.vue";
 import MainLayout from "../../../components/blocks/MainLayout.vue";
+import GuestList from "../../../components/blocks/GuestList.vue";
 const props = defineProps({
     username: {
         type: String,
