@@ -27,7 +27,9 @@ class ParticipantRepository extends ServiceEntityRepository
             ->innerJoin('wg.meetingWorkGroups', 'mwg')
             ->where('m.id = :meetingId')
             ->setParameter('meetingId', $id)
-            ->orderBy('mwg.position', 'ASC');
+            ->orderBy('mwg.position', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 
     public function getRowsByColumn($column,$value)
