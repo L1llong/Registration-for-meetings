@@ -1,6 +1,6 @@
 <template>
     <MainLayout :username="props.username">
-        <slot></slot>
+        <slot><SecondLevelHeader></SecondLevelHeader></slot>
     </MainLayout>
 </template>
 
@@ -10,6 +10,7 @@ const props = defineProps({
     username: String,
 });
 
+import SecondLevelHeader from "../../../components/blocks/SecondLevelHeader.vue";
 </script>
 
 <style lang="scss" scoped>
