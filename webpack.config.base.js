@@ -22,6 +22,12 @@ module.exports = {
                     loader: 'js',
                 },
             },
+
+            {
+                test: /\.(png|svg)$/,
+                type: 'asset',
+            },
+
             {
                 test: /\.vue$/,
                 loader: 'vue-loader',
@@ -57,7 +63,11 @@ module.exports = {
                 ],
             },
         ],
+
     },
+
+
+
     plugins: [
         new VueLoaderPlugin(),
         new EncodingPlugin({

@@ -20,7 +20,8 @@ class Participant
     #[ORM\JoinColumn(nullable: false)]
     private ?Person $person = null;
 
-    #[ORM\ManyToOne(inversedBy: 'participants')]
+    #[ORM\ManyToOne(inversedBy: 'particip
+    ants')]
     #[ORM\JoinColumn(nullable: false)]
     private ?WorkGroup $workGroup = null;
 

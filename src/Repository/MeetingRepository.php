@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Meeting;
+use App\Entity\Status;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -15,6 +16,57 @@ class MeetingRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Meeting::class);
     }
+
+    public function getPlannedWeekMeeting()
+    {
+        $now = (new \DateTime())->setTime(0, 0, 0);
+        $datetime = new \DateTime('+7 days');
+        return $this->createQueryBuilder('m')
+            ->innerJoin('m.status', 's')
+            ->where('m.datetime < :datetime')
+            ->andWhere('m.datetime >= :now')
+            ->andWhere('s.id = :statusId')
+            ->setParameter('datetime', $datetime)
+            ->setParameter('now', $now->format('Y-m-d'))
+            ->setParameter('statusId', 1)
+            ->orderBy('m.datetime', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function getDraftMeeting()
+    {
+        return $this->createQueryBuilder('m')
+            ->innerJoin('m.status', 's')
+            ->where('s.id = :statusId')
+            ->setParameter('statusId', 2)
+            ->orderBy('m.id', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function getBasketMeeting()
+    {
+        return $this->createQueryBuilder('m')
+            ->innerJoin('m.status', 's')
+            ->where('s.id = :statusId')
+            ->setParameter('statusId', 3)
+            ->orderBy('m.id', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function getCompletedMeeting()
+    {
+        return $this->createQueryBuilder('m')
+            ->innerJoin('m.status', 's')
+            ->where('s.id = :statusId')
+            ->setParameter('statusId', 4)
+            ->orderBy('m.datetime', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
 
     //    /**
     //     * @return Meeting[] Returns an array of Meeting objects
