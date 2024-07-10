@@ -18,7 +18,6 @@ class ParticipantRepository extends ServiceEntityRepository
         parent::__construct($registry, Participant::class);
     }
 
-
     public function getParticipantFromMeeting($id)
     {
         return $this->createQueryBuilder('p')
@@ -31,11 +30,11 @@ class ParticipantRepository extends ServiceEntityRepository
             ->orderBy('mwg.position', 'ASC');
     }
 
-    public function getRowsByColumn($meeting_id)
+    public function getRowsByColumn($column,$value)
     {
-        return $this->createQueryBuilder('p')
-            ->andWhere("p.meeting = :value")
-            ->setParameter('value', $meeting_id)
+        return $this->createQueryBuilder('par')
+            ->andWhere('par.'.$column.' = :value')
+            ->setParameter('value', $value)
             ->getQuery()
             ->getResult();
     }
