@@ -2,7 +2,10 @@
 
 namespace App\Controller;
 
+use App\Entity\Person;
+use App\Entity\Participant;
 use App\Repository\MeetingRepository;
+use App\Repository\ParticipantRepository;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -47,13 +50,22 @@ class MainPageController extends AbstractController
             'tab' => $active_tab,
         ]);
     }
-//    #[Route('/main_page/meeting_{id}', name: 'meeting_details.html.twig')]
-//    public function meetingDetails(int $id): Response
-//    {
-//        $participants =
-//        // Логика для отображения деталей собрания
-//        return $this->render('main_page/meeting_details.html.twig', [
-//            'meeting_id' => $id,
-//        ]);
-//    }
+    #[Route('/main_page/meeting_{id}', name: 'meeting_details.html.twig')]
+    public function meetingDetails(int $id, ParticipantRepository $participantRepository): Response
+    {
+        $participants = $participantRepository->getParticipantFromMeeting($id);
+        $data = [];
+        foreach ($participants as $participant) {
+            $data[] = [
+                'id' => $participant->getId(),
+                'name' => $participant->getPerson()->getName(),
+                'post' => $participant->getPerson()->getPost(),
+                'workGroup' => $participant->getWorkGroup()->getName(),
+            ];
+        }
+        return $this->render('main_page/meeting_details.html.twig', [
+            'meeting_id' => $id,
+            'participants' => $data,
+        ]);
+    }
 }
