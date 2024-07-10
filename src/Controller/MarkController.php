@@ -51,7 +51,8 @@ class MarkController extends AbstractController
 
         foreach ($assists as $assist){
             $data[] = [
-                'name' => $personRepository->getRowsByColumn('id',$assist->getAssistant())[0]->getName()
+                'name' => $personRepository->getRowsByColumn('id',$assist->getAssistant())[0]->getName(),
+                'id' => $personRepository->getRowsByColumn('id',$assist->getAssistant())[0]->getId(),
             ];
         }
         return $data;
@@ -62,21 +63,20 @@ class MarkController extends AbstractController
     private function createNotHereForm($assists) : FormInterface {
         return $this->createFormBuilder()
             ->add('reason', ChoiceType::class, [
-                'reasons' => ['Отпуск','Командировка','Болен','Другое']
+                'choices' => ['Отпуск','Командировка','Болен','Другое']
             ])
-
             ->add('date', DateType::class, [
                 'widget' => 'single_text'
             ])
             ->add('cityChoice',ChoiceType::class, [
-                'city' => ['Москва','Санкт-Петербург','Альметьевск']
+                'choices' => ['Москва','Санкт-Петербург','Альметьевск']
             ])
             ->add('cityText',TextType::class)
             ->add('anotherReason',ChoiceType::class, [
-                'reasons' => ['Согласовано','Согласовано с руководством','Нет варианта']
+                'choices' => ['Согласовано','Согласовано с руководством','Нет варианта']
             ])
             ->add('assistant', ChoiceType::class, [
-                'assistans'=>$assists
+                'choices'=>$assists
             ])
             ->add('comment',TextType::class)
             ->getForm();
@@ -139,12 +139,7 @@ class MarkController extends AbstractController
         return $this->render('mark/ParticipantList.html.twig',[
             'data' => $data,
         ]);
-
-
-
     }
-
-
 
 
 
@@ -152,25 +147,32 @@ class MarkController extends AbstractController
     #[Route('/mark/{participant_id}', name: 'ap_mark')]
     public function EditParticipant(ParticipantRepository $participantRepository, PersonRepository $personRepository, AssistanceRepository $assistanceRepository,\Symfony\Component\HttpFoundation\Request $request):Response{
         $participant_id = $request->query->get('participant_id');
-        $person_id = $participantRepository->getRowsByColumn('id',  $participant_id)[0]->getPerson();
+        $participant = $participantRepository->getRowsByColumn('id',$participant_id);
+        $person_id = 0;
+        foreach($participant as $part){
+            $person_id = $part -> getPerson();
+        }
+
         $assists = $this->giveMeAssistans($person_id, $assistanceRepository, $personRepository);
 
-        $participant = $participantRepository->getRowsByColumn('id',$participant_id)[0];
+
         $markForm = $this->createNotHereForm($assists);
         $markForm->handleRequest($request);
 
         if($markForm->isSubmitted() and $markForm->isValid()){
             $data = $markForm->getData();
-            $participant;
+            $participant->setReason($data['anotherReason']);
+            $participant->setDate($data['date']);
+            $participant->setCity($data['cityChoice']);
+            $participant->setCity($data['cityText']);
+            $participant->isPresent(true);
+            $participant->setAssistant($data['assists']);
+            $participant->setComment($data['comment']);
 
         }
-
-
-
-
-
-
-        return json('helo');
+        return $this->render('mark/EditParticipant.html.twig',[
+            'mark_form' =>$markForm->createView()
+        ]);
     }
 
 }
