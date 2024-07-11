@@ -1,5 +1,10 @@
 <template>
     <MainLayout :username="props.username">
+        <ConfirmModal
+            v-show="confirmModalIsOpen"
+            @cancel="confirmModalIsOpen = false"
+            @confirm="deleteTemplate"
+        />
         <div class="templates-container">
             <h1>Список шаблонов</h1>
             <div class="templates-container__row-container">
@@ -26,6 +31,7 @@
 import { defineProps, ref } from 'vue';
 import MainLayout from "../../../components/blocks/MainLayout.vue";
 import MeetingTable from "../../../components/blocks/MeetingTable.vue";
+import ConfirmModal from "../../../components/blocks/ConfirmModal.vue";
 
 const props = defineProps({
     username: String,
@@ -36,9 +42,17 @@ const props = defineProps({
 });
 const search = ref('');
 const templates = ref([...props.templates]);
+let templateToBeDeleted = ref();
+let confirmModalIsOpen = ref(false);
 
 const onDelete = (id) => {
-    const index = templates.value.findIndex((item) => item.id === id);
+    confirmModalIsOpen.value = true;
+    templateToBeDeleted.value = id;
+}
+
+const deleteTemplate = () => {
+    const index = templates.value.findIndex((item) => item.id === templateToBeDeleted.value);
+    confirmModalIsOpen.value = false;
     if (index !== -1) {
         templates.value.splice(index, 1);
     }
