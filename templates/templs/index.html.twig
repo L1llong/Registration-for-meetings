@@ -1,60 +1,17 @@
 {% extends 'base.html.twig' %}
-
-{% block title %}Шаблоны{% endblock %}
-
+{% block javascripts %}
+    <script type="text/javascript" src="{{ asset('templatesPage.bundle.js') }}"></script>
+{% endblock %}
 {% block body %}
-<style>
-    table {
-        width: 100%;
-        border-collapse: collapse;
-    }
-    th, td {
-        border: 1px solid #ddd;
-        padding: 8px;
-    }
-    th {
-        background-color: #ffffff;
-        text-align: left;
-    }
-    tbody tr {
-        cursor: pointer; /* Изменение курсора при наведении */
-    }
-</style>
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const rows = document.querySelectorAll('tbody tr');
-        rows.forEach(row => {
-            row.addEventListener('click', function() {
-                const href = this.getAttribute('data-href');
-                if (href) {
-                    window.location.href = href;
-                }
-            });
+    <div id="app"></div>
+    <script>
+        window.mountTemplatesPage('#app', {
+            username: 'Test Name',
+            templates:
+                [
+                    {id:1, name: 'Совещание', place: 'Кабмин', date: '01.07.2024', start: '12:00', guest_count: '45'},
+                    {id:2, name: 'Собрание', place: 'Коридор', date: '02.07.2024', start: '12:00', guest_count: '3'}
+                ]
         });
-    });
-</script>
-<body>
-<table>
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Name</th>
-        <th>Date</th>
-        <th>Place</th>
-        <th>Status</th>
-    </tr>
-    </thead>
-    <tbody>
-    {% for meeting in meetings %}
-        <tr data-href="{{ path('templs_meeting_details', {'id': meeting.id}) }}">
-            <td>{{ meeting.id }}</td>
-            <td>{{ meeting.name }}</td>
-            <td>{{ meeting.date }}</td>
-            <td>{{ meeting.place }}</td>
-            <td>{{ meeting.status }}</td>
-        </tr>
-    {% endfor %}
-    </tbody>
-</table>
-
+    </script>
 {% endblock %}
