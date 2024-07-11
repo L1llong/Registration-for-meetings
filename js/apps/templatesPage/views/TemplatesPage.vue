@@ -15,6 +15,7 @@
                 <MeetingTable
                     :templates="templates"
                     :search="search"
+                    @delete="onDelete"
                 />
             </div>
         </div>
@@ -34,6 +35,14 @@ const props = defineProps({
     }
 });
 const search = ref('');
+const templates = ref([...props.templates]);
+
+const onDelete = (id) => {
+    const index = templates.value.findIndex((item) => item.id === id);
+    if (index !== -1) {
+        templates.value.splice(index, 1);
+    }
+}
 </script>
 
 <style lang="scss" scoped>

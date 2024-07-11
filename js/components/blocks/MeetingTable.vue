@@ -19,10 +19,10 @@
             <td>{{ template.name }}</td>
             <td>{{ template.place }}</td>
             <td>{{ template.date }}</td>
-            <td>{{ template.time }}</td>
+            <td>{{ template.start }}</td>
             <td>{{ template.guest_count }}</td>
             <td><img src="/js/assets/img/edit.svg" alt="edit"></td>
-            <td>
+            <td @click="emit('delete', template.id)">
                 <img src="/js/assets/img/delete.svg" alt="delete">
             </td>
         </tr>
@@ -31,7 +31,7 @@
 </template>
 
 <script setup>
-import { defineProps, ref, computed } from 'vue';
+import { defineProps, computed } from 'vue';
 
 const props = defineProps({
     templates: {
@@ -44,7 +44,9 @@ const props = defineProps({
     }
 });
 
-const templates = ref([...props.templates]);
+const emit = defineEmits(['delete']);
+
+const templates = computed(() => props.templates);
 
 const filteredTemplates = computed(() => {
     if (props.search === '') {
