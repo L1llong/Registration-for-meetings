@@ -1,20 +1,60 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello TemplsController!{% endblock %}
+{% block title %}Шаблоны{% endblock %}
 
 {% block body %}
 <style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    th, td {
+        border: 1px solid #ddd;
+        padding: 8px;
+    }
+    th {
+        background-color: #ffffff;
+        text-align: left;
+    }
+    tbody tr {
+        cursor: pointer; /* Изменение курсора при наведении */
+    }
 </style>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const rows = document.querySelectorAll('tbody tr');
+        rows.forEach(row => {
+            row.addEventListener('click', function() {
+                const href = this.getAttribute('data-href');
+                if (href) {
+                    window.location.href = href;
+                }
+            });
+        });
+    });
+</script>
+<body>
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Date</th>
+        <th>Place</th>
+        <th>Status</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for meeting in meetings %}
+        <tr data-href="{{ path('templs_meeting_details', {'id': meeting.id}) }}">
+            <td>{{ meeting.id }}</td>
+            <td>{{ meeting.name }}</td>
+            <td>{{ meeting.date }}</td>
+            <td>{{ meeting.place }}</td>
+            <td>{{ meeting.status }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
-
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>/var/www/biktimirova/src/Controller/TemplsController.php</code></li>
-        <li>Your template at <code>/var/www/biktimirova/templates/templs/index.html.twig</code></li>
-    </ul>
-</div>
 {% endblock %}

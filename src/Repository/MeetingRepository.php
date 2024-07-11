@@ -34,34 +34,12 @@ class MeetingRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-    public function getDraftMeeting()
+    public function getMeetings(int $status)
     {
         return $this->createQueryBuilder('m')
             ->innerJoin('m.status', 's')
             ->where('s.id = :statusId')
-            ->setParameter('statusId', 2)
-            ->orderBy('m.id', 'DESC')
-            ->getQuery()
-            ->getResult();
-    }
-
-    public function getBasketMeeting()
-    {
-        return $this->createQueryBuilder('m')
-            ->innerJoin('m.status', 's')
-            ->where('s.id = :statusId')
-            ->setParameter('statusId', 3)
-            ->orderBy('m.id', 'DESC')
-            ->getQuery()
-            ->getResult();
-    }
-
-    public function getCompletedMeeting()
-    {
-        return $this->createQueryBuilder('m')
-            ->innerJoin('m.status', 's')
-            ->where('s.id = :statusId')
-            ->setParameter('statusId', 4)
+            ->setParameter('statusId', $status)
             ->orderBy('m.datetime', 'DESC')
             ->getQuery()
             ->getResult();
