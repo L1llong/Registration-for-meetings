@@ -32,25 +32,15 @@ export default {
     color: black;
     font-size: 16px;
     font-weight: 600;
+    li{
+        list-style-type: none;
+    }
+    ul{
+        padding: 0;
+    }
 }
 
-.guest-list-container {
-    width: 80%;
-    margin: 0 auto;
-}
 
-.guest-list {
-    width: 100%;
-    margin: 0 auto;
-    border-collapse: separate;
-    border-spacing: 0 10px;
-}
-li{
-    list-style-type: none;
-}
-ul{
-    padding: 0;
-}
 .guest-list th {
     color: #666;
     text-align: left;
