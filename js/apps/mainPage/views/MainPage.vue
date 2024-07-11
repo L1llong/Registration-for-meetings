@@ -1,132 +1,47 @@
 <template>
     <MainLayout>
         <div class="block--conteiner">
-            <slot>
-                <div class="main">
-                    <aside>
-                        <h1>Шаблоны</h1>
-                    </aside>
-                    <div class="main__content">
-                        <h1>Создание собрания</h1>
+            <div class="main">
+                <aside>
+                    <h1>Шаблоны</h1>
+                </aside>
+                <div class="main__content">
+                    <h1>Создание собрания</h1>
+                    <div class="main__content--container">
+                        <BasicInfoForm/>
+                        <ParticipantsList/>
+                    </div>
+                    <div class="main__footer">
+                        <div class="main__footer__checkboxes">
+                            <div class="checkbox">
+                                <input type="checkbox" name="шаблон" id="">
+                                <label for="vehicle3"> Шаблон</label>
 
-                        <div class="main__content--container">
-                            <div class="main__content--basic">
-                                <div class="main__content--basicHeader" @click="toggleForm" style="cursor: pointer">
-                                    <h2>Основная информация</h2>
-                                    <img :class="{ rotated: isFormVisible }" src="/js/assets/img/Vector.svg" alt=""
-                                         style="margin-left: 10px">
-                                </div>
-                                <transition name="slide">
-
-                                    <form v-if="isFormVisible">
-                                        <div v-for="(input, index) in inputs" :key="index">
-                                            <label :for="input.id">{{ input.label }}</label>
-                                            <input
-                                                :type="input.type"
-                                                :id="input.id"
-                                                :name="input.name"
-                                                v-if="input.isVisible"
-                                                v-model="input.value"
-                                                @keydown.enter="hideInputAndShowText(input)"
-                                            >
-                                            <span v-if="!input.isVisible"
-                                                  @dblclick="showInputAgain(input)">{{ input.value }}</span>
-                                            <br>
-                                        </div>
-                                    </form>
-                                </transition>
                             </div>
-                            <div class="main__content--participants">
-                                <div class="main__content--basicHeader" @click="toggleParticipants"
-                                     style="cursor: pointer">
-                                    <h2>Участники</h2>
-                                    <img :class="{ rotated: isParticipantsVisible }" src="/js/assets/img/Vector.svg"
-                                         alt="" style="margin-left: 10px">
-                                </div>
-                                <div v-if="isParticipantsVisible">
-                                    <label>Количество участников: 142</label>
-                                    <label>Количество групп: {{ countGroup }}</label>
-                                    <button @click="addNewGroup">
-                                        Добавить
-                                    </button>
-                                    <template v-for="(group,index) in groups" :key="index"
-                                              v-if="showGroupBlock"
-                                    >
-                                        <div class="main__content--item">
-                                            <div style="display: flex;justify-content: space-between;align-items: center;">
-                                                <div class="group">
-                                                    <img src="/js/assets/img/Vector.svg" alt="">
-                                                    <h3>{{ group.name }}</h3>
-                                                </div>
-                                                <div class="icon">
-                                                    <img src="/js/assets/img/plus.svg" alt="">
-                                                    <img src="/js/assets/img/edit.svg" alt="">
-                                                    <img src="/js/assets/img/delete.svg" alt="">
-                                                </div>
-                                            </div>
-                                            <div class="templates-container__list">
-                                                <table>
-                                                    <thead>
-                                                    <tr>
-                                                        <th>№</th>
-                                                        <th>Имя</th>
-                                                        <th>Должность</th>
-                                                    </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                    <tr v-for="template in tables" :key="template.id">
-                                                        <td>{{ template.id }}</td>
-                                                        <td>{{ template.name }}</td>
-                                                        <td>{{ template.post }}</td>
+                            <div class="checkbox">
+                                <input type="checkbox" name="Черновик" id="">
+                                <label for="vehicle3"> Черновик</label>
 
-                                                        <td >
-                                                            <input type="checkbox" name="" id="">
-                                                            
-                                                        </td>
-
-                                                    </tr>
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        </div>
-                                    </template>
-
-                                </div>
-
+                            </div>
+                            <div class="checkbox">
+                                <input type="checkbox" name="Запланированные" id="">
+                                <label for="vehicle3"> Создать собрание</label>
                             </div>
                         </div>
-
-                        <div class="main__footer">
-                            <div class="main__footer__checkboxes">
-                                <div class="checkbox">
-                                    <input type="checkbox" name="шаблон" id="">
-                                    <label for="vehicle3"> Шаблон</label>
-
-                                </div>
-                                <div class="checkbox">
-                                    <input type="checkbox" name="Черновик" id="">
-                                    <label for="vehicle3"> Черновик</label>
-
-                                </div>
-                                <div class="checkbox">
-                                    <input type="checkbox" name="Запланированные" id="">
-                                    <label for="vehicle3"> Создать собрание</label>
-                                </div>
-                            </div>
-                            <button>
-                                Сохранить
-                            </button>
-                        </div>
+                        <button >
+                            Сохранить
+                        </button>
                     </div>
                 </div>
-            </slot>
+            </div>
         </div>
     </MainLayout>
 </template>
 
 <script setup>
-import DefaultHeader from "../../../components/blocks/DefaultHeader.vue";
+import BasicInfoForm from "../../../components/forms/BasicInfoForm.vue";
 import MainLayout from "../../../components/blocks/MainLayout.vue";
+import ParticipantsList from "../../../components/forms/ParticipantsList.vue";
 
 const props = defineProps({
     username: {
@@ -135,55 +50,10 @@ const props = defineProps({
     }
 });
 
-import {ref} from 'vue';
 
-// вскрытие и раскрытие
-const isFormVisible = ref(true)
-const isParticipantsVisible = ref(true)
-
-const toggleForm = () => {
-    isFormVisible.value = !isFormVisible.value
-}
-const toggleParticipants = () => {
-    isParticipantsVisible.value = !isParticipantsVisible.value
-}
-
-
-//inputs
-const inputs = ref([
-    {id: 'name', label: 'Наименование', type: 'text', value: '', isVisible: true},
-    {id: 'location', label: 'Место', type: 'text', value: '', isVisible: true},
-    {id: 'time', label: 'Время', type: 'time', value: '', isVisible: true},
-    {id: 'date', label: 'Дата', type: 'date', value: '', isVisible: true},
-]);
-
-const hideInputAndShowText = (input) => {
-    input.isVisible = false;
-};
-
-const showInputAgain = (input) => {
-    input.isVisible = true;
-};
-
-//новая группа
-let countGroup = ref(0);
-const showGroupBlock = ref(false);
-const groups = ref([]);
-
-const addNewGroup = () => {
-    showGroupBlock.value = true;
-    groups.value.push({name: `Группа ${groups.value.length + 1}`});
-
-    countGroup.value++;
-};
-
-const tables = ref([
-    {id: 1, name: 'Смирнов Фёдор Никитич', post: 'Руководитель Администрации Раиса Республики Алтынстан'},
-    {id: 2, name: 'Смирнов Фёдор Никитич', post: 'Руководитель Администрации Раиса Республики Алтынстан'}
-]);
 </script>
 
-<style lang="scss" scoped>
+<style lang="scss">
 @import "../../../assets/styles/reset.css";
 
 .block--conteiner {
@@ -211,32 +81,6 @@ aside {
     position: relative;
 }
 
-.main__content--basic {
-    padding-left: 20px;
-
-
-}
-
-.main__content--basicHeader {
-    display: flex;
-    width: fit-content
-}
-
-.main__content--participants {
-    padding-left: 20px;
-
-    label {
-        margin-left: 20px; //调整 отступ в соответствии с вашими потребностями
-    }
-
-    button {
-        margin-left: 20px; //调整 отступ в соответствии с вашими потребностями
-    }
-
-    label:first-child {
-        margin-left: 0; // или调整 отступ в соответствии с вашими потребностями
-    }
-}
 
 .main__footer {
     position: absolute;
@@ -319,69 +163,10 @@ form {
     }
 }
 
-.main__content--item {
-    background: #EFEBF4;
-    font-size: 16px;
-    border-radius: 10px;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 20px 0 5px;
-    margin: 10px 0 20px 0;
 
-    h3 {
-        margin-left: 20px;
-    }
+img {
+    cursor: pointer;
 }
-
-.group {
-    display: flex;
-}
-
-.icon {
-    display: flex;
-    gap: 30px;
-}
-
-.templates-container__list {
-    width: 100%;
-    margin-top: 40px;
-
-    table {
-        width: 100%;
-
-        thead tr {
-            color: #CFCED4;
-            display: grid;
-            grid-template-columns: 25% 20% 15% 15% 13% 6% 6%;
-            margin-bottom: 20px;
-        }
-
-        tbody tr {
-            text-align: center;
-            display: grid;
-            grid-template-columns: 25% 20% 15% 15% 13% 6% 6%;
-            padding-bottom: 20px;
-            padding-top: 20px;
-            border-top: #CFCED4 solid 1px;
-            transition: 0.3s;
-            cursor: pointer;
-
-            img {
-                height: 24px;
-                width: 21px;
-                cursor: pointer;
-            }
-        }
-
-        tbody tr:hover {
-            background-color: #EFEBF4;
-        }
-        th , td{
-            text-align: left;
-        }
-    }
-}
-
 
 
 </style>
