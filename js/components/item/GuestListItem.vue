@@ -1,59 +1,72 @@
 <template>
-    <tr class="guest__list-row">
+    <tr class="tbody">
         <td>{{ item.id }}</td>
         <td>{{ item.fullName }}</td>
         <td>{{ item.position }}</td>
         <td>
-            <div v-for="assintance in item.assintance" :key="assintance.id" class="assistance-list">
-                {{ assintance.fullName }} - {{ assintance.position }}
-            </div>
+            <ul>
+                <li v-for="assistant in item.assistance" :key="assistant.id">
+                    {{ assistant.fullName }} - {{ assistant.position }}
+                </li>
+            </ul>
         </td>
         <td>
-            <!--@click= $emit('delete',item.id)-->
-            <img :src="deleteImg" alt="Троеточие" class="row__img">
+            <img src="/js/assets/img/delete.png" alt="" @click="$emit('deleteGuest', item)">
         </td>
     </tr>
 </template>
 
 <script>
-import { ref, computed } from 'vue'
-
 export default {
     props: {
         item: {
             type: Object,
             required: true
         }
-    },
-    setup(props) {
-        const item = props.item
-
-        const deleteImg = computed(() => '/js/assets/img/delete.png')
-
-        return {
-            item,
-            deleteImg
-        }
     }
-}
+};
 </script>
 
-<style lang="scss">
-.list__item-assintance {
-    font-size: 12px;
-}
-.row__img{
-    width:20px ;
-    height:20px;
-    transition:0.2s;
-    &:hover{
-        width:24px;
-        height: 24px;
-
-    }
-}
-.assistance-list{
-    margin-bottom: 5px;
+<style scoped>
+.tbody {
+    color: black;
+    font-size: 16px;
+    font-weight: 600;
 }
 
+.guest-list-container {
+    width: 80%;
+    margin: 0 auto;
+}
+
+.guest-list {
+    width: 100%;
+    margin: 0 auto;
+    border-collapse: separate;
+    border-spacing: 0 10px;
+}
+li{
+    list-style-type: none;
+}
+ul{
+    padding: 0;
+}
+.guest-list th {
+    color: #666;
+    text-align: left;
+}
+
+.guest-list td {
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+}
+
+.guest-list tr:last-child td {
+    border-bottom: none;
+}
+
+.guest-list td, .guest-list td /deep/ td {
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+}
 </style>
