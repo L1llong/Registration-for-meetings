@@ -15,6 +15,14 @@ class AssistanceRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Assistance::class);
     }
+    public function getRowsByColumn($column,$value)
+    {
+        return $this->createQueryBuilder('a')
+            ->andWhere('a.'.$column.' = :value')
+            ->setParameter('value', $value)
+            ->getQuery()
+            ->getResult();
+    }
 
     //    /**
     //     * @return Assistance[] Returns an array of Assistance objects

@@ -3,3 +3,9 @@ controllers:
         path: ../src/Controller/
         namespace: App\Controller
     type: attribute
+ParticipantList:
+  path: /bulat
+  controller: AppControllerMarkController::ParticipantList
+EditParticipant:
+  path: /mark/{partisipant_id}
+  controller: AppControllerMarkController::EditParticipant

@@ -4,7 +4,9 @@ namespace App\Repository;
 
 use App\Entity\Participant;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Flex\Response;
 
 /**
  * @extends ServiceEntityRepository<Participant>
@@ -15,6 +17,30 @@ class ParticipantRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Participant::class);
     }
+
+    public function getParticipantsFromMeeting($id)
+    {
+        return $this->createQueryBuilder('p')
+            ->innerJoin('p.person', 'pers')
+            ->innerJoin('p.meeting', 'm')
+            ->innerJoin('p.workGroup', 'wg')
+            ->innerJoin('wg.meetingWorkGroups', 'mwg')
+            ->where('m.id = :meetingId')
+            ->setParameter('meetingId', $id)
+            ->orderBy('mwg.position', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function getRowsByColumn($column,$value)
+    {
+        return $this->createQueryBuilder('par')
+            ->andWhere('par.'.$column.' = :value')
+            ->setParameter('value', $value)
+            ->getQuery()
+            ->getResult();
+    }
+
 
     //    /**
     //     * @return Participant[] Returns an array of Participant objects
