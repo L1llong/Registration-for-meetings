@@ -15,6 +15,7 @@
         <tr
             v-for="template in filteredTemplates"
             :key="template.id"
+            @click.self="open(template.id)"
         >
             <td>{{ template.name }}</td>
             <td>{{ template.place }}</td>
@@ -61,6 +62,12 @@ const filteredTemplates = computed(() => {
         );
     }
 });
+
+const open = ($templateId) => {
+    const url = '/templs/meeting_' + $templateId;
+    window.open(url, '_blank');
+    window.location.reload()
+}
 </script>
 
 <style scoped lang="scss">
