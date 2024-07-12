@@ -11,27 +11,7 @@
                         <BasicInfoForm/>
                         <ParticipantsList/>
                     </div>
-                    <div class="main__footer">
-                        <div class="main__footer__checkboxes">
-                            <div class="checkbox">
-                                <input type="checkbox" name="шаблон" id="">
-                                <label for="vehicle3"> Шаблон</label>
 
-                            </div>
-                            <div class="checkbox">
-                                <input type="checkbox" name="Черновик" id="">
-                                <label for="vehicle3"> Черновик</label>
-
-                            </div>
-                            <div class="checkbox">
-                                <input type="checkbox" name="Запланированные" id="">
-                                <label for="vehicle3"> Создать собрание</label>
-                            </div>
-                        </div>
-                        <button >
-                            Сохранить
-                        </button>
-                    </div>
                 </div>
             </div>
         </div>
@@ -82,29 +62,7 @@ aside {
 }
 
 
-.main__footer {
-    position: absolute;
-    bottom: 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    border-top: solid 1px #dddddd;
 
-    button {
-        margin: 10px 20px;
-    }
-}
-
-.main__footer__checkboxes {
-    display: flex;
-    gap: 10px;
-    margin-left: 20px;
-
-    .checkbox {
-        margin-right: 10px;
-    }
-}
 
 
 h1 {

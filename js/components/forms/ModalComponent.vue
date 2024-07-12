@@ -29,21 +29,25 @@
                 </table>
                 <div class="modal__footer">
                     <span>Выбрано участников: {{ selectedParticipants.length }}</span>
-                    <button @click="$emit('add-participants', selectedParticipants); $emit('close-modal')">Добавить</button>
+                    <button
+                        @click="$emit('add-participants', selectedParticipants);
+                        $emit('close-modal')">Добавить</button>
                 </div>
             </div>
-
         </div>
     </div>
 </template>
 
 <script setup>
 import {ref, computed} from 'vue';
-import { defineProps } from 'vue';
+import {defineProps} from 'vue';
 
 defineProps({
-    hidden: Boolean
+    hidden: Boolean,
+    groupId: Number
 });
+
+
 
 const searchQuery = ref('');
 const selectedParticipants = ref([]);
@@ -59,9 +63,10 @@ const participants = ref([
     {id: 9, name: 'Алексей Алексеев', post: 'Руководитель', isSelected: false},
     {id: 10, name: 'Антон Антонов', post: 'Менеджер', isSelected: false},
     {id: 11, name: 'Алексей Алексеев', post: 'Программист', isSelected: false},
-
-    //...
 ]);
+
+
+
 
 const filteredParticipants = computed(() => {
     return participants.value.filter(participant => {
@@ -81,7 +86,6 @@ const toggleParticipantSelection = (participant) => {
             selectedParticipants.value.splice(index, 1);
         }
     }
-    console.log(selectedParticipants.value);
 };
 
 const selectAllCheckboxes = (e) => {
@@ -98,7 +102,6 @@ const selectAllCheckboxes = (e) => {
             }
         }
     });
-    console.log(selectedParticipants.value);
 };
 </script>
 
