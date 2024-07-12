@@ -183,7 +183,6 @@ class MarkController extends AbstractController
                     $participant->setComment($data['anotherReason'].'\n'.$data['comment']);
             }
             $participant->setPresent(true);
-
         }
 
         return $this->render('mark/EditParticipant.html.twig',[
