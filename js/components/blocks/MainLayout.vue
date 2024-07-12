@@ -9,7 +9,7 @@
 
 <script setup>
 import DefaultHeader from "./DefaultHeader.vue";
-import GuestList from "../../apps/guestPage/views/GuestListPage.vue";
+import GuestList from "../../apps/guestPage/views/GuestPage.vue";
 const props = defineProps({
     username: String,
 });
