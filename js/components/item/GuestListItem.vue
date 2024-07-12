@@ -1,72 +1,58 @@
 <template>
-    <tr class="tbody">
-        <td>{{ item.id }}</td>
-        <td>{{ item.fullName }}</td>
-        <td>{{ item.position }}</td>
-        <td class="assistants__list">
-            <ul>
-                <li v-for="assistant in item.assistance" :key="assistant.id">
+    <tr class="guest-list-item">
+        <td class="guest-list-item__cell">{{ item.id }}</td>
+        <td class="guest-list-item__cell">{{ item.fullName }}</td>
+        <td class="guest-list-item__cell">{{ item.position }}</td>
+        <td class="guest-list-item__assistance assistance">
+            <ul class="assistance__ul">
+                <li class="assistance__ul-item" v-for="assistant in item.assistance" :key="assistant.id">
                     {{ assistant.fullName }} - {{ assistant.position }}
                 </li>
             </ul>
         </td>
-        <td>
-            <img src="/js/assets/img/refactor.png" class="action-icon " alt="" >
+        <td class="guest-list-item__cell">
+            <img src="/js/assets/img/refactor.png" class="action-icon" alt="">
         </td>
-        <td>
+        <td class="guest-list-item__cell">
             <img src="/js/assets/img/delete.png" alt="" @click="$emit('deleteGuest', item.id)">
         </td>
     </tr>
 </template>
 
-<script>
-export default {
-    props: {
-        item: {
-            type: Object,
-            required: true
-        }
+<script setup>
+const props = defineProps({
+    item: {
+        type: Object,
+        required: true
     }
-    ,emits: ['deleteGuest']
-};
+});
+const emit = defineEmits(['deleteGuest']);
 </script>
 
-<style scoped>
-.tbody {
+<style lang="scss">
+.guest-list-item__cell {
+    padding: 0;
+    text-align: left;
+}
+.assistance {
     color: black;
     font-size: 16px;
     font-weight: 600;
 
-    ul{
+    .assistance__ul {
         padding: 0;
         width: 80%;
-        li{
+
+        .assistance__ul-item {
             list-style-type: none;
         }
     }
 }
 
-
-.guest-list th {
-    color: #666;
-    text-align: left;
-}
-
-.guest-list td {
-    border-bottom: 1px solid #ddd;
-    text-align: left;
-}
-
-.guest-list tr:last-child td {
-    border-bottom: none;
-}
-
-.guest-list td, .guest-list td /deep/ td {
-    border-bottom: 1px solid #ddd;
-    text-align: left;
-}
 .action-icon {
-    margin-right: 10px; /* Добавляем отступ справа */
+    margin-right: 10px;
 }
-
+.guest-list-item {
+    border-bottom: 1px solid #ddd !important;
+}
 </style>

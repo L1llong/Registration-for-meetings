@@ -1,60 +1,66 @@
 <template>
-    <div class="guest__container-layout">
-        <h1>Список гостей</h1>
-        <div class="input__btn-container">
-            <div class="container__search">
-                <input v-model="localSearchQuery" class="container__search-input" type="text" placeholder="Найти по ФИО">
+    <div class="guest-layout">
+        <h1 class="guest-layout__title">Список гостей</h1>
+        <div class="guest-layout__input-container input-container">
+            <div class="input-container__search">
+                <input v-model="localSearchQuery" class="input-container__search-input" type="text"
+                       placeholder="Найти по ФИО">
                 <img src="/js/assets/img/search.png" alt="">
             </div>
-            <div class="guest__btn">
-                <button @click="emitToggleHidden">Добавить нового гостя</button>
+            <div class="input-container__btn">
+                <button class="input-container__btn-add" @click="emitToggleHidden">Добавить нового гостя</button>
             </div>
         </div>
     </div>
 </template>
 
-<script>
-import { defineComponent, ref, watch } from "vue";
+<script setup>
+import {ref, watch} from "vue";
 
-export default defineComponent({
-    props: {
-        searchQuery: String,
-        isHidden: Boolean
-    },
-    emits: ['updateSearchQuery', 'toggleHidden'],
-    setup(props, { emit }) {
-        const localSearchQuery = ref(props.searchQuery);
-
-        watch(localSearchQuery, (newValue) => {
-            emit('updateSearchQuery', newValue);
-        });
-
-        const emitToggleHidden = () => {
-            emit('toggleHidden');
-        };
-
-        return {
-            localSearchQuery,
-            emitToggleHidden
-        };
-    }
+const props = defineProps({
+    searchQuery: String,
+    isHidden: Boolean
 });
+const emit = defineEmits(['updateSearchQuery', 'toggleHidden']);
+
+const localSearchQuery = ref(props.searchQuery);
+
+watch(localSearchQuery, (newValue) => {
+    emit('updateSearchQuery', newValue);
+});
+
+const emitToggleHidden = () => {
+    emit('toggleHidden');
+};
 </script>
 
 <style lang="scss">
-.guest__container-layout {
-    h1 {
+.guest-layout {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    .guest-layout__title {
         text-align: center;
         margin: 20px 0;
     }
 }
-.container__search {
+
+.guest-layout__input-container {
+    width: 70%;
+    margin: 0 auto 30px auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+}
+
+.input-container__search {
     width: 60%;
     height: 50px;
     border-radius: 5px;
     position: relative;
 
-    &-input {
+    .input-container__search-input {
         width: 100%;
         border-radius: 5px;
         height: 100%;
@@ -70,8 +76,9 @@ export default defineComponent({
         right: 0;
     }
 }
-.guest__btn {
-    & button {
+
+.input-container__btn {
+    .input-container__btn-add {
         padding: 10px 20px;
         border: none;
         border-radius: 5px;
@@ -79,14 +86,4 @@ export default defineComponent({
         color: #3A0078;
     }
 }
-
-.input__btn-container {
-    width: 80%;
-    margin: 0 auto;
-    margin-bottom: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-}
-
 </style>
