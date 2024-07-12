@@ -14,7 +14,9 @@
                     placeholder="Найти по названию"
                     v-model="search"
                 >
-                <button class="templates-container__create-button">Создать новый шаблон</button>
+                <button class="templates-container__create-button">
+                    <a href="#">Создать новый шаблон</a>
+                </button>
             </div>
             <div class="templates-container__list">
                 <MeetingTable
@@ -92,6 +94,9 @@ const deleteTemplate = () => {
     border-radius: 10px;
     border: none;
     padding: 10px 20px;
+    a {
+        text-decoration: none;
+    }
 }
 .templates-container__row-container {
     display: flex;

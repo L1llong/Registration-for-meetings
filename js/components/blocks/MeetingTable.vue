@@ -21,7 +21,11 @@
             <td>{{ template.date }}</td>
             <td>{{ template.start }}</td>
             <td>{{ template.guest_count }}</td>
-            <td><img src="/js/assets/img/edit.svg" alt="edit"></td>
+            <td>
+                <a href="#">
+                    <img src="/js/assets/img/edit.svg" alt="edit">
+                </a>
+            </td>
             <td @click="emit('delete', template.id)">
                 <img src="/js/assets/img/delete.svg" alt="delete">
             </td>
