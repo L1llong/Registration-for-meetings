@@ -18,7 +18,7 @@ class ParticipantRepository extends ServiceEntityRepository
         parent::__construct($registry, Participant::class);
     }
 
-    public function getParticipantFromMeeting($id)
+    public function getParticipantsFromMeeting($id)
     {
         return $this->createQueryBuilder('p')
             ->innerJoin('p.person', 'pers')
