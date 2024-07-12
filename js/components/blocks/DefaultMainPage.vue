@@ -25,7 +25,7 @@
 .default-main-page{
     display: flex;
     justify-content: center;
-    margin-bottom: 32px;
+
 }
 .default-main-page__content{
     width:40%;

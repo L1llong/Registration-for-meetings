@@ -1,7 +1,8 @@
 <template>
     <MainLayout :username="username">
         <div class="main-page">
-            <DefaultMainPage v-show="(meetingsArray.value || []).length === 0"></DefaultMainPage>
+            <DefaultMainPage v-if="(meetingsArray.value || []).length === 0"/>
+            <MeetingMainPage v-else/>
         </div>
     </MainLayout>
 </template>
@@ -10,8 +11,9 @@
 import {defineComponent,defineProps, ref} from "vue";
 import MainLayout from "../../../components/blocks/MainLayout.vue";
 import DefaultMainPage from "../../../components/blocks/DefaultMainPage.vue";
+import MeetingMainPage from "../../../components/blocks/MeetingMainPage.vue";
 export default defineComponent({
-    components: { MainLayout, DefaultMainPage },
+    components: { MainLayout, DefaultMainPage,MeetingMainPage },
     props: {
         username: String
     },
@@ -32,6 +34,7 @@ import SecondLevelHeader from "../../../components/blocks/SecondLevelHeader.vue"
 @import "../../../assets/styles/reset.css";
 .main-page{
     margin-top: 32px;
+    margin-bottom: 32px;
     font-size: 16px;
 }
 </style>
