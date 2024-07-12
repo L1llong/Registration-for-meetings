@@ -3,7 +3,7 @@
         <td>{{ item.id }}</td>
         <td>{{ item.fullName }}</td>
         <td>{{ item.position }}</td>
-        <td>
+        <td class="assistants__list">
             <ul>
                 <li v-for="assistant in item.assistance" :key="assistant.id">
                     {{ assistant.fullName }} - {{ assistant.position }}
@@ -11,7 +11,10 @@
             </ul>
         </td>
         <td>
-            <img src="/js/assets/img/delete.png" alt="" @click="$emit('deleteGuest', item)">
+            <img src="/js/assets/img/refactor.png" class="action-icon " alt="" >
+        </td>
+        <td>
+            <img src="/js/assets/img/delete.png" alt="" @click="$emit('deleteGuest', item.id)">
         </td>
     </tr>
 </template>
@@ -24,6 +27,7 @@ export default {
             required: true
         }
     }
+    ,emits: ['deleteGuest']
 };
 </script>
 
@@ -32,11 +36,13 @@ export default {
     color: black;
     font-size: 16px;
     font-weight: 600;
-    li{
-        list-style-type: none;
-    }
+
     ul{
         padding: 0;
+        width: 80%;
+        li{
+            list-style-type: none;
+        }
     }
 }
 
@@ -59,4 +65,8 @@ export default {
     border-bottom: 1px solid #ddd;
     text-align: left;
 }
+.action-icon {
+    margin-right: 10px; /* Добавляем отступ справа */
+}
+
 </style>

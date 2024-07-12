@@ -1,24 +1,27 @@
 <template>
-    <div class="guest__page">
-        <GuestLayout
-            :searchQuery="searchQuery" :isHidden="isHidden"
-            @updateSearchQuery="searchQuery = $event" @toggleHidden="isHidden = !isHidden" />
-        <GuestList v-if="filteredGuests.length > 0" :guests="filteredGuests" />
-        <div v-else class="list__else"><h2>Похоже, таких гостей нет</h2></div>
-        <ModalGuestList :hidden="isHidden" :newGuest="newGuestData" :assistance="assistanceData"
-                        :checkboxOn="isCheckboxOn" :guests="guestsData" @createGuest="createGuest"
-                        @toggleHidden="isHidden = !isHidden"  @toggleCheckbox="isCheckboxOn = !isCheckboxOn"/>
-    </div>
+    <MainLayout>
+        <div class="guest__page">
+            <GuestLayout
+                :searchQuery="searchQuery" :isHidden="isHidden"
+                @updateSearchQuery="searchQuery = $event" @toggleHidden="isHidden = !isHidden" />
+            <GuestList v-if="filteredGuests.length > 0" :guests="filteredGuests" @deleteGuest="deleteGuest"/>
+            <div v-else class="list__else"><h2>Похоже, таких гостей нет</h2></div>
+            <ModalGuestList :hidden="isHidden" :newGuest="newGuestData" :assistance="assistanceData"
+                            :checkboxOn="isCheckboxOn" :guests="guestsData" @createGuest="createGuest"
+                            @toggleHidden="isHidden = !isHidden"  @toggleCheckbox="isCheckboxOn = !isCheckboxOn"/>
+        </div>
+    </MainLayout>
 </template>
 
 <script>
 import { defineComponent, computed, ref } from "vue";
-import GuestList from "./GuestList.vue";
-import ModalGuestList from "./ModalGuestList.vue";
-import GuestLayout from "./GuestLayout.vue";
+import GuestList from "../../../components/blocks/GuestList.vue";
+import ModalGuestList from "../../../components/blocks/ModalGuestList.vue";
+import GuestLayout from "../../../components/blocks/GuestLayout.vue";
+import MainLayout from "../../../components/blocks/MainLayout.vue";
 
 export default defineComponent({
-    components: { GuestList, ModalGuestList, GuestLayout },
+    components: { GuestList, ModalGuestList, GuestLayout,MainLayout },
     setup() {
         const isHidden = ref(false);
         const isCheckboxOn = ref(false);
@@ -77,6 +80,15 @@ export default defineComponent({
             }
         ]);
 
+        const deleteGuest = (id) => {
+            const index = guestsData.value.findIndex(item => item.id === id);
+            console.log(guestsData.value.length)
+            console.log(index)
+            if (index !== -1) {
+                guestsData.value.splice(index, 1);
+            }
+        };
+
         const filteredGuests = computed(() => {
             if (searchQuery.value === '') {
                 return guestsData.value;
@@ -109,7 +121,8 @@ export default defineComponent({
             newGuestData,
             isCheckboxOn,
             assistanceData,
-            createGuest
+            createGuest,
+            deleteGuest
         };
     }
 });

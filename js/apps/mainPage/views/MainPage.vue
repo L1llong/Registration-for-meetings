@@ -12,7 +12,7 @@ const props = defineProps({
 });
 
 import SecondLevelHeader from "../../../components/blocks/SecondLevelHeader.vue";
-import GuestList from "../../../components/blocks/GuestListPage.vue";
+import GuestList from "../../guestPage/views/GuestListPage.vue";
 </script>
 
 <style lang="scss" scoped>

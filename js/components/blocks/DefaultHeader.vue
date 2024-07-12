@@ -4,8 +4,8 @@
         <nav class="header-menu">
             <ul>
                 <li><a href="#">Собрания</a></li>
-                <li><a href="#">Список гостей</a></li>
-                <li><a href="#">Шаблон</a></li>
+                <li><a href="/guestlist">Список гостей</a></li>
+                <li><a href="/templs">Шаблон</a></li>
             </ul>
         </nav>
         <div class="user-menu">

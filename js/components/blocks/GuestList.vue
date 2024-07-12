@@ -10,7 +10,7 @@
             </tr>
             </thead>
             <tbody class="tbody">
-            <GuestListItem v-for="guest in guests" :key="guest.id" :item="guest" />
+            <GuestListItem v-for="guest in guests" :key="guest.id" :item="guest" @deleteGuest="$emit('deleteGuest', $event)" />
             </tbody>
         </table>
     </div>
@@ -26,7 +26,8 @@ export default {
             type: Array,
             required: true
         }
-    }
+    },
+    emits: ['deleteGuest']
 };
 </script>
 
