@@ -1,15 +1,18 @@
 <template>
     <DefaultHeader :username="props.username"/>
     <div class="container">
+        <SecondLevelHeader></SecondLevelHeader>
         <slot>
-            <GuestList></GuestList>
+            <MainPage></MainPage>
         </slot>
     </div>
 </template>
 
 <script setup>
 import DefaultHeader from "./DefaultHeader.vue";
-import GuestList from "./GuestListPage.vue";
+import SecondLevelHeader from "./SecondLevelHeader.vue";
+import MainPage from "../../apps/mainPage/views/MainPage.vue";
+
 const props = defineProps({
     username: String,
 });
