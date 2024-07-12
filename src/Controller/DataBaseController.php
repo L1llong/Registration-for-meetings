@@ -39,7 +39,7 @@ class DataBaseController extends AbstractController
                     $dataBase[] = [
                         'id' => $dat->getId(),
                         'name' => $dat->getName(),
-                        'datetime' => $dat->getDatetime()->format('Y-m-d H:i:s'),
+                        'datetime' => $dat->getDatetime()? $dat->getDate()->format('Y-m-d H:i:s') : null,
                         'place' => $dat->getPlace(),
                         'status_id' => $dat->getStatus()->getId()
                     ];
@@ -71,7 +71,7 @@ class DataBaseController extends AbstractController
                         'is_replaced' => $dat->IsReplaced(),
                         'reason' => $dat->getReason(),
                         'city' => $dat->getCity(),
-                        'date' => $dat->getDate(),
+                        'date' => $dat->getDate() ? $dat->getDate()->format('Y-m-d') : null,
                         'comment' => $dat->getComment(),
                     ];
                 }
