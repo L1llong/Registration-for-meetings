@@ -63,22 +63,29 @@ class MarkController extends AbstractController
     private function createNotHereForm($assists) : FormInterface {
         return $this->createFormBuilder()
             ->add('reason', ChoiceType::class, [
-                'choices' => ['Отпуск','Командировка','Болен','Другое']
+                'choices' => ['Отпуск','Командировка','Болен','Другое'],
+                'required' => false
             ])
             ->add('date', DateType::class, [
-                'widget' => 'single_text'
+                'widget' => 'single_text',
+                'required' => false
             ])
             ->add('cityChoice',ChoiceType::class, [
-                'choices' => ['Москва','Санкт-Петербург','Альметьевск']
+                'choices' => ['Москва','Санкт-Петербург','Альметьевск'],
+                'required' => false
             ])
-            ->add('cityText',TextType::class)
+            ->add('cityText',TextType::class,
+                ['required' => false])
             ->add('anotherReason',ChoiceType::class, [
-                'choices' => ['Согласовано','Согласовано с руководством','Нет варианта']
+                'choices' => ['Согласовано','Согласовано с руководством','Нет варианта'],
+                'required' => false
             ])
             ->add('assistant', ChoiceType::class, [
-                'choices'=>$assists
+                'choices'=>$assists,
+                'required' => false
             ])
-            ->add('comment',TextType::class)
+            ->add('comment',TextType::class,
+                ['required' => false])
             ->getForm();
     }
 

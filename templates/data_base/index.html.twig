@@ -1,0 +1,39 @@
+<html>
+<head>
+    <title>Главная</title>
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+        }
+        th {
+            background-color: #f2f2f2;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+<h1></h1>
+<table>
+    <thead>
+{#    {% for key in data[0]|keys %}#}
+{#        <tr>#}
+{#            <p>{{ key }}<p>#}
+{#        </tr>#}
+{#    {% endfor %}#}
+    </thead>
+    <tbody>
+    {% for item in data %}
+        {% for key in item|keys %}
+            <p>{{ key }}: {{ item[key] }}</p>
+        {% endfor %}
+    {% endfor %}
+
+    </tbody>
+</table>
+</body>
+</html>
