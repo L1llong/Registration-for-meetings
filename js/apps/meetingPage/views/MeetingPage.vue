@@ -9,9 +9,10 @@
 </template>
 
 <script setup>
+import { ref } from 'vue';
 import MainLayout from "../../../components/blocks/MainLayout.vue";
 
-const text = '';
+const text = ref('');
 
 const saveDocument = (format) => {
     fetch('/generate-document', {
@@ -19,11 +20,12 @@ const saveDocument = (format) => {
         headers: {
             'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ text: text, format: format })
+        body: JSON.stringify({ text: text.value, format: format })
     }).then(response => {
-        console.log(response);
-    })
-    .catch(error => {
+        return response.json();
+    }).then(data => {
+        console.log(data)
+    }).catch(error => {
         console.error(error);
     });
 }
