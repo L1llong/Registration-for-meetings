@@ -1,29 +1,13 @@
 <template>
     <div class="guest__page">
-        <div class="guest__container">
-            <div class="guest__container-layout">
-                <h1>Список гостей</h1>
-                <div class="input__btn-container">
-                    <div class="container__search">
-                        <input v-model="searchQuery" class="container__search-input" type="text" placeholder="Найти по ФИО">
-                        <img src="/js/assets/img/search.png" alt="">
-                    </div>
-                    <div class="guest__btn">
-                        <button @click="isHidden = !isHidden">Добавить нового гостя</button>
-                    </div>
-                </div>
-
-            </div>
-            <GuestList v-if="filteredGuests.length > 0" :guests="filteredGuests" />
-            <div v-else class="list__else">
-                <h2>Похоже, таких гостей нет</h2>
-            </div>
-        </div>
-        <ModalGuestList :hidden="isHidden" :newGuest="newGuestData"
-                        :assistance="assistanceData" :checkboxOn="isCheckboxOn"
-                        :guests="guestsData"
-                        @toggleHidden="isHidden = !isHidden" @createGuest="createGuest"
-                        @toggleCheckbox="isCheckboxOn = !isCheckboxOn"/>
+        <GuestLayout
+            :searchQuery="searchQuery" :isHidden="isHidden"
+            @updateSearchQuery="searchQuery = $event" @toggleHidden="isHidden = !isHidden" />
+        <GuestList v-if="filteredGuests.length > 0" :guests="filteredGuests" />
+        <div v-else class="list__else"><h2>Похоже, таких гостей нет</h2></div>
+        <ModalGuestList :hidden="isHidden" :newGuest="newGuestData" :assistance="assistanceData"
+                        :checkboxOn="isCheckboxOn" :guests="guestsData" @createGuest="createGuest"
+                        @toggleHidden="isHidden = !isHidden"  @toggleCheckbox="isCheckboxOn = !isCheckboxOn"/>
     </div>
 </template>
 
@@ -31,9 +15,10 @@
 import { defineComponent, computed, ref } from "vue";
 import GuestList from "./GuestList.vue";
 import ModalGuestList from "./ModalGuestList.vue";
+import GuestLayout from "./GuestLayout.vue";
 
 export default defineComponent({
-    components: { GuestList, ModalGuestList },
+    components: { GuestList, ModalGuestList, GuestLayout },
     setup() {
         const isHidden = ref(false);
         const isCheckboxOn = ref(false);
@@ -133,60 +118,10 @@ export default defineComponent({
 <style lang="scss">
 .guest__page {
     font-size: 16px;
-}
-
-.guest__container {
-    h1 {
-        text-align: center;
-        margin: 20px 0;
-    }
-
-    h2 {
+    & h2 {
         text-align: center;
         margin: 20px 0;
         font-style: italic;
     }
-}
-
-.container__search {
-    width: 60%;
-    height: 50px;
-    border-radius: 5px;
-    position: relative;
-
-    &-input {
-        width: 100%;
-        border-radius: 5px;
-        height: 100%;
-        margin: 0 auto;
-        padding: 10px 5px 0 5px;
-        border-color: #CFCED4;
-    }
-
-    img {
-        position: absolute;
-        top: 60%;
-        transform: translateY(-60%);
-        right: 0;
-    }
-}
-
-.guest__btn {
-    & button {
-        padding: 10px 20px;
-        border: none;
-        border-radius: 5px;
-        background-color: #EFEBF4;
-        color: #3A0078;
-    }
-}
-
-.input__btn-container {
-    width: 80%;
-    margin: 0 auto;
-    margin-bottom: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
 }
 </style>

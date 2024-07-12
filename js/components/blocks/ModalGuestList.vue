@@ -142,7 +142,7 @@ export default {
     }
 }
 .content__btn{
-    width: 20%;
+    width: 30%;
     margin: 0 auto;
     & button{
         width: 100%;
@@ -151,6 +151,7 @@ export default {
         border-radius: 5px;
         background-color: #9A41FE;
         color:white;
+        min-width: 80px;
     }
 }
 .assistance__block{

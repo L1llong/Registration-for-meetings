@@ -2,7 +2,7 @@
     <DefaultHeader :username="props.username"/>
     <div class="container">
         <slot>
-            <GuestList></GuestList>
+
         </slot>
     </div>
 </template>
