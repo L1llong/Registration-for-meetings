@@ -49,7 +49,6 @@ class MarkController extends AbstractController
     private function giveMeAssistans($person_id,$assistanceRepository,$personRepository){
         $assists = $assistanceRepository->getRowsByColumn('boss',$person_id);
         $data = [];
-        $final_array = [];
         foreach ($assists as $assist){
             $data[] = [
                 $assist->getAssistant()->getName() => $assist->getAssistant()
@@ -62,22 +61,31 @@ class MarkController extends AbstractController
 
         return $this->createFormBuilder()
             ->add('reason', ChoiceType::class, [
-                'choices' => ['Отпуск' => 'Отпуск', 'Командировка' => 'Командировка', 'Болен' => 'Болен', 'Другое' => 'Другое']
+                'choices' => ['Отпуск' => 'Отпуск', 'Командировка' => 'Командировка', 'Болен' => 'Болен', 'Другое' => 'Другое'],
+                'required' => false
             ])
             ->add('date', DateType::class, [
-                'widget' => 'single_text'
+                'widget' => 'single_text',
+                'required' => false
             ])
             ->add('cityChoice',ChoiceType::class, [
-                'choices' => ['Москва' => 'Москва','Санкт-Петербург' => 'Санкт-Петербург','Альметьевск' => 'Альметьевск','Другое' => 'Другое']
+                'choices' => ['Москва' => 'Москва','Санкт-Петербург' => 'Санкт-Петербург','Альметьевск' => 'Альметьевск','Другое' => 'Другое'],
+                'required' => false
             ])
-            ->add('cityText',TextType::class)
+            ->add('cityText',TextType::class, [
+                'required' => false
+            ])
             ->add('anotherReason',ChoiceType::class, [
-                'choices' => ['Согласовано' => 'Согласовано','Согласовано с руководством' => 'Согласовано с руководством', 'Нет варианта' => 'Нет варианта']
+                'choices' => ['Согласовано' => 'Согласовано','Согласовано с руководством' => 'Согласовано с руководством', 'Нет варианта' => 'Нет варианта'],
+                'required' => false
             ])
             ->add('assistant', ChoiceType::class, [
-                'choices' => $assists
+                'choices' => $assists,
+                'required' => false
             ])
-            ->add('comment',TextType::class)
+            ->add('comment',TextType::class,[
+                'required' => false
+            ])
             ->getForm();
     }
     #[Route('/bulat', name: 'app_mark')]
