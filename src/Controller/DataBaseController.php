@@ -39,7 +39,7 @@ class DataBaseController extends AbstractController
                     $dataBase[] = [
                         'id' => $dat->getId(),
                         'name' => $dat->getName(),
-                        'datetime' => $dat->getDatetime()? $dat->getDate()->format('Y-m-d H:i:s') : null,
+                        'datetime' => $dat->getDatetime()? $dat->getDatetime()->format('Y-m-d H:i:s') : null,
                         'place' => $dat->getPlace(),
                         'status_id' => $dat->getStatus()->getId()
                     ];
