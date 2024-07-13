@@ -86,80 +86,87 @@ class CreateNewMeetingController extends AbstractController
         return $this->json($responseData, 200);
     }
 
-    #[Route('/new_meeting/new_work_group', name: 'new_work_group', methods: ['POST'])]
+    #[Route('/new_meeting/add_work_groups', name: 'add_work_groups', methods: ['GET'])]
     public function NewWorkGroup(MeetingWorkGroupRepository $meetingWorkGroupRepository, Request $request, EntityManagerInterface $entityManager, SerializerInterface $serializer): JsonResponse
     {
-        $data = json_decode($request->getContent(), true);
-//        $data = [
-//            [
-//                'name' => 'Группа 1',
-//                'meeting_id' => 10,
-//                'position' => 1,
-//                'participants' => [
-//                    [
-//                        'person_id' => 1,
-//                        'position' => 1,
-//                    ],
-//                    [
-//                        'person_id' => 2,
-//                        'position' => 2,
-//                    ],
-//                    [
-//                        'person_id' => 3,
-//                        'position' => 3,
-//                    ]
-//                ]
-//            ],
-//            [
-//                'name' => 'Группа 2',
-//                'meeting_id' => 10,
-//                'position' => 2,
-//                'participants' => [
-//                    [
-//                        'person_id' => 4,
-//                        'position' => 1,
-//                    ],
-//                    [
-//                        'person_id' => 5,
-//                        'position' => 2,
-//                    ],
-//                    [
-//                        'person_id' => 6,
-//                        'position' => 3,
-//                    ],
-//                    [
-//                        'person_id' => 7,
-//                        'position' => 4,
-//                    ]
-//                ]
-//            ],
-//            [
-//                'name' => 'Группа 3',
-//                'meeting_id' => 10,
-//                'position' => 3,
-//                'participants' => [
-//                    [
-//                        'person_id' => 1,
-//                        'position' => 2,
-//                    ],
-//                    [
-//                        'person_id' => 2,
-//                        'position' => 1,
-//                    ],
-//                    [
-//                        'person_id' => 3,
-//                        'position' => 3,
-//                    ]
-//                ]
-//            ],
-//        ];
+        //$data = json_decode($request->getContent(), true);
+        $data = [
+            [
+                'name' => 'Группа 1',
+                'meeting_id' => 11,
+                'work_group_id' => 1,
+                'position' => 1,
+                'participants' => [
+                    [
+                        'person_id' => 1,
+                        'position' => 1,
+                    ],
+                    [
+                        'person_id' => 2,
+                        'position' => 2,
+                    ],
+                    [
+                        'person_id' => 3,
+                        'position' => 3,
+                    ]
+                ]
+            ],
+            [
+                'name' => 'Группа 2',
+                'meeting_id' => 1,
+                'position' => 2,
+                'participants' => [
+                    [
+                        'person_id' => 4,
+                        'position' => 1,
+                    ],
+                    [
+                        'person_id' => 5,
+                        'position' => 2,
+                    ],
+                    [
+                        'person_id' => 6,
+                        'position' => 3,
+                    ],
+                    [
+                        'person_id' => 7,
+                        'position' => 4,
+                    ]
+                ]
+            ],
+            [
+                'name' => 'Группа 3',
+                'meeting_id' => 11,
+                'position' => 3,
+                'participants' => [
+                    [
+                        'person_id' => 1,
+                        'position' => 2,
+                    ],
+                    [
+                        'person_id' => 2,
+                        'position' => 1,
+                    ],
+                    [
+                        'person_id' => 3,
+                        'position' => 3,
+                    ]
+                ]
+            ],
+        ];
         $responseData = [];
         foreach ($data as $group)
         {
-            $workGroup = new WorkGroup();
-            $workGroup->setName($group['name']);
-            $entityManager->persist($workGroup);
-            $entityManager->flush();
+            if (isset($group['work_group_id'])){
+                $workGroup = $entityManager->getRepository(WorkGroup::class)->find($group['work_group_id']);
+            }
+            else {
+                $workGroup = new WorkGroup();
+                $workGroup->setName($group['name']);
+                $entityManager->persist($workGroup);
+                $entityManager->flush();
+            }
+
 
             $meetingWorkGroup = new MeetingWorkGroup();
             $meetingWorkGroup->setWorkGroup($workGroup);
