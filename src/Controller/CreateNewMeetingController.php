@@ -4,6 +4,8 @@ namespace App\Controller;
 
 use App\Entity\Meeting;
 use App\Entity\MeetingWorkGroup;
+use App\Entity\Participant;
+use App\Entity\Person;
 use App\Entity\Status;
 use App\Entity\WorkGroup;
 use App\Repository\MeetingWorkGroupRepository;
@@ -85,26 +87,106 @@ class CreateNewMeetingController extends AbstractController
     }
 
     #[Route('/new_meeting/new_work_group', name: 'new_work_group', methods: ['POST'])]
-    public function NewWorkGroup(MeetingWorkGroupRepository $meetingWorkGroupRepository, Request $request): JsonResponse
+    public function NewWorkGroup(MeetingWorkGroupRepository $meetingWorkGroupRepository, Request $request, EntityManagerInterface $entityManager, SerializerInterface $serializer): JsonResponse
     {
-        //$data = json_decode($request->getContent(), true);
-        $data = [
-            [
-                'name' => 'Группа 1',
-                'meeting_id' => 10,
-                'position' => 1,
-                'participants' => [1, 2, 3, 4]
-            ],
-            [
-                'name' => 'Группа 2',
-                'meeting_id' => 10,
-                'position' => 1,
-                'participants' => [1, 2, 3, 4]
-            ]
-        ];
-        $workGroup = new WorkGroup();
-        $workGroup->setName($data['name']);
-        return $this->json($data, 200);
-    }
+        $data = json_decode($request->getContent(), true);
+//        $data = [
+//            [
+//                'name' => 'Группа 1',
+//                'meeting_id' => 10,
+//                'position' => 1,
+//                'participants' => [
+//                    [
+//                        'person_id' => 1,
+//                        'position' => 1,
+//                    ],
+//                    [
+//                        'person_id' => 2,
+//                        'position' => 2,
+//                    ],
+//                    [
+//                        'person_id' => 3,
+//                        'position' => 3,
+//                    ]
+//                ]
+//            ],
+//            [
+//                'name' => 'Группа 2',
+//                'meeting_id' => 10,
+//                'position' => 2,
+//                'participants' => [
+//                    [
+//                        'person_id' => 4,
+//                        'position' => 1,
+//                    ],
+//                    [
+//                        'person_id' => 5,
+//                        'position' => 2,
+//                    ],
+//                    [
+//                        'person_id' => 6,
+//                        'position' => 3,
+//                    ],
+//                    [
+//                        'person_id' => 7,
+//                        'position' => 4,
+//                    ]
+//                ]
+//            ],
+//            [
+//                'name' => 'Группа 3',
+//                'meeting_id' => 10,
+//                'position' => 3,
+//                'participants' => [
+//                    [
+//                        'person_id' => 1,
+//                        'position' => 2,
+//                    ],
+//                    [
+//                        'person_id' => 2,
+//                        'position' => 1,
+//                    ],
+//                    [
+//                        'person_id' => 3,
+//                        'position' => 3,
+//                    ]
+//                ]
+//            ],
+//        ];
+        $responseData = [];
+        foreach ($data as $group)
+        {
+            $workGroup = new WorkGroup();
+            $workGroup->setName($group['name']);
+            $entityManager->persist($workGroup);
+            $entityManager->flush();
 
+            $meetingWorkGroup = new MeetingWorkGroup();
+            $meetingWorkGroup->setWorkGroup($workGroup);
+            $meeting = $entityManager->getRepository(Meeting::class)->find($group['meeting_id']);
+            $meetingWorkGroup->setMeeting($meeting);
+            $meetingWorkGroup->setPosition($group['position']);
+            $entityManager->persist($meetingWorkGroup);
+            $entityManager->flush();
+
+            foreach ($group['participants'] as $participantInGroup)
+            {
+                $participant = new Participant();
+                $person = $entityManager->getRepository(Person::class)->find($participantInGroup['person_id']);
+                $participant->setPerson($person);
+                $participant->setWorkGroup($workGroup);
+                $participant->setMeeting($meeting);
+                $participant->setPosition($participantInGroup['position']);
+                $entityManager->persist($participant);
+                $entityManager->flush();
+
+                $responseData[] = $participant;
+            }
+        }
+
+        $json = $serializer->serialize($responseData, 'json', [
+            AbstractNormalizer::IGNORED_ATTRIBUTES => ['person', 'workGroup', 'meeting']
+        ]);
+        return new JsonResponse($json, 201, [], true);
+    }
 }
