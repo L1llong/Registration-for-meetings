@@ -1,6 +1,6 @@
 <template>
-    <div class="main__content--basic">
-        <div class="main__content--basicHeader" @click="toggleForm" style="cursor: pointer">
+    <div class="basicInfo">
+        <div class="basicInfo__header" @click="toggleForm" style="cursor: pointer">
             <h2>Основная информация</h2>
             <img :class="{ rotated: isFormVisible }" src="/js/assets/img/Vector.svg" alt="" style="margin-left: 10px">
         </div>
@@ -26,7 +26,6 @@
 <script setup>
 import { ref } from 'vue';
 const isFormVisible = ref(true)
-const isParticipantsVisible = ref(true)
 
 const toggleForm = () => {
     isFormVisible.value = !isFormVisible.value
@@ -49,11 +48,11 @@ const showInputAgain = (input) => {
 </script>
 
 <style lang="scss">
-.main__content--basic {
+.basicInfo {
     padding-left: 20px;
 }
 
-.main__content--basicHeader {
+.basicInfo__header {
     display: flex;
     width: fit-content;
 }

@@ -1,26 +1,40 @@
 <template>
     <div class="modal">
-        <div class="modal-content">
-            <div class="modal__body">
+        <div class="modal__container">
+            <div class="modal__content">
                 <div style="display: flex; justify-content: space-between">
-
                     <h2>Добавление участников</h2>
-                    <img src="/js/assets/img/cancel.svg" alt="" @click="$emit('close-modal')">
+                    <img src="/js/assets/img/cancel.svg"
+                         alt=""
+                         @click="$emit('close-modal')"
+                    >
                 </div>
-                <input class="search" type="search" v-model="searchQuery" placeholder="Найти по имени">
+                <input class="search"
+                       type="search"
+                       v-model="searchQuery"
+                       placeholder="Найти по имени"
+                >
                 <table>
                     <thead>
                     <tr>
-                        <th><input type="checkbox" @click="selectAllCheckboxes"></th>
+                        <th>
+                            <input type="checkbox"
+                                   @click="selectAllCheckboxes"
+                            >
+                        </th>
                         <th>Имя</th>
                         <th>Должность</th>
                     </tr>
                     </thead>
                     <tbody>
-                    <tr v-for="participant in filteredParticipants" :key="participant.id"
-                        @click="toggleParticipantSelection(participant)">
+                    <tr v-for="participant in filteredParticipants"
+                        :key="participant.id"
+                        @click="toggleParticipantSelection(participant)"
+                    >
                         <td>
-                            <input type="checkbox" v-model="participant.isSelected">
+                            <input type="checkbox"
+                                   v-model="participant.isSelected"
+                            >
                         </td>
                         <td>{{ participant.name }}</td>
                         <td>{{ participant.post }}</td>
@@ -31,7 +45,8 @@
                     <span>Выбрано участников: {{ selectedParticipants.length }}</span>
                     <button
                         @click="$emit('add-participants', selectedParticipants);
-                        $emit('close-modal')">Добавить</button>
+                        $emit('close-modal')">Добавить
+                    </button>
                 </div>
             </div>
         </div>
@@ -46,7 +61,6 @@ defineProps({
     hidden: Boolean,
     groupId: Number
 });
-
 
 
 const searchQuery = ref('');
@@ -65,15 +79,17 @@ const participants = ref([
     {id: 11, name: 'Алексей Алексеев', post: 'Программист', isSelected: false},
 ]);
 
+// обработчик для события update-participants
 
-
-
+// Поиск по имени
 const filteredParticipants = computed(() => {
     return participants.value.filter(participant => {
         return participant.name.toLowerCase().includes(searchQuery.value.toLowerCase());
     });
 });
 
+
+// Выбор участника
 const toggleParticipantSelection = (participant) => {
     participant.isSelected = !participant.isSelected;
     if (participant.isSelected) {
@@ -88,6 +104,7 @@ const toggleParticipantSelection = (participant) => {
     }
 };
 
+// Выбор всех чекбоксов
 const selectAllCheckboxes = (e) => {
     participants.value.forEach((participant) => {
         participant.isSelected = e.target.checked;
@@ -118,7 +135,7 @@ const selectAllCheckboxes = (e) => {
     align-items: center;
 }
 
-.modal-content {
+.modal__container {
     background-color: #f9f9f9;
     border: 1px solid #ccc;
     border-radius: 20px;
@@ -129,7 +146,7 @@ const selectAllCheckboxes = (e) => {
 
 }
 
-.modal__body {
+.modal__content {
     padding: 20px;
     overflow-y: auto;
     max-height: 650px;
@@ -199,6 +216,4 @@ table {
         text-align: left;
     }
 }
-
-
 </style>

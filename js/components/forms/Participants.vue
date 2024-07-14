@@ -1,29 +1,44 @@
 <template>
-    <div class="main__content--participants">
-        <div class="main__content--basicHeader" @click="toggleParticipants" style="cursor: pointer">
+    <div class="participants">
+        <div class="basicInfo__header"
+             @click="toggleParticipants"
+             style="cursor: pointer"
+        >
             <h2>Участники</h2>
-            <img :class="{ rotated: isParticipantsVisible }" src="/js/assets/img/Vector.svg" alt="" style="margin-left: 10px">
+            <img :class="{ rotated: isParticipantsVisible }"
+                 src="/js/assets/img/Vector.svg" alt=""
+                 style="margin-left: 10px"
+            >
         </div>
-
         <div v-if="isParticipantsVisible">
-            <label>Количество участников: {{countParticipants}}</label>
+            <label>Количество участников: </label>
             <label>Количество групп: {{ countGroup }}</label>
             <button @click="addNewGroup">Добавить группу</button>
             <template v-for="(group, index) in groups" :key="index">
-                <div class="main__content--item">
+                <div class="item-participants">
                     <div style="display: flex;justify-content: space-between;align-items: center;">
-                        <div class="group" @click="toggleGroup(index)">
-                            <img :class="{ rotated: group.isVisible }" src="/js/assets/img/Vector.svg" alt="">
+                        <div class="item-participants__group"
+                             @click="toggleGroup(index)"
+                        >
+                            <img :class="{ rotated: group.isVisible }"
+                                 src="/js/assets/img/Vector.svg"
+                                 alt=""
+                            >
                             <h3 v-if="!group.isEditing">{{ group.name }}</h3>
-                            <input v-else type="text" v-model="group.name" @blur="group.isEditing = false" style="font-size: 16px; font-weight: bold; margin-left: 20px; width: 500px; height: 30px; padding: 10px;">
+                            <input v-else
+                                   type="text"
+                                   v-model="group.name"
+                                   @blur="group.isEditing = false"
+                                   style="font-size: 16px; font-weight: bold; margin-left: 20px; width: 500px; height: 30px; padding: 10px;"
+                            >
                         </div>
-                        <div class="icon">
+                        <div class="item-participants__icon">
                             <img src="/js/assets/img/plus.svg" alt="" @click="openModal(index)">
                             <img src="/js/assets/img/edit.svg" alt="" @click="group.isEditing = true">
                             <img src="/js/assets/img/delete.svg" alt="" @click="deleteGroup(index)">
                         </div>
                     </div>
-                    <div v-if="group.isVisible" class="templates-container__list">
+                    <div v-if="group.isVisible" class="item-participants__table">
                         <table>
                             <thead>
                             <tr>
@@ -39,7 +54,7 @@
                                 <td>{{ template.name }}</td>
                                 <td>{{ template.post }}</td>
                                 <td>
-                                    <img src="/js/assets/img/delete.svg" alt="" @click="deleteTemplate(index)">
+                                    <img src="/js/assets/img/delete.svg" alt="" @click="deleteParticipant(index)">
                                 </td>
                             </tr>
                             </tbody>
@@ -49,34 +64,13 @@
             </template>
         </div>
     </div>
-    <div class="main__footer">
-        <div class="main__footer__checkboxes">
-            <div class="checkbox">
-                <input type="checkbox" name="шаблон" id="">
-                <label for="vehicle3"> Шаблон</label>
-
-            </div>
-            <div class="checkbox">
-                <input type="checkbox" name="Черновик" id="">
-                <label for="vehicle3"> Черновик</label>
-
-            </div>
-            <div class="checkbox">
-                <input type="checkbox" name="Запланированные" id="">
-                <label for="vehicle3"> Создать собрание</label>
-            </div>
-        </div>
-        <button >
-            Сохранить
-        </button>
-    </div>
 
     <ModalComponent
         v-show="hidden"
         :hidden="hidden"
         :groupId="selectedGroupId"
         @close-modal="hidden = false"
-        @add-participants="addParticipantsToTable" />
+        @add-participants="addParticipants" />
 </template>
 
 <script setup>
@@ -88,31 +82,39 @@ const showGroupBlock = ref(false);
 const groups = reactive([]);
 const hidden = ref(false);
 const isParticipantsVisible = ref(false)
+const selectedGroupId = ref(0);
 
-const selectedGroupId = ref(null);
 
+// Открытие модального окна
 const openModal = (groupId) => {
     hidden.value = true;
     selectedGroupId.value = groupId;
 };
 
-const deleteTemplate = (index) => {
+// Удаление участника из группы
+const deleteParticipant = (index) => {
     groups[selectedGroupId.value].tables.splice(index, 1);
 }
 
-const addParticipantsToTable = (participants) => {
+// Добавление участников в группу
+const addParticipants = (participants) => {
     const selectedGroup = groups[selectedGroupId.value];
     participants.forEach((participant) => {
-        const existingParticipant = selectedGroup.tables.find((tableParticipant) => tableParticipant.id === participant.id);
+        const existingParticipant = groups.find((group) => {
+            return group.tables.some((tableParticipant) => tableParticipant.id === participant.id);
+        });
         if (!existingParticipant) {
             selectedGroup.tables.push(participant);
         }
     });
 };
+
+// Переключение видимости участников
 const toggleParticipants = () => {
     isParticipantsVisible.value = !isParticipantsVisible.value;
 };
 
+// Добавление новой группы
 const addNewGroup = () => {
     showGroupBlock.value = true;
     const newGroup = { name: `Группа ${groups.length + 1}`, isVisible: false, isEditing: false, tables: [] };
@@ -120,26 +122,26 @@ const addNewGroup = () => {
     countGroup.value++;
 };
 
+// Удаление группы
 const deleteGroup = (index) => {
     groups.splice(index, 1);
     countGroup.value--;
 };
 
+// Переключение видимости групп
 const toggleGroup = (index) => {
     if (!groups[index].isEditing) {
         groups[index].isVisible = !groups[index].isVisible;
     }
 };
 
-const tables = ref([]);
-const countParticipants = computed(() => tables.value.length);
 
 
 
 </script>
 
 <style lang="scss">
-.main__content--participants {
+.participants {
     padding-left: 20px;
 
     label {
@@ -155,31 +157,31 @@ const countParticipants = computed(() => tables.value.length);
     }
 }
 
-.main__content--item {
+.item-participants {
     background: #EFEBF4;
     font-size: 16px;
     border-radius: 10px;
     align-items: center;
     justify-content: space-between;
     padding: 0 20px 0 5px;
-    margin: 10px 0 20px 0;
+    margin: 10px 0 30px 0;
 
     h3 {
         margin-left: 20px;
     }
 }
 
-.group {
+.item-participants__group {
     display: flex;
     cursor: pointer;
 }
 
-.icon {
+.item-participants__icon {
     display: flex;
     gap: 30px;
 }
 
-.templates-container__list {
+.item-participants__table {
     width:100%;
     margin-top: 40px;
 
@@ -194,14 +196,14 @@ table {
     thead tr {
         color: #CFCED4;
         display: grid;
-        grid-template-columns: 25% 20% 15% 15% 13% 6% 6%;
+        grid-template-columns: 5% 45% 45% 5%;
         margin-bottom: 20px;
     }
 
     tbody tr {
         text-align: center;
         display: grid;
-        grid-template-columns: 25% 20% 15% 15% 13% 6% 6%;
+        grid-template-columns: 5% 45% 45% 5%;
         padding-bottom: 20px;
         padding-top: 20px;
         border-top: #CFCED4 solid 1px;
@@ -224,27 +226,4 @@ table {
     }
 }
 
-.main__footer {
-    position: absolute;
-    bottom: 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    border-top: solid 1px #dddddd;
-
-    button {
-        margin: 10px 20px;
-    }
-}
-
-.main__footer__checkboxes {
-    display: flex;
-    gap: 10px;
-    margin-left: 20px;
-
-    .checkbox {
-        margin-right: 10px;
-    }
-}
 </style>
