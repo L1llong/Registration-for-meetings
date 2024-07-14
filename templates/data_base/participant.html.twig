@@ -1,0 +1,57 @@
+<html>
+<head>
+    <title>Главная</title>
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+        }
+        th {
+            background-color: #f2f2f2;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+<h1></h1>
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>person_id</th>
+        <th>workgroup_id</th>
+        <th>meeting_id</th>
+        <th>position</th>
+        <th>is_present</th>
+        <th>is_replaced</th>
+        <th>reason</th>
+        <th>city</th>
+        <th>date</th>
+        <th>comment</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for dat in data %}
+        <tr>
+            <td>{{ dat.id }}</td>
+            <td>{{ dat.person_id }}</td>
+            <td>{{ dat.workgroup_id }}</td>
+            <td>{{ dat.meeting_id }}</td>
+            <td>{{ dat.position }}</td>
+            <td>{{ dat.is_present }}</td>
+            <td>{{ dat.is_replaced }}</td>
+            <td>{{ dat.reason }}</td>
+            <td>{{ dat.city }}</td>
+            <td>{{ dat.date }}</td>
+            <td>{{ dat.comment }}</td>
+        </tr>
+    {% endfor %}
+
+    </tbody>
+</table>
+</body>
+</html>
