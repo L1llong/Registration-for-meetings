@@ -17,7 +17,7 @@ class TemplsController extends AbstractController
         $data = $meetingsServ->getAllMeetings('templates');
 
         return $this->render('templs/index.html.twig', [
-            'meetings' => $data,
+            'meetings' => json_encode($data, JSON_UNESCAPED_UNICODE),
         ]);
     }
     #[Route('/templs/meeting_{id}', name: 'templs_meeting_details')]
