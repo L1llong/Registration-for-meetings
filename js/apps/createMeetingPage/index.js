@@ -1,6 +1,6 @@
 import { createApp } from "vue";
-import CreateMeetingPagePage from "./views/CreateMeetingPage.vue";
+import CreateMeetingPage from "./views/CreateMeetingPage.vue";
 
-window.mountMainPage = (selector, props) => {
+window.mountCreateMeetingPage = (selector, props) => {
     createApp(CreateMeetingPage, props).mount(selector);
 };
