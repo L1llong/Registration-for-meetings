@@ -77,6 +77,8 @@ module.exports = {
     entry: {
         mainPage: './js/apps/mainPage/index.js',
         templatesPage: './js/apps/templatesPage/index.js',
+        registrationPage: './js/apps/registrationPage/index.js',
+        loginPage: './js/apps/loginPage/index.js',
     },
     output: {
         path: path.resolve(__dirname, './js/dist/'),

@@ -16,6 +16,7 @@ const props = defineProps({
 </script>
 
 <style lang="scss" scoped>
+@import "../../assets/styles/reset.css";
 .container {
     font-size: 16px;
     margin-left: 20px;
