@@ -119,6 +119,10 @@ class CreateNewMeetingController extends AbstractController
 
 //        $data = [
 //            'meeting_id' => 61,
+//            'name' => 'Name',
+//            'place' => 'Place',
+//            'date' => 'Date',
+//            'time' => 'Time',
 //            'meeting_type' => 'templ',
 //            'details' => [
 //                [
