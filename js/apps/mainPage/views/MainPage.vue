@@ -1,33 +1,17 @@
 <template>
     <MainLayout :username="username">
         <div class="main-page">
-            <DefaultMainPage v-if="(meetingsArray.value || []).length === 0"/>
+<!--            <DefaultMainPage v-if="(meetingsArray.value || []).length === 0"/>-->
             <MeetingMainPage v-else/>
         </div>
     </MainLayout>
 </template>
 
-<script>
-import {defineComponent,defineProps, ref} from "vue";
+<script setup>
+import { ref} from "vue";
 import MainLayout from "../../../components/blocks/MainLayout.vue";
-import DefaultMainPage from "../../../components/DefaultMainPage.vue";
 import MeetingMainPage from "../../../components/MeetingMainPage.vue";
-export default defineComponent({
-    components: { MainLayout, DefaultMainPage,MeetingMainPage },
-    props: {
-        username: String
-    },
-    setup() {
-        const meetingsArray=ref([]);
-        return{
-            meetingsArray
-        }
-    }
 
-});
-
-
-import SecondLevelHeader from "../../../components/blocks/SecondLevelHeader.vue";
 </script>
 
 <style lang="scss" scoped>

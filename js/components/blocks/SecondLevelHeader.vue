@@ -35,18 +35,6 @@
                     </div>
                 </li>
             </ul>
-<!--            <div class="sort-block">
-                <div class="header-sort">
-                    <div class="header-sort__item">|</div>
-                    <img @click="onSortedItem" src="/js/assets/img/sort.png" alt="" class="header-sort__icon">
-                    <div class="header-sort__item">Фильтр</div>
-                </div>
-                <ul class="sort__list sorted" id="sort__list">
-                    <li>Имя</li>
-                    <li>Дата</li>
-                    <li>Статус</li>
-                </ul>
-            </div>-->
         </div>
     </div>
 </template>
@@ -76,10 +64,14 @@ body {
 }
 
 .header-list {
+    padding: 0;
     list-style-type: none;
     display: flex;
     color: black;
     font-size: 24px;
+    width: 80%;
+    justify-content: center;
+    gap:40px;
 }
 
 .header-list__item {
@@ -92,11 +84,11 @@ body {
 }
 
 .second-header__navbar {
-    width: 70%;
+    width: 85%;
     margin: 0 auto;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     font-size: 24px;
 }
 
