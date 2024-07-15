@@ -27,7 +27,7 @@
                     </tr>
                     </thead>
                     <tbody>
-                    <tr v-for="(participant,index) in filteredParticipants"
+                    <tr v-for="participant in filteredParticipants"
                         :key="participant.id"
                         @click="toggleParticipantSelection(participant)"
                     >
@@ -127,18 +127,7 @@ const selectAllCheckboxes = (e) => {
 </script>
 
 <style scoped>
-.custom-checkbox {
-    display: inline-block;
-    width: 20px;
-    height: 20px;
-    line-height: 20px;
-    text-align: center;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    background-color: #fff;
-    color: #000;
-    font-size: 14px;
-}
+
 .modal {
     position: fixed;
     top: 0;
@@ -233,5 +222,16 @@ table {
     }
 }
 
-
+.custom-checkbox {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    line-height: 20px;
+    text-align: center;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background-color: #9A41FE;
+    color: white;
+    font-size: 14px;
+}
 </style>

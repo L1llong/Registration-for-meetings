@@ -53,6 +53,30 @@
             <img src="/js/assets/img/eyes.svg" alt="">
             <span class="templates__name">Собрание группы 3</span>
         </div>
+        <div class="templates__item">
+            <img src="/js/assets/img/eyes.svg" alt="">
+            <span class="templates__name">Собрание группы 3</span>
+        </div>
+        <div class="templates__item">
+            <img src="/js/assets/img/eyes.svg" alt="">
+            <span class="templates__name">Собрание группы 3</span>
+        </div>
+        <div class="templates__item">
+            <img src="/js/assets/img/eyes.svg" alt="">
+            <span class="templates__name">Собрание группы 3</span>
+        </div>
+        <div class="templates__item">
+            <img src="/js/assets/img/eyes.svg" alt="">
+            <span class="templates__name">Собрание группы 3</span>
+        </div>
+        <div class="templates__item">
+            <img src="/js/assets/img/eyes.svg" alt="">
+            <span class="templates__name">Собрание группы 3</span>
+        </div>
+        <div class="templates__item">
+            <img src="/js/assets/img/eyes.svg" alt="">
+            <span class="templates__name">Собрание группы 3</span>
+        </div>
 
     </aside>
 </template>
