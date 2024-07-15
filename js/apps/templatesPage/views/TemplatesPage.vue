@@ -15,7 +15,7 @@
                     v-model="search"
                 >
                 <button class="templates-container__create-button">
-                    <a href="/create/new_meeting?type=templ">Создать новый шаблон</a>
+                    <a href="/new_meeting?type=templ">Создать новый шаблон</a>
                 </button>
             </div>
             <div class="templates-container__list">
