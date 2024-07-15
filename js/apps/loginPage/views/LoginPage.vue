@@ -2,7 +2,11 @@
     <MainLayout>
         <DefaultForm>
             <div class="login-container">
-                <form action="/login">
+                <form
+                    action="/login"
+                    method="post"
+                    @submit="onSubmit"
+                >
                     <h1>Вход</h1>
 
                     <label for="login"><b>Логин</b></label>
@@ -22,6 +26,10 @@
 
 import MainLayout from "../../../components/blocks/MainLayout.vue";
 import DefaultForm from "../../../components/forms/DefaultForm.vue";
+const onSubmit = async (event) => {
+    const form = event.target;
+    const formData = new FormData(form);
+};
 </script>
 
 <style scoped lang="scss">
