@@ -1,0 +1,236 @@
+<template>
+    <div class="participants">
+        <div class="basicInfo__header"
+             @click="toggleParticipants"
+             style="cursor: pointer"
+        >
+            <h2>Участники</h2>
+            <img :class="{ rotated: isParticipantsVisible }"
+                 src="/js/assets/img/Vector.svg" alt=""
+                 style="margin-left: 10px"
+            >
+        </div>
+        <div v-if="isParticipantsVisible">
+            <label>Количество участников: {{ countParticipants }} </label>
+            <label>Количество групп: {{ countGroup }}</label>
+            <button @click="addNewGroup">Добавить группу</button>
+            <template v-for="(group, index) in groups" :key="index">
+                <div class="item-participants">
+                    <div style="display: flex;justify-content: space-between;align-items: center;">
+                        <div class="item-participants__group"
+                             @click="toggleGroup(index)"
+                        >
+                            <img :class="{ rotated: group.isVisible }"
+                                 src="/js/assets/img/Vector.svg"
+                                 alt=""
+                            >
+                            <h3 v-if="!group.isEditing">{{ group.name }}</h3>
+                            <input v-else
+                                   type="text"
+                                   v-model="group.name"
+                                   @blur="group.isEditing = false"
+                                   style="font-size: 16px; font-weight: bold; margin-left: 20px; width: 500px; height: 30px; padding: 10px;"
+                            >
+                        </div>
+                        <div class="item-participants__icon">
+                            <img src="/js/assets/img/plus.svg" alt="" @click="openModal(index)">
+                            <img src="/js/assets/img/edit.svg" alt="" @click="group.isEditing = true">
+                            <img src="/js/assets/img/delete.svg" alt="" @click="deleteGroup(index)">
+                        </div>
+                    </div>
+                    <div v-if="group.isVisible" class="item-participants__table">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>№</th>
+                                <th>Имя</th>
+                                <th>Должность</th>
+                                <th></th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr v-for="(template,index) in group.tables" :key="template.id">
+                                <td>{{ index +1 }}</td>
+                                <td>{{ template.name }}</td>
+                                <td>{{ template.post }}</td>
+                                <td>
+                                    <img src="/js/assets/img/delete.svg" alt="" @click="deleteParticipant(index)">
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <ModalComponent
+        v-show="hidden"
+        :hidden="hidden"
+        :groupId="selectedGroupId"
+        @close-modal="hidden = false"
+        @add-participants="addParticipants" />
+</template>
+
+<script setup>
+import { ref, reactive, computed } from 'vue';
+import ModalComponent from "./ModalComponent.vue";
+
+const countGroup = ref(0);
+const showGroupBlock = ref(false);
+const groups = reactive([]);
+const hidden = ref(false);
+const isParticipantsVisible = ref(false)
+const selectedGroupId = ref(0);
+
+const countParticipants = computed(() => {
+    let count = 0;
+    groups.forEach((group) => {
+        count += group.tables.length;
+    });
+    return count;
+})
+
+// Открытие модального окна
+const openModal = (groupId) => {
+    hidden.value = true;
+    selectedGroupId.value = groupId;
+};
+
+// Удаление участника из группы
+const deleteParticipant = (index) => {
+    groups[selectedGroupId.value].tables.splice(index, 1);
+}
+
+// Добавление участников в группу
+const addParticipants = (participants) => {
+    const selectedGroup = groups[selectedGroupId.value];
+    participants.forEach((participant) => {
+        const existingParticipant = groups.find((group) => {
+            return group.tables.some((tableParticipant) => tableParticipant.id === participant.id);
+        });
+        if (!existingParticipant) {
+            selectedGroup.tables.push(participant);
+        }
+    });
+};
+
+// Переключение видимости участников
+const toggleParticipants = () => {
+    isParticipantsVisible.value = !isParticipantsVisible.value;
+};
+
+// Добавление новой группы
+const addNewGroup = () => {
+    showGroupBlock.value = true;
+    const newGroup = { name: `Группа ${groups.length + 1}`, isVisible: false, isEditing: false, tables: [] };
+    groups.push(newGroup);
+    countGroup.value++;
+};
+
+// Удаление группы
+const deleteGroup = (index) => {
+    groups.splice(index, 1);
+    countGroup.value--;
+};
+
+// Переключение видимости групп
+const toggleGroup = (index) => {
+    if (!groups[index].isEditing) {
+        groups[index].isVisible = !groups[index].isVisible;
+    }
+};
+
+
+
+
+</script>
+
+<style lang="scss">
+.participants {
+    padding-left: 20px;
+
+    label {
+        margin-left: 20px;
+    }
+
+    button {
+        margin-left: 20px;
+    }
+
+    label:first-child {
+        margin-left: 0;
+    }
+}
+
+.item-participants {
+    background: #EFEBF4;
+    font-size: 16px;
+    border-radius: 10px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px 0 5px;
+    margin: 10px 0 30px 0;
+
+    h3 {
+        margin-left: 20px;
+    }
+}
+
+.item-participants__group {
+    display: flex;
+    cursor: pointer;
+}
+
+.item-participants__icon {
+    display: flex;
+    gap: 30px;
+}
+
+.item-participants__table {
+    width:100%;
+    margin-top: 40px;
+
+    th:last-child, td:last-child {
+        text-align: right;
+    }
+}
+
+table {
+    width: 100%;
+
+    thead tr {
+        color: #CFCED4;
+        display: grid;
+        grid-template-columns: 5% 45% 45% 5%;
+        margin-bottom: 20px;
+    }
+
+    tbody tr {
+        text-align: center;
+        display: grid;
+        grid-template-columns: 5% 45% 45% 5%;
+        padding-bottom: 20px;
+        padding-top: 20px;
+        border-top: #CFCED4 solid 1px;
+        transition: 0.3s;
+        cursor: pointer;
+
+        img {
+            height: 24px;
+            width: 21px;
+            cursor: pointer;
+        }
+    }
+
+    tbody tr:hover {
+        background-color: #EFEBF4;
+    }
+
+    th, td {
+        text-align: left;
+    }
+}
+
+</style>

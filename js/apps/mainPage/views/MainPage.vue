@@ -1,6 +1,6 @@
 <template>
     <MainLayout :username="props.username">
-        <slot><SecondLevelHeader></SecondLevelHeader></slot>
+        <slot><SecondLevelHeader/></slot>
     </MainLayout>
 </template>
 

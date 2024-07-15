@@ -1,45 +1,12 @@
 {% extends 'base.html.twig' %}
-
-{% block title %}Hello CreateNewMeetingController!{% endblock %}
-
+{% block javascripts %}
+    <script type="text/javascript" src="{{ asset('createMeetingPage.bundle.js') }}"></script>
+{% endblock %}
 {% block body %}
-
-    <form id="userForm">
-        <label for="name">Наименование:</label>
-        <input type="text" id="name" name="name"><br><br>
-        <label for="place">Место:</label>
-        <input type="text" id="place" name="place"><br><br>
-        <label for="date">Дата:</label>
-        <input type="date" id="date" name="date"><br><br>
-        <label for="time">Время:</label>
-        <input type="time" id="time" name="time"><br><br>
-        <button type="button" onclick="submitForm()">Участники</button>
-    </form>
-
+    <div id="app"></div>
     <script>
-        function submitForm() {
-            const formData = {
-                name: document.getElementById('name').value,
-                place: document.getElementById('place').value,
-                date: document.getElementById('date').value,
-                time: document.getElementById('time').value
-            };
-
-            fetch('/new_meeting', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(formData)
-            })
-                .then(response => response.json())
-                .then(data => {
-                    console.log('Success:', data);
-                })
-                .catch((error) => {
-                    console.error('Error:', error);
-                });
-        }
+        window.mountCreateMeetingPage('#app', {
+            username: 'Test Name',
+        });
     </script>
-
 {% endblock %}
