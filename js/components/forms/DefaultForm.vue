@@ -31,7 +31,7 @@ input[type=text], input[type=password] {
 }
 
 input[type=text]:focus, input[type=password]:focus {
-    background-color: #ddd;
+    background-color: #F8F1FF;
     outline: none;
 }
 
