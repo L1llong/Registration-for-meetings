@@ -13,21 +13,21 @@
         </thead>
         <tbody>
         <tr
-            v-for="template in filteredTemplates"
-            :key="template.id"
-            @click.self="open(template.id)"
+            v-for="meeting in filteredMeetings"
+            :key="meeting.id"
+            @click="emit('open', meeting.id)"
         >
-            <td>{{ template.name }}</td>
-            <td>{{ template.place }}</td>
-            <td>{{ template.date }}</td>
-            <td>{{ template.start }}</td>
-            <td>{{ template.guest_count }}</td>
+            <td>{{ meeting.name }}</td>
+            <td>{{ meeting.place }}</td>
+            <td>{{ meeting.date }}</td>
+            <td>{{ meeting.start }}</td>
+            <td>{{ meeting.guest_count }}</td>
             <td>
-                <a href="#">
+                <a :href="'/edit?meeting_id=' + meeting.id">
                     <img src="/js/assets/img/edit.svg" alt="edit">
                 </a>
             </td>
-            <td @click="emit('delete', template.id)">
+            <td @click.stop="emit('delete', meeting.id)">
                 <img src="/js/assets/img/delete.svg" alt="delete">
             </td>
         </tr>
@@ -39,7 +39,7 @@
 import { defineProps, computed } from 'vue';
 
 const props = defineProps({
-    templates: {
+    meetings: {
         type: Array,
         default: () => []
     },
@@ -51,23 +51,17 @@ const props = defineProps({
 
 const emit = defineEmits(['delete']);
 
-const templates = computed(() => props.templates);
+const meetings = computed(() => props.meetings);
 
-const filteredTemplates = computed(() => {
+const filteredMeetings = computed(() => {
     if (props.search === '') {
-        return templates.value;
+        return meetings.value;
     } else {
-        return templates.value.filter(item =>
+        return meetings.value.filter(item =>
             item.name.toLowerCase().includes(props.search.toLowerCase())
         );
     }
 });
-
-const open = ($templateId) => {
-    const url = '/templs/meeting_' + $templateId;
-    window.open(url, '_blank');
-    window.location.reload()
-}
 </script>
 
 <style scoped lang="scss">

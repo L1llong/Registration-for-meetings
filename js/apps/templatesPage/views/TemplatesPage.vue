@@ -15,14 +15,15 @@
                     v-model="search"
                 >
                 <button class="templates-container__create-button">
-                    <a href="#">Создать новый шаблон</a>
+                    <a href="/create/new_meeting?type=templ">Создать новый шаблон</a>
                 </button>
             </div>
             <div class="templates-container__list">
                 <MeetingTable
-                    :templates="templates"
+                    :meetings="templates"
                     :search="search"
                     @delete="onDelete"
+                    @open="onOpen"
                 />
             </div>
         </div>
@@ -58,6 +59,11 @@ const deleteTemplate = () => {
     if (index !== -1) {
         templates.value.splice(index, 1);
     }
+}
+const onOpen = (id) => {
+    const url = '/main_page/meeting_' + id;
+    window.open(url, '_blank');
+    window.location.reload()
 }
 </script>
 
