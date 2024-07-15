@@ -1,20 +1,36 @@
-{% extends 'base.html.twig' %}
+<form id="myForm">
+    <label for="login">Login:</label>
+    <input type="text" id="login" name="login">
 
-{% block title %}Register{% endblock %}
+    <label for="username">Username:</label>
+    <input type="text" id="username" name="username">
 
-{% block body %}
-    <h1>Register</h1>
+    <label for="password">Password:</label>
+    <input type="password" id="password" name="password">
 
-    {{ form_errors(registrationForm) }}
+    <button type="submit">Submit</button>
+</form>
 
-    {{ form_start(registrationForm) }}
-        {{ form_row(registrationForm.login) }}
-        {{ form_row(registrationForm.plainPassword, {
-            label: 'Password'
-        }) }}
-    {{ form_row(registrationForm.username, {label: 'Username'})}}
-{#        {{ form_row(registrationForm.agreeTerms) }}#}
+<script>
+    document.getElementById('myForm').addEventListener('submit', function(e) {
+        e.preventDefault(); // Предотвращаем стандартное поведение формы
 
-        <button type="submit" class="btn">Register</button>
-    {{ form_end(registrationForm) }}
-{% endblock %}
+        var formData = new FormData(this);
+        var data = Object.fromEntries(formData.entries()); // Конвертируем FormData в обычный объект
+
+        sendData(data); // Функция для отправки данных
+    });
+
+    function sendData(data) {
+        fetch('{{ path('your_route_name') }}', { // Замените 'your_route_name' на имя вашего маршрута
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        })
+            .then(response => response.json())
+            .then(json => console.log(json))
+            .catch(error => console.error('Error:', error));
+    }
+</script>
