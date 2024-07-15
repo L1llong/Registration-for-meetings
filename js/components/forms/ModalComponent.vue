@@ -127,7 +127,7 @@ const selectAllCheckboxes = (e) => {
 </script>
 
 <style scoped>
-
+@import "../../assets/styles/scss/_mixins.scss";
 .modal {
     position: fixed;
     top: 0;
@@ -187,38 +187,12 @@ const selectAllCheckboxes = (e) => {
 }
 
 table {
-    width: 100%;
-
+    @include table-style;
     thead tr {
-        color: #CFCED4;
-        display: grid;
         grid-template-columns: 10% 45% 45%;
-        margin-bottom: 20px;
     }
-
     tbody tr {
-        text-align: center;
-        display: grid;
         grid-template-columns: 10% 45% 45%;
-        padding-bottom: 20px;
-        padding-top: 20px;
-        border-top: #CFCED4 solid 1px;
-        transition: 0.3s;
-        cursor: pointer;
-
-        img {
-            height: 24px;
-            width: 21px;
-            cursor: pointer;
-        }
-    }
-
-    tbody tr:hover {
-        background-color: #EFEBF4;
-    }
-
-    th, td {
-        text-align: left;
     }
 }
 

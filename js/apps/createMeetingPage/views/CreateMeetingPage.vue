@@ -71,7 +71,6 @@ input[type="checkbox"]:checked {
     border: solid 1px #dddddd;
     border-radius: 5px;
     position: relative;
-    min-height: 80vh;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
