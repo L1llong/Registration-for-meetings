@@ -1,41 +1,43 @@
 <template>
-    <div class="createMeeting">
-        <div class="createMeeting__container">
-            <Templates/>
-            <div class="createMeeting__content">
-                <h1>Создание собрания</h1>
-                <div>
-                    <BasicInfo/>
-                    <Participants/>
-                </div>
-                <div class="createMeeting__footer">
-                    <div class="footer__checkboxes">
-                        <div>
-                            <label>
-                                <input type="checkbox" name="шаблон" id="template">
-                                Шаблон
-                            </label>
-                        </div>
-                        <div>
-                            <label>
-                                <input type="checkbox" name="Черновик" id="draft">
-                                Черновик
-                            </label>
-                        </div>
-                        <div>
-                            <label>
-                                <input type="checkbox" name="Запланированные" id="planned">
-                                Создать собрание
-                            </label>
-                        </div>
+    <MainLayout>
+        <div class="createMeeting">
+            <div class="createMeeting__container">
+                <Templates/>
+                <div class="createMeeting__content">
+                    <h1>Создание собрания</h1>
+                    <div>
+                        <BasicInfo/>
+                        <Participants/>
                     </div>
-                    <button>
-                        Сохранить
-                    </button>
+                    <div class="createMeeting__footer">
+                        <div class="footer__checkboxes">
+                            <div>
+                                <label>
+                                    <input type="checkbox" name="шаблон" id="template">
+                                    Шаблон
+                                </label>
+                            </div>
+                            <div>
+                                <label>
+                                    <input type="checkbox" name="Черновик" id="draft">
+                                    Черновик
+                                </label>
+                            </div>
+                            <div>
+                                <label>
+                                    <input type="checkbox" name="Запланированные" id="planned">
+                                    Создать собрание
+                                </label>
+                            </div>
+                        </div>
+                        <button>
+                            Сохранить
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
+    </MainLayout>
 </template>
 
 
@@ -43,6 +45,7 @@
 import Templates from "../../../components/forms/Templates.vue";
 import Participants from "../../../components/forms/Participants.vue";
 import BasicInfo from "../../../components/forms/BasicInfo.vue";
+import MainLayout from "../../../components/blocks/MainLayout.vue";
 </script>
 
 <style lang="scss">
