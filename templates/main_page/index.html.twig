@@ -48,7 +48,7 @@
     </thead>
     <tbody>
     {% for meeting in meetings %}
-        <tr data-href="{{ path('meeting_details.html.twig', {'id': meeting.id}) }}">
+        <tr data-href="{{ path('meeting_details', {'id': meeting.id}) }}">
             <td>{{ meeting.id }}</td>
             <td>{{ meeting.name }}</td>
             <td>{{ meeting.date }}</td>

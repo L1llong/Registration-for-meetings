@@ -9,3 +9,6 @@ ParticipantList:
 EditParticipant:
   path: /mark
   controller: AppControllerMarkController::EditParticipant
+DataBaseController:
+  path: /database/{base}
+  controller: AppControllerDataBaseController::DataBase
