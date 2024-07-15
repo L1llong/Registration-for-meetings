@@ -1,6 +1,7 @@
 <template>
     <MainLayout :username="props.username">
-        <slot><SecondLevelHeader/></slot>
+        <slot><SecondLevelHeader></SecondLevelHeader>
+            <GuestList></GuestList></slot>
     </MainLayout>
 </template>
 
@@ -11,6 +12,7 @@ const props = defineProps({
 });
 
 import SecondLevelHeader from "../../../components/blocks/SecondLevelHeader.vue";
+import GuestList from "../../guestPage/views/GuestPage.vue";
 </script>
 
 <style lang="scss" >

@@ -1,52 +1,12 @@
 {% extends 'base.html.twig' %}
-
-{% block title %}Список гостей{% endblock %}
-
+{% block javascripts %}
+    <script type="text/javascript" src="{{ asset('guestPage.bundle.js') }}"></script>
+{% endblock %}
 {% block body %}
-<style>
-    table {
-        width: 100%;
-        border-collapse: collapse;
-    }
-    th, td {
-        border: 1px solid #ddd;
-        padding: 8px;
-    }
-    th {
-        background-color: #ffffff;
-        text-align: left;
-    }
-</style>
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const rows = document.querySelectorAll('tbody tr');
-        rows.forEach(row => {
-            row.addEventListener('click', function() {
-                const href = this.getAttribute('data-href');
-                if (href) {
-                    window.location.href = href;
-                }
-            });
+    <div id="app"></div>
+    <script>
+        window.mountGuestPage('#app', {
+            username: 'Test Name',
         });
-    });
-</script>
-<body>
-<table>
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Name</th>
-        <th>Post</th>
-    </tr>
-    </thead>
-    <tbody>
-    {% for guest in guest_list %}
-        <tr>
-        <td>{{ guest.id }}</td>
-        <td>{{ guest.name }}</td>
-        <td>{{ guest.post }}</td>
-        </tr>
-    {% endfor %}
-    </tbody>
-</table>
+    </script>
 {% endblock %}
