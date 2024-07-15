@@ -2,7 +2,9 @@
 
 namespace App\Controller;
 
-use App\Repository\MeetingRepository;
+
+use App\Service\MeetingsServ;
+use App\Service\ParticipantServ;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -11,49 +13,36 @@ use Symfony\Component\Routing\Attribute\Route;
 class MainPageController extends AbstractController
 {
     #[Route('/main_page', name: 'app_all_meetings')]
-    public function index(MeetingRepository $meetingRepository, Request $request): Response
+    public function index(MeetingsServ $meetingsServ, Request $request): Response
     {
         $active_tab = $request->query->get('tab');
-        switch ($active_tab){
-            case "drafts":
-                $meetings = $meetingRepository->getDraftMeeting();
-                break;
-            case "basket":
-                $meetings = $meetingRepository->getBasketMeeting();
-                break;
-            case "completed":
-                $meetings = $meetingRepository->getCompletedMeeting();
-                break;
-            default:
-                $meetings = $meetingRepository->getPlannedWeekMeeting();
-                $active_tab = "planned";
-                break;
+        if ($active_tab !== null) {
+            $data = $meetingsServ->getAllMeetings($active_tab);
+        } else {
+            $data = $meetingsServ->getAllMeetings('planned');
         }
-        $data = [];
-        foreach ($meetings as $meeting) {
-            $data[] = [
-                'id' => $meeting->getId(),
-                'name' => $meeting->getName(),
-                'date' => $meeting->getDatetime()->format('Y-m-d H:i:s'),
-                'place' => $meeting->getPlace(),
-                'status' => $meeting->getStatus()->getName(),
-            ];
-        }
-//        return $this->render('main_page/index.html.twig', [
-//            'controller_name' => 'MainPageController',
-//        ]);
         return $this->render('main_page/index.html.twig', [
             'meetings' => $data,
             'tab' => $active_tab,
         ]);
     }
-//    #[Route('/main_page/meeting_{id}', name: 'meeting_details.html.twig')]
-//    public function meetingDetails(int $id): Response
-//    {
-//        $participants =
-//        // Логика для отображения деталей собрания
-//        return $this->render('main_page/meeting_details.html.twig', [
-//            'meeting_id' => $id,
-//        ]);
-//    }
+    #[Route('/main_page/meeting_{id}', name: 'meeting_details')]
+    public function meetingDetails(int $id, ParticipantServ $participantServ): Response
+    {
+        $data = $participantServ->getParticipantsFromMeeting($id);
+/*        $participants = $participantRepository->getParticipantFromMeeting($id);
+        $data = [];
+        foreach ($participants as $participant) {
+            $data[] = [
+                'id' => $participant->getId(),
+                'name' => $participant->getPerson()->getName(),
+                'post' => $participant->getPerson()->getPost(),
+                'workGroup' => $participant->getWorkGroup()->getName(),
+            ];
+        }*/
+        return $this->render('main_page/meeting_details.html.twig', [
+            'meeting_id' => $id,
+            'participants' => $data,
+        ]);
+    }
 }

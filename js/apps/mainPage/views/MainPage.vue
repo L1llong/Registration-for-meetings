@@ -1,24 +1,18 @@
 <template>
-    <MainLayout>
-
+    <MainLayout :username="props.username">
+        <slot><SecondLevelHeader/></slot>
     </MainLayout>
 </template>
 
 <script setup>
-
 import MainLayout from "../../../components/blocks/MainLayout.vue";
-
 const props = defineProps({
-    username: {
-        type: String,
-        default: () => 'Пользователь'
-    }
+    username: String,
 });
 
-
+import SecondLevelHeader from "../../../components/blocks/SecondLevelHeader.vue";
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
 @import "../../../assets/styles/reset.css";
-
 </style>

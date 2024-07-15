@@ -15,7 +15,14 @@ class PersonRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Person::class);
     }
-
+    public function getRowsByColumn($column,$value)
+    {
+        return $this->createQueryBuilder('per')
+            ->andWhere('per.'.$column.' = :value')
+            ->setParameter('value', $value)
+            ->getQuery()
+            ->getResult();
+    }
     //    /**
     //     * @return Person[] Returns an array of Person objects
     //     */

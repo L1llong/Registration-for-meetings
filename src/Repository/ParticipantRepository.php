@@ -18,38 +18,28 @@ class ParticipantRepository extends ServiceEntityRepository
         parent::__construct($registry, Participant::class);
     }
 
-    public function getRowsByColumn($meeting_id)
+    public function getParticipantsFromMeeting($id)
     {
         return $this->createQueryBuilder('p')
-            ->andWhere("p.meeting = :value")
-            ->setParameter('value', $meeting_id)
+            ->innerJoin('p.person', 'pers')
+            ->innerJoin('p.meeting', 'm')
+            ->innerJoin('p.workGroup', 'wg')
+            ->innerJoin('wg.meetingWorkGroups', 'mwg')
+            ->where('m.id = :meetingId')
+            ->setParameter('meetingId', $id)
+            ->orderBy('mwg.position', 'ASC')
             ->getQuery()
             ->getResult();
     }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    public function getRowsByColumn($column,$value)
+    {
+        return $this->createQueryBuilder('par')
+            ->andWhere('par.'.$column.' = :value')
+            ->setParameter('value', $value)
+            ->getQuery()
+            ->getResult();
+    }
 
 
     //    /**
