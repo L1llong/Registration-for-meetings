@@ -27,14 +27,15 @@
                     </tr>
                     </thead>
                     <tbody>
-                    <tr v-for="participant in filteredParticipants"
+                    <tr v-for="(participant,index) in filteredParticipants"
                         :key="participant.id"
                         @click="toggleParticipantSelection(participant)"
                     >
                         <td>
-                            <input type="checkbox"
-                                   v-model="participant.isSelected"
-                            >
+                            <div class="custom-checkbox" v-if="participant.isSelected">
+                                {{ selectionOrder.indexOf(participant.id) + 1 }}
+                            </div>
+                            <input type="checkbox" v-model="participant.isSelected" v-else>
                         </td>
                         <td>{{ participant.name }}</td>
                         <td>{{ participant.post }}</td>
@@ -90,16 +91,19 @@ const filteredParticipants = computed(() => {
 
 
 // Выбор участника
+const selectionOrder = ref([]);
 const toggleParticipantSelection = (participant) => {
     participant.isSelected = !participant.isSelected;
     if (participant.isSelected) {
         if (!selectedParticipants.value.some((p) => p.id === participant.id)) {
             selectedParticipants.value.push(participant);
+            selectionOrder.value.push(participant.id);
         }
     } else {
         const index = selectedParticipants.value.findIndex((p) => p.id === participant.id);
         if (index !== -1) {
             selectedParticipants.value.splice(index, 1);
+            selectionOrder.value.splice(selectionOrder.value.indexOf(participant.id), 1);
         }
     }
 };
@@ -123,6 +127,18 @@ const selectAllCheckboxes = (e) => {
 </script>
 
 <style scoped>
+.custom-checkbox {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    line-height: 20px;
+    text-align: center;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background-color: #fff;
+    color: #000;
+    font-size: 14px;
+}
 .modal {
     position: fixed;
     top: 0;
@@ -216,4 +232,6 @@ table {
         text-align: left;
     }
 }
+
+
 </style>

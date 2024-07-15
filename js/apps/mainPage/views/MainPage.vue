@@ -2,9 +2,7 @@
     <MainLayout>
         <div class="createMeeting">
             <div class="createMeeting__container">
-                <aside>
-                    <h1>Шаблоны</h1>
-                </aside>
+                <Templates/>
                 <div class="createMeeting__content">
                     <h1>Создание собрания</h1>
                     <div>
@@ -40,6 +38,7 @@
 import BasicInfo from "../../../components/forms/BasicInfo.vue";
 import MainLayout from "../../../components/blocks/MainLayout.vue";
 import Participants from "../../../components/forms/Participants.vue";
+import Templates from "../../../components/forms/Templates.vue";
 
 const props = defineProps({
     username: {
@@ -53,7 +52,7 @@ const props = defineProps({
 
 <style lang="scss">
 @import "../../../assets/styles/reset.css";
-
+;
 .createMeeting {
     height: 80vh;
 }
@@ -64,13 +63,6 @@ const props = defineProps({
     grid-template-columns: 20% 79%;
     gap: 15px;
     margin-top: 20px;
-}
-
-aside {
-    border: solid 1px #dddddd;
-    border-radius: 5px;
-    text-underline-offset: 4px;
-
 }
 
 .createMeeting__content {
@@ -86,16 +78,9 @@ aside {
 
 h1 {
     position: relative;
-    padding-left: 20px;
+    padding: 0 0 20px 20px;
+    border-bottom: #2C2C2D solid 1px;
 
-    h1::after {
-        content: "";
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: -10px;
-        border-bottom: 1px solid black;
-    }
 }
 
 .rotated {

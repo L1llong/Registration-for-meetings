@@ -11,7 +11,7 @@
             >
         </div>
         <div v-if="isParticipantsVisible">
-            <label>Количество участников: </label>
+            <label>Количество участников: {{ countParticipants }} </label>
             <label>Количество групп: {{ countGroup }}</label>
             <button @click="addNewGroup">Добавить группу</button>
             <template v-for="(group, index) in groups" :key="index">
@@ -84,6 +84,13 @@ const hidden = ref(false);
 const isParticipantsVisible = ref(false)
 const selectedGroupId = ref(0);
 
+const countParticipants = computed(() => {
+    let count = 0;
+    groups.forEach((group) => {
+        count += group.tables.length;
+    });
+    return count;
+})
 
 // Открытие модального окна
 const openModal = (groupId) => {
