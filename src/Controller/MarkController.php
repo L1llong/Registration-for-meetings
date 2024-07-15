@@ -19,6 +19,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Doctrine\Persistence\ManagerRegistry as PersistenceManagerRegistry;
+use Symfony\Component\Serializer\SerializerInterface;
 use SymfonyBundleFrameworkBundleControllerAbstractController;
 use SymfonyComponentHttpFoundationResponse;
 use SymfonyComponentRoutingAnnotationRoute;
@@ -57,52 +58,52 @@ class MarkController extends AbstractController
 
         return $data;
     }
-    private function createNotHereForm($assists) : FormInterface {
-
-        return $this->createFormBuilder()
-            ->add('reason', ChoiceType::class, [
-                'choices' => ['Отпуск' => 'Отпуск', 'Командировка' => 'Командировка', 'Болен' => 'Болен', 'Другое' => 'Другое'],
-                'required' => false
-            ])
-            ->add('date', DateType::class, [
-                'widget' => 'single_text',
-                'required' => false
-            ])
-            ->add('cityChoice',ChoiceType::class, [
-                'choices' => ['Москва' => 'Москва','Санкт-Петербург' => 'Санкт-Петербург','Альметьевск' => 'Альметьевск','Другое' => 'Другое'],
-                'required' => false
-            ])
-            ->add('cityText',TextType::class, [
-                'required' => false
-            ])
-            ->add('anotherReason',ChoiceType::class, [
-                'choices' => ['Согласовано' => 'Согласовано','Согласовано с руководством' => 'Согласовано с руководством', 'Нет варианта' => 'Нет варианта'],
-                'required' => false
-            ])
-            ->add('assistant', ChoiceType::class, [
-                'choices' => $assists,
-                'required' => false
-            ])
-            ->add('comment',TextType::class,[
-                'required' => false
-            ])
-            ->getForm();
-    }
-    #[Route('/bulat', name: 'app_mark')]
+//    private function createNotHereForm($assists) : FormInterface {
+//
+//        return $this->createFormBuilder()
+//            ->add('reason', ChoiceType::class, [
+//                'choices' => ['Отпуск' => 'Отпуск', 'Командировка' => 'Командировка', 'Болен' => 'Болен', 'Другое' => 'Другое'],
+//                'required' => false
+//            ])
+//            ->add('date', DateType::class, [
+//                'widget' => 'single_text',
+//                'required' => false
+//            ])
+//            ->add('cityChoice',ChoiceType::class, [
+//                'choices' => ['Москва' => 'Москва','Санкт-Петербург' => 'Санкт-Петербург','Альметьевск' => 'Альметьевск','Другое' => 'Другое'],
+//                'required' => false
+//            ])
+//            ->add('cityText',TextType::class, [
+//                'required' => false
+//            ])
+//            ->add('anotherReason',ChoiceType::class, [
+//                'choices' => ['Согласовано' => 'Согласовано','Согласовано с руководством' => 'Согласовано с руководством', 'Нет варианта' => 'Нет варианта'],
+//                'required' => false
+//            ])
+//            ->add('assistant', ChoiceType::class, [
+//                'choices' => $assists,
+//                'required' => false
+//            ])
+//            ->add('comment',TextType::class,[
+//                'required' => false
+//            ])
+//            ->getForm();
+//    }
+    #[Route('/bulat', name: 'app_mark', methods: ['GET'])]
     public function ParticipantList(ParticipantRepository $participantRepository, PersonRepository $personRepository,\Symfony\Component\HttpFoundation\Request $request):Response
     {
         $meeting_id = $request->query->get('meeting_id');
         $here_id = $request->query->get('here_id');
         $participants = $participantRepository->getRowsByColumn('meeting',  $meeting_id);
         $data = [];
-        if ($here_id == null){
+        if ($here_id == null){ //если null - то всех гостей; если 1 - то тех, кто пришёл; если 0 - то тех, кто НЕ пришёл
             foreach ($participants as $part){
                 $data[] = [
                     'position' => $part->getPosition(),
                     'id' => $part->getId(),
                     'name' => $personRepository->findBy(["id"=>$part->getPerson()])[0]->getName(),
-                    'post' => $personRepository->findBy(["id"=>$part->getPerson()])[0]->getPost(),
                     'isPresent'=>$part->isPresent(),
+                    'isMarked'=>$part->isMarked(),//МЕНЯТЬ
                 ];
             }
         }
@@ -113,7 +114,6 @@ class MarkController extends AbstractController
                         'position' => $part->getPosition(),
                         'id' => $part->getId(),
                         'name' => $personRepository->findBy(["id"=>$part->getPerson()])[0]->getName(),
-                        'post' => $personRepository->findBy(["id"=>$part->getPerson()])[0]->getPost(),
                         'isPresent'=>$part->isPresent(),
                     ];
                 }
@@ -126,17 +126,20 @@ class MarkController extends AbstractController
                         'position' => $part->getPosition(),
                         'id' => $part->getId(),
                         'name' => $part->getPerson()->getName(),
-                        'post' => $part->getPerson()->getPost(),
                         'isPresent'=>$part->isPresent(),
                     ];
             }
         }
-        return $this->render('mark/ParticipantList.html.twig',[
-            'data' => $data,
-        ]);
+
+        usort($data, function($a, $b) {
+            return $a['position'] <=> $b['position'];
+        });//Сортировка по position - месту в группе
+
+        return $this->json($data);
     }
-    #[Route('/mark', name: 'ap_mark')]
-    public function EditParticipant(ParticipantRepository $participantRepository, PersonRepository $personRepository, AssistanceRepository $assistanceRepository,\Symfony\Component\HttpFoundation\Request $request, EntityManagerInterface $entityManager):Response{
+    #[Route('/mark', name: 'ap_mark', methods: ['POST'])]
+    public function EditParticipant(ParticipantRepository $participantRepository, PersonRepository $personRepository, AssistanceRepository $assistanceRepository,\Symfony\Component\HttpFoundation\Request $request, EntityManagerInterface $entityManager, SerializerInterface $serializerInterface):JsonResponse{
+
         $participant_id = $request->query->get('participant_id');
         $participant = $participantRepository->getRowsByColumn('id',$participant_id)[0];
 
@@ -144,58 +147,51 @@ class MarkController extends AbstractController
 
         $assists = $this->giveMeAssistans($person_id, $assistanceRepository, $personRepository);
 
+        $data = json_decode($request->getContent(), true);
 
-        $markForm = $this->createNotHereForm($assists);
-        $markForm->handleRequest($request);
-
-        if($markForm->isSubmitted() and $markForm->isValid()){
-            $data = $markForm->getData();
-
-            $participant->setReason($data['reason']);
-            if ($data['reason'] == 'Отпуск'){
-                $participant->setDate($data['date']);
-                $participant->setComment($data['comment']);
-                $repl = new Replacement();
-                $repl -> setParticipant($participant);
-                $repl -> setAssistant($data['assistant']);
-                $entityManager->persist($repl);
-                $entityManager->flush();
-                $participant->setReplaced(true);
-            }
-            elseif($data['reason']  == 'Командировка'){
-                if($data['cityChoice'] != 'Другое')
-                    $participant->setCity($data['cityChoice']);
-                else
-                    $participant->setCity($data['cityText']);
-                $participant->setComment($data['comment']);
-                $repl = new Replacement();
-                $repl -> setParticipant($participant);
-                $repl -> setAssistant($data['assistant']);
-                $entityManager->persist($repl);
-                $entityManager->flush();
-                $participant->setReplaced(true);
-            }
-            elseif($data['reason'] == 'Болен'){
-                $repl = new Replacement();
-                $repl -> setParticipant($participant);
-                $repl -> setAssistant($data['assistant']);
-                $entityManager->persist($repl);
-                $entityManager->flush();
-                $participant->setReplaced(true);
-                $participant->setComment($data['comment']);
-            }
-            elseif ($data['reason'] == 'Другое'){
-                if ($data['anotherReason'] == 'Нет варианта')
-                    $participant->setComment($data['comment']);
-                else
-                    $participant->setComment($data['anotherReason'].'\n'.$data['comment']);
-            }
-            $participant->setPresent(true);
+        $participant->setReason($data['reason']);
+        if ($data['reason'] == 'Отпуск'){
+            $participant->setDate($data['date']);
+            $participant->setComment($data['comment']);
+            $repl = new Replacement();
+            $repl -> setParticipant($participant);
+            $repl -> setAssistant($data['assistant']);
+            $entityManager->persist($repl);
+            $entityManager->flush();
+            $participant->setReplaced(true);
         }
+        elseif($data['reason']  == 'Командировка'){
+            if($data['cityChoice'] != 'Другое')
+                $participant->setCity($data['cityChoice']);
+            else
+                $participant->setCity($data['cityText']);
+            $participant->setComment($data['comment']);
+            $repl = new Replacement();
+            $repl -> setParticipant($participant);
+            $repl -> setAssistant($data['assistant']);
+            $entityManager->persist($repl);
+            $entityManager->flush();
+            $participant->setReplaced(true);
+        }
+        elseif($data['reason'] == 'Болен'){
+            $repl = new Replacement();
+            $repl -> setParticipant($participant);
+            $repl -> setAssistant($data['assistant']);
+            $entityManager->persist($repl);
+            $entityManager->flush();
+            $participant->setReplaced(true);
+            $participant->setComment($data['comment']);
+        }
+        elseif ($data['reason'] == 'Другое'){
+            if ($data['anotherReason'] == 'Нет варианта')
+                $participant->setComment($data['comment']);
+            else
+                $participant->setComment($data['anotherReason'].'\n'.$data['comment']);
+        }
+        $participant->setPresent(true);
 
-        return $this->render('mark/EditParticipant.html.twig',[
-            'mark_form' =>$markForm->createView()
-            ]);
+
+        return new JsonResponse($participant);
 //        return $this->json(var_dump($participant));
 
     }
