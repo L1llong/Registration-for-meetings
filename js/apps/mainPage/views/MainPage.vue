@@ -10,8 +10,8 @@
 <script>
 import {defineComponent,defineProps, ref} from "vue";
 import MainLayout from "../../../components/blocks/MainLayout.vue";
-import DefaultMainPage from "../../../components/blocks/DefaultMainPage.vue";
-import MeetingMainPage from "../../../components/blocks/MeetingMainPage.vue";
+import DefaultMainPage from "../../../components/DefaultMainPage.vue";
+import MeetingMainPage from "../../../components/MeetingMainPage.vue";
 export default defineComponent({
     components: { MainLayout, DefaultMainPage,MeetingMainPage },
     props: {
