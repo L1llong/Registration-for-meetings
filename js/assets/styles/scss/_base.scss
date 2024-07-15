@@ -8,26 +8,10 @@ font-variation-settings:
 "slnt" 0;
 */
 
-// Colors
-$black: #2C2C2D;
-$purple: #6C11C9;
-$light-purple: #9A41FE;
-
-
 body {
     font-family: "Inter", sans-serif;
     color: $black;
     font-size: 16px;
-    font-weight: 6git00;
 }
 
-a {
-    color: $black;
-    text-decoration: none;
-    transition: color 0.3s ease-in;
-
-    &:hover {
-        color: $purple;
-    }
-}
 

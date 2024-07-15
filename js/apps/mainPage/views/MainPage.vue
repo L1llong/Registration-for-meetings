@@ -13,6 +13,6 @@ const props = defineProps({
 import SecondLevelHeader from "../../../components/blocks/SecondLevelHeader.vue";
 </script>
 
-<style lang="scss" scoped>
-@import "../../../assets/styles/reset.css";
+<style lang="scss" >
+@import "../../../assets/styles/scss/reset";
 </style>

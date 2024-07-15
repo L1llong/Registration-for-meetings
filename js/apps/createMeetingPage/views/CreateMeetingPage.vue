@@ -49,12 +49,14 @@ import MainLayout from "../../../components/blocks/MainLayout.vue";
 </script>
 
 <style lang="scss">
+
 input[type="checkbox"]:checked {
     accent-color: #9A41FE;
 }
 
 .createMeeting {
     height: 80vh;
+    font-weight: lighter;
 }
 
 .createMeeting__container {
