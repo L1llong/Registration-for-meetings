@@ -1,4 +1,5 @@
 {% extends 'base.html.twig' %}
+<<<<<<< HEAD
 
 {% block title %}Hello CreateNewMeetingController!{% endblock %}
 
@@ -53,4 +54,16 @@
         }
     </script>
 
+=======
+{% block javascripts %}
+    <script type="text/javascript" src="{{ asset('createMeetingPage.bundle.js') }}"></script>
+{% endblock %}
+{% block body %}
+    <div id="app"></div>
+    <script>
+        window.mountCreateMeetingPage('#app', {
+            username: 'Test Name',
+        });
+    </script>
+>>>>>>> dev
 {% endblock %}
