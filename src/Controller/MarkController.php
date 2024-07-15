@@ -89,55 +89,99 @@ class MarkController extends AbstractController
 //            ])
 //            ->getForm();
 //    }
-    #[Route('/bulat', name: 'app_mark', methods: ['GET'])]
-    public function ParticipantList(ParticipantRepository $participantRepository, PersonRepository $personRepository,\Symfony\Component\HttpFoundation\Request $request):Response
+    #[Route('/mark/{meeting_id}', name: 'app_mark', methods: ['GET','POST'])]
+    public function ParticipantList(int $meeting_id, ParticipantRepository $participantRepository, PersonRepository $personRepository,\Symfony\Component\HttpFoundation\Request $request):Response
     {
-        $meeting_id = $request->query->get('meeting_id');
+
         $here_id = $request->query->get('here_id');
-        $participants = $participantRepository->getRowsByColumn('meeting',  $meeting_id);
-        $data = [];
-        if ($here_id == null){ //если null - то всех гостей; если 1 - то тех, кто пришёл; если 0 - то тех, кто НЕ пришёл
-            foreach ($participants as $part){
-                $data[] = [
-                    'position' => $part->getPosition(),
-                    'id' => $part->getId(),
-                    'name' => $personRepository->findBy(["id"=>$part->getPerson()])[0]->getName(),
-                    'isPresent'=>$part->isPresent(),
-                    'isMarked'=>$part->isMarked(),//МЕНЯТЬ
-                ];
-            }
-        }
-        elseif ($here_id == 1){
-            foreach ($participants as $part) {
-                if ($part->isPresent()) {
+        if($request->isMethod('GET')) {
+            $participants = $participantRepository->getRowsByColumn('meeting', $meeting_id);
+            $data = [];
+            if ($here_id == null) { //если null - то всех гостей; если 1 - то тех, кто пришёл; если 0 - то тех, кто НЕ пришёл
+                foreach ($participants as $part) {
                     $data[] = [
                         'position' => $part->getPosition(),
                         'id' => $part->getId(),
-                        'name' => $personRepository->findBy(["id"=>$part->getPerson()])[0]->getName(),
-                        'isPresent'=>$part->isPresent(),
+                        'name' => $personRepository->findBy(["id" => $part->getPerson()])[0]->getName(),
+                        'isPresent' => $part->isPresent(),
+                        'isMarked' => $part->isMarked(),//МЕНЯТЬ
                     ];
                 }
+            } elseif ($here_id == 1) {
+                foreach ($participants as $part) {
+                    if ($part->isPresent()) {
+                        $data[] = [
+                            'position' => $part->getPosition(),
+                            'id' => $part->getId(),
+                            'name' => $personRepository->findBy(["id" => $part->getPerson()])[0]->getName(),
+                            'isPresent' => $part->isPresent(),
+                        ];
+                    }
+                }
+            } else {
+                foreach ($participants as $part) {
+                    if (!$part->isPresent())
+                        $data[] = [
+                            'position' => $part->getPosition(),
+                            'id' => $part->getId(),
+                            'name' => $part->getPerson()->getName(),
+                            'isPresent' => $part->isPresent(),
+                        ];
+                }
             }
+
+            usort($data, function ($a, $b) {
+                return $a['position'] <=> $b['position'];
+            });//Сортировка по position - месту в группе
+
+            return $this->json($data);
         }
-        else {
-            foreach ($participants as $part) {
-                if (!$part->isPresent())
-                    $data[] = [
-                        'position' => $part->getPosition(),
-                        'id' => $part->getId(),
-                        'name' => $part->getPerson()->getName(),
-                        'isPresent'=>$part->isPresent(),
-                    ];
+        else{
+            $data = json_decode($request->getContent(), true);
+
+            $participant->setReason($data['reason']);
+            if ($data['reason'] == 'Отпуск'){
+                $participant->setDate($data['date']);
+                $participant->setComment($data['comment']);
+                $repl = new Replacement();
+                $repl -> setParticipant($participant);
+                $repl -> setAssistant($data['assistant']);
+                $entityManager->persist($repl);
+                $entityManager->flush();
+                $participant->setReplaced(true);
             }
-        }
+            elseif($data['reason']  == 'Командировка'){
+                if($data['cityChoice'] != 'Другое')
+                    $participant->setCity($data['cityChoice']);
+                else
+                    $participant->setCity($data['cityText']);
+                $participant->setComment($data['comment']);
+                $repl = new Replacement();
+                $repl -> setParticipant($participant);
+                $repl -> setAssistant($data['assistant']);
+                $entityManager->persist($repl);
+                $entityManager->flush();
+                $participant->setReplaced(true);
+            }
+            elseif($data['reason'] == 'Болен'){
+                $repl = new Replacement();
+                $repl -> setParticipant($participant);
+                $repl -> setAssistant($data['assistant']);
+                $entityManager->persist($repl);
+                $entityManager->flush();
+                $participant->setReplaced(true);
+                $participant->setComment($data['comment']);
+            }
+            elseif ($data['reason'] == 'Другое'){
+                if ($data['anotherReason'] == 'Нет варианта')
+                    $participant->setComment($data['comment']);
+                else
+                    $participant->setComment($data['anotherReason'].'\n'.$data['comment']);
+            }
+            $participant->setPresent(true);}
 
-        usort($data, function($a, $b) {
-            return $a['position'] <=> $b['position'];
-        });//Сортировка по position - месту в группе
-
-        return $this->json($data);
     }
-    #[Route('/mark', name: 'ap_mark', methods: ['POST'])]
+    #[Route('/mark', name: 'ap_mark', methods: ['GET'])]
     public function EditParticipant(ParticipantRepository $participantRepository, PersonRepository $personRepository, AssistanceRepository $assistanceRepository,\Symfony\Component\HttpFoundation\Request $request, EntityManagerInterface $entityManager, SerializerInterface $serializerInterface):JsonResponse{
 
         $participant_id = $request->query->get('participant_id');
@@ -191,7 +235,7 @@ class MarkController extends AbstractController
         $participant->setPresent(true);
 
 
-        return new JsonResponse($participant);
+        return new JsonResponse();
 //        return $this->json(var_dump($participant));
 
     }
