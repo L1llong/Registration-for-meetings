@@ -6,6 +6,7 @@ use App\Repository\StatusRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Annotation\Groups;
 
 #[ORM\Entity(repositoryClass: StatusRepository::class)]
 class Status
@@ -18,11 +19,11 @@ class Status
     #[ORM\Column(length: 255)]
     private ?string $name = null;
 
-    /**
-     * @var Collection<int, Meeting>
-     */
-    #[ORM\OneToMany(targetEntity: Meeting::class, mappedBy: 'status')]
-    private Collection $meetings;
+//    /**
+//     * @var Collection<int, Meeting>
+//     */
+//    #[ORM\OneToMany(targetEntity: Meeting::class, mappedBy: 'status')]
+//    private Collection $meetings;
 
     public function __construct()
     {
@@ -46,33 +47,33 @@ class Status
         return $this;
     }
 
-    /**
-     * @return Collection<int, Meeting>
-     */
-    public function getMeetings(): Collection
-    {
-        return $this->meetings;
-    }
-
-    public function addMeeting(Meeting $meeting): static
-    {
-        if (!$this->meetings->contains($meeting)) {
-            $this->meetings->add($meeting);
-            $meeting->setStatus($this);
-        }
-
-        return $this;
-    }
-
-    public function removeMeeting(Meeting $meeting): static
-    {
-        if ($this->meetings->removeElement($meeting)) {
-            // set the owning side to null (unless already changed)
-            if ($meeting->getStatus() === $this) {
-                $meeting->setStatus(null);
-            }
-        }
-
-        return $this;
-    }
+//    /**
+//     * @return Collection<int, Meeting>
+//     */
+//    public function getMeetings(): Collection
+//    {
+//        return $this->meetings;
+//    }
+//
+//    public function addMeeting(Meeting $meeting): static
+//    {
+//        if (!$this->meetings->contains($meeting)) {
+//            $this->meetings->add($meeting);
+//            $meeting->setStatus($this);
+//        }
+//
+//        return $this;
+//    }
+//
+//    public function removeMeeting(Meeting $meeting): static
+//    {
+//        if ($this->meetings->removeElement($meeting)) {
+//            // set the owning side to null (unless already changed)
+//            if ($meeting->getStatus() === $this) {
+//                $meeting->setStatus(null);
+//            }
+//        }
+//
+//        return $this;
+//    }
 }
