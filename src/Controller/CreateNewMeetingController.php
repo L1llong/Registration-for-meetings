@@ -9,6 +9,7 @@ use App\Entity\Person;
 use App\Entity\Status;
 use App\Entity\WorkGroup;
 use App\Repository\MeetingWorkGroupRepository;
+
 use App\Repository\PersonRepository;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -243,7 +244,6 @@ class CreateNewMeetingController extends AbstractController
                 $entityManager->persist($workGroup);
                 $entityManager->flush();
             }
-
 
             $meetingWorkGroup = new MeetingWorkGroup();
             $meetingWorkGroup->setWorkGroup($workGroup);
