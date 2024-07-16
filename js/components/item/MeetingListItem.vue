@@ -23,13 +23,13 @@
             {{ meeting.guestsCount }}
         </td>
         <td class="meeting-list-item__btn">
-            <span class="item__btn-values"
-                  v-if="hasQueryParams"
-            >
+            <span class="item__btn-values" v-if="hasQueryParams">
                 <template
                     v-if="currentTab === 'drafts'"
                 >
-                    <a class="refact_button" :href="`/edit?id=${meeting.id}`">Редактировать</a>
+                    <a class="refact_button" :href="`/edit?id=${meeting.id}`">
+                        <img src="/js/assets/img/pen.svg" alt="Редактировать">
+                    </a>
                 </template>
                 <template
                     v-else-if="currentTab === 'basket'"
@@ -38,7 +38,7 @@
                         class="rebuild_button"
                         @click="rebuildMeeting"
                     >
-                        Восстановить
+                        Вернуть
                     </button>
                 </template>
                 <template
@@ -48,7 +48,7 @@
                         class="delete_button"
                         @click="deleteMeeting"
                     >
-                        Удалить
+                        <img src="/js/assets/img/delete.png" alt="Редактировать">
                     </button>
                 </template>
             </span>
@@ -139,6 +139,9 @@ const currentTab = computed(() => {
 <style scoped lang="scss">
 .meeting-list-item {
     position: relative;
+    td:not(:last-child) {
+        padding: 2px;
+    }
 }
 
 .item__input-checkbox {
@@ -155,8 +158,8 @@ const currentTab = computed(() => {
 
 .item-modal-block {
     position: absolute;
-    right: -20px;
-    top: -50px;
+    right: 0;
+    top: -130px;
     background-color: white;
     border: 1px solid #ccc;
     border-radius: 5px;
@@ -187,16 +190,32 @@ const currentTab = computed(() => {
     border: none;
     background-color: #fff;
     color: red;
+    img{
+        height: 20px;
+        width: 17px;
+    }
+
 }
 
 .rebuild_button {
     border: none;
     background-color: #fff;
     color: green;
+    padding: 0;
+    img{
+        width: 27px;
+        height: 27px;
+    }
 }
 .item-modal-block__exit{
     position: absolute;
     right: 5px;
     top: 5px;
 }
+.meeting-list-item__btn{
+    display: flex;
+    justify-content: right;
+    gap: 10px;
+}
+
 </style>

@@ -11,7 +11,9 @@
 import { ref} from "vue";
 import MainLayout from "../../../components/blocks/MainLayout.vue";
 import MeetingMainPage from "../../../components/blocks/MeetingMainPage.vue";
+import DefaultMainPage from "../../../components/blocks/DefaultMainPage.vue";
 
+const meetingsArray = ref([]);
 </script>
 
 <style lang="scss" scoped>

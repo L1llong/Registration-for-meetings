@@ -15,6 +15,12 @@ import {computed,ref} from 'vue';
 import MeetingList from "./MeetingList.vue";
 import MainPageLayout from "./MainPageLayout.vue";
 
+/*const props = defineProps({
+    meetingList: {
+        type: Array,
+        required: true,
+    }
+});*/
 const meetingList=ref([
     {id:1,name:'Семинар по PHP под руководством Кошарского И.Е. ',place:'Москва',date:'2022-10-10',startTime:'9:00',guestsCount:2},
     {id:2,name:'Конференция по Java под руководством Абрамского М.М.',place:'Питер',date:'2022-10-10',startTime:'12:00',guestsCount:123},

@@ -1,5 +1,5 @@
 <template>
-    <div class="meeting-list">
+    <div class="meeting-list" >
         <table
             v-if="meetings.length > 0"
             class="meeting-list__table"
@@ -61,10 +61,14 @@
         </h2>
 
         <div v-if="isPopupVisible" class="popup">
+            <span class="popup__close" @click="isPopupVisible = !isPopupVisible">
+                <img src="/js/assets/img/exit.png" alt="">
+
+            </span>
             <div class="popup-content">
-                <span class="close" @click="isPopupVisible = false">&times;</span>
-                <p>Выбрано собраний: {{ selectedItems.length }}</p>
-                <button @click="performAction">Выполнить действие</button>
+                <span>Выбрано собраний: {{ selectedItems.length }}</span>
+                <button class="popup-content__recover-btn" v-if="currentTab === 'basket'" @click="recoverSelected">Восстановить все</button>
+                <button class="popup-content__delete-btn" v-else @click="deleteSelected">Удалить все</button>
             </div>
         </div>
     </div>
@@ -86,6 +90,8 @@ const sortOrder = ref('asc');
 const selectedItems = ref([]);
 const isPopupVisible = ref(false);
 
+
+
 watchEffect(() => {
     if (selectedItems.value.length > 0) {
         isPopupVisible.value = true;
@@ -93,9 +99,11 @@ watchEffect(() => {
         isPopupVisible.value = false;
     }
 });
-
+const closePopup = () => {
+    isPopupVisible.value = !isPopupVisible.value;
+}
 const performAction = () => {
-    console.log('Выполняется действие с выбранными собраниями:', selectedItems.value);
+    console.log('____', selectedItems.value);
 };
 
 const toggleSelectAll = () => {
@@ -138,7 +146,11 @@ function sortBy(field) {
         sortByField.value = field;
         sortOrder.value = 'asc';
     }
-}
+};
+const currentTab = computed(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get('tab') || 'planned';
+});
 </script>
 
 <style lang="scss">
@@ -153,13 +165,13 @@ function sortBy(field) {
     thead tr {
         color: #CFCED4;
         display: grid;
-        grid-template-columns: 10% 30% 15% 15% 13% 6% 6%;
+        grid-template-columns: 10% 30% 15% 15% 13% 6% 10%;
         margin-bottom: 20px;
     }
     tbody tr {
         text-align: left;
         display: grid;
-        grid-template-columns: 10% 30% 15% 15% 13% 6% 6%;
+        grid-template-columns: 10% 30% 15% 15% 13% 6% 10%;
         padding-bottom: 20px;
         padding-top: 20px;
         border-top: #CFCED4 solid 1px;
@@ -200,26 +212,44 @@ function sortBy(field) {
 
 .popup {
     position: fixed;
-    bottom: 20px;
+    bottom: 2px;
     left: 50%;
     transform: translateX(-50%);
-    width: 300px;
+    width: 30%;
+    border-radius: 15px;
     background-color: white;
     border: 1px solid #ccc;
-    border-radius: 5px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-    z-index: 1000;
+    box-shadow: 0 -5px 10px rgba(0, 0, 0, 0.1);
+    z-index: 1;
 }
 
 .popup-content {
     padding: 20px;
-    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    .popup-content__delete-btn{
+        border: none;
+        background-color: #FFF0F1;
+        color: #FF949A;
+        border-radius: 5px;
+        padding: 10px 20px;
+        cursor: pointer;
+    }
+    .popup-content__recover-btn{
+        border: none;
+        background-color: #D1FEC1;
+        color: #04CA3C;
+        border-radius: 5px;
+        padding: 10px 20px;
+        cursor: pointer;
+    }
 }
 
-.close {
+.popup__close {
     position: absolute;
-    top: 10px;
-    right: 10px;
+    top: 5px;
+    right: 5px;
     cursor: pointer;
     font-size: 20px;
 }
