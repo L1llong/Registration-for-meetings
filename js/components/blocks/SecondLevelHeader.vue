@@ -2,33 +2,33 @@
     <div class="second-header">
         <div class="second-header__navbar">
             <ul class="header-list">
-                <li class="header-list__item test">
+                <li class="header-list__item" :class="{ active: isActive('/main_page') }">
                     <div class="list__item-content ">
-                        <a href="#" class="content__link active ">Запланированные</a>
+                        <a href="/main_page" class="content__link" >Запланированные</a>
                     </div>
                     <div class="list__item-content-count none">
                         4
                     </div>
                 </li>
-                <li class="header-list__item">
+                <li class="header-list__item" :class="{ active: isActive('/main_page?tab=drafts') }">
                     <div class="list__item-content">
-                        <a href="#" class="content__link">Черновики</a>
+                        <a href="/main_page?tab=drafts" class="content__link" >Черновики</a>
                     </div>
                     <div class="list__item-content-count">
                         4
                     </div>
                 </li>
-                <li class="header-list__item">
+                <li class="header-list__item" :class="{ active: isActive('/main_page?tab=basket') }">
                     <div class="list__item-content">
-                        <a href="#" class="content__link">Корзина</a>
+                        <a href="/main_page?tab=basket" class="content__link" >Корзина</a>
                     </div>
                     <div class="list__item-content-count">
                         4
                     </div>
                 </li>
-                <li class="header-list__item">
+                <li class="header-list__item" :class="{ active: isActive('/main_page?tab=completed') }">
                     <div class="list__item-content">
-                        <a href="#" class="content__link">Завершенные</a>
+                        <a href="/main_page?tab=completed" class="content__link" >Завершенные</a>
                     </div>
                     <div class="list__item-content-count">
                         4
@@ -39,22 +39,20 @@
     </div>
 </template>
 
-<script>
-export default {
-    name: "SecondLevelHeader",
-    methods: {
-        onSortedItem() {
-            const sortWindow = document.getElementById('sort__list');
-            if (sortWindow.classList.contains('sort__list')) {
-                sortWindow.classList.remove('sort__list')
-                sortWindow.classList.add('sort__list-view')
-            } else {
-                sortWindow.classList.remove('sort__list-view')
-                sortWindow.classList.add('sort__list')
-            }
-        }
-    }
-}
+<script setup>
+import { ref, onMounted } from 'vue';
+
+const currentPath = ref(window.location.pathname + window.location.search);
+
+const isActive = (path) => {
+    return currentPath.value === path;
+};
+
+onMounted(() => {
+    window.addEventListener('popstate', () => {
+        currentPath.value = window.location.pathname + window.location.search;
+    });
+});
 </script>
 
 <style lang="scss">
@@ -97,13 +95,13 @@ body {
     color: black;;
 }
 
-.test {
-    background-color: #9A41FE;
-    color: white;
-}
 
 .active {
-    color: white;
+    background-color: #9A41FE;
+    a{
+        color: white;
+    }
+
 }
 
 .list__item-content-count {

@@ -79,13 +79,6 @@ const deleteMeeting = async () => {
     position: relative;
 }
 
-.meeting-list-item__input {
-    width: 5%;
-}
-
-.meeting-list-item__name {
-    width: 20%;
-}
 
 .item__input-checkbox {
     width: 20px;
@@ -100,8 +93,8 @@ const deleteMeeting = async () => {
 
 .item-modal-block {
     position: absolute;
-    right: -120px;
-    top: -60px;
+    right: 10px;
+    top: -50px;
     background-color: white;
     border: 1px solid #ccc;
     border-radius: 5px;

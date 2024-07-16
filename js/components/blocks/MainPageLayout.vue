@@ -38,6 +38,7 @@ const emitToggleHidden = () => {
 
 <style scoped lang="scss">
 .main-page-layout {
+    margin-bottom: 20px;
     display: flex;
     flex-direction: column;
     justify-content: center;

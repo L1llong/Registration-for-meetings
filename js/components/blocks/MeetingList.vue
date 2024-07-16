@@ -1,22 +1,35 @@
 <template>
     <div class="meeting-list">
-        <table class="meeting-list__table">
+        <table v-if="meetings.length > 0" class="meeting-list__table">
             <thead>
             <tr class="meeting-list__table-header">
                 <th class="table-title table-header__input">
                     <input type="checkbox" class="table-header__input-checkbox">
                 </th>
                 <th class="table-title" @click="sortBy('name')">
-                    Название
-                    <span v-if="sortByField === 'name' && sortOrder === 'asc'">▲</span>
-                    <span v-if="sortByField === 'name' && sortOrder === 'desc'">▼</span>
+                    <div class="table-title__elem-name">
+                        <div>Название</div>
+                        <div>
+                            <img src="/js/assets/img/sort-arrows.svg" alt="">
+                        </div>
+                    </div>
                 </th>
                 <th class="table-title" @click="sortBy('place')">
-                    Место
-                    <span v-if="sortByField === 'place' && sortOrder === 'asc'">▲</span>
-                    <span v-if="sortByField === 'place' && sortOrder === 'desc'">▼</span>
+                    <div class="table-title__elem-place">
+                        <div>Место</div>
+                        <div>
+                            <img src="/js/assets/img/sort-arrows.svg" alt="">
+                        </div>
+                    </div>
                 </th>
-                <th class="table-title">Дата</th>
+                <th class="table-title" @click="sortBy('date')">
+                    <div class="table-title__elem-date">
+                        <div>Дата</div> <!-- Исправлено на "Дата" -->
+                        <div>
+                            <img src="/js/assets/img/sort-arrows.svg" alt="">
+                        </div>
+                    </div>
+                </th>
                 <th class="table-title">Начало</th>
                 <th class="table-title">Гости</th>
             </tr>
@@ -25,6 +38,9 @@
             <MeetingListItem v-for="meeting in sortedMeetings" :key="meeting.id" :meeting="meeting" />
             </tbody>
         </table>
+        <h2 v-else class="meeting-list__empty">
+            Похоже, таких собраний еще нет
+        </h2>
     </div>
 </template>
 
@@ -37,15 +53,24 @@ const props = defineProps({
         type: Array,
         required: true
     }
-})
+});
 
 const sortByField = ref('');
 const sortOrder = ref('asc');
+
 const sortedMeetings = computed(() => {
     if (!sortByField.value) return props.meetings;
     return props.meetings.slice().sort((a, b) => {
-        if (a[sortByField.value] < b[sortByField.value]) return sortOrder.value === 'asc' ? -1 : 1;
-        if (a[sortByField.value] > b[sortByField.value]) return sortOrder.value === 'asc' ? 1 : -1;
+        let aValue, bValue;
+        if (sortByField.value === 'date') {
+            aValue = new Date(`${a.date}T${a.startTime}`);
+            bValue = new Date(`${b.date}T${b.startTime}`);
+        } else {
+            aValue = a[sortByField.value];
+            bValue = b[sortByField.value];
+        }
+        if (aValue < bValue) return sortOrder.value === 'asc' ? -1 : 1;
+        if (aValue > bValue) return sortOrder.value === 'asc' ? 1 : -1;
         return 0;
     });
 });
@@ -68,17 +93,52 @@ function sortBy(field) {
 }
 
 .meeting-list__table {
-    width: 80%;
-    border-collapse: separate;
-    border-spacing: 0 25px;
+    width: 100%;
+    thead tr {
+        color: #CFCED4;
+        display: grid;
+        grid-template-columns: 10% 30% 15% 15% 13% 6% 6%;
+        margin-bottom: 20px;
+    }
+    tbody tr {
+        text-align: left;
+        display: grid;
+        grid-template-columns: 10% 30% 15% 15% 13% 6% 6%;
+        padding-bottom: 20px;
+        padding-top: 20px;
+        border-top: #CFCED4 solid 1px;
+        transition: 0.3s;
+        cursor: pointer;
+        img {
+            height: 24px;
+            width: 21px;
+            cursor: pointer;
+        }
+    }
+    tbody tr:hover {
+        background-color: #EFEBF4;
+    }
 }
 
 .table-title {
     text-align: left;
     color: #CFCED4;
+    cursor: pointer;
 }
-.table-header__input-checkbox{
-    width:20px;
+
+.table-title__elem-name, .table-title__elem-place, .table-title__elem-date {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.table-header__input-checkbox {
+    width: 20px;
     height: 20px;
+}
+
+.meeting-list__empty {
+    text-align: center;
+    font-style: italic;
 }
 </style>
