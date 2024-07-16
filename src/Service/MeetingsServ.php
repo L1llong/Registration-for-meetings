@@ -29,9 +29,11 @@ class MeetingsServ
                 break;
             default:
                 $num = 1;
+                $meetings = $this->meetingRepository->getPlannedWeekMeeting();
                 break;
         }
-        $meetings = $this->meetingRepository->getMeetings($num);
+        if ($num != 1)
+            $meetings = $this->meetingRepository->getMeetings($num);
         $data = [];
         foreach ($meetings as $meeting) {
             $datetime = $meeting->getDatetime();
