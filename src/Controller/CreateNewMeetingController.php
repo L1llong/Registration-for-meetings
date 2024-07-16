@@ -8,9 +8,12 @@ use App\Entity\Participant;
 use App\Entity\Person;
 use App\Entity\Status;
 use App\Entity\WorkGroup;
+use App\Repository\MeetingRepository;
 use App\Repository\MeetingWorkGroupRepository;
 
 use App\Repository\PersonRepository;
+use App\Service\MeetingsServ;
+use App\Service\ParticipantServ;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
@@ -24,11 +27,19 @@ use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 class CreateNewMeetingController extends AbstractController
 {
     #[Route('/new_meeting', name: 'create_new_meeting_form', methods: ['GET'])]
-    public function GetForm(): Response
+    public function GetForm(MeetingRepository $meetingRepository, SerializerInterface $serializer, MeetingsServ $meetingsServ): Response
     {
+        $templs = $meetingsServ->getAllMeetings('templates');
         return $this->render('create_new_meeting/index.html.twig', [
             'controller_name' => 'CreateNewMeetingController',
+            'templs' => $templs,
         ]);
+    }
+    #[Route('/new_meeting/get_templ_{id}', name: 'get_templ_id', methods: ['GET'])]
+    public function Temple(int $id, MeetingRepository $meetingRepository, SerializerInterface $serializer, MeetingsServ $meetingsServ, ParticipantServ $participantServ): Response
+    {
+        $participants = $participantServ->getParticipantsFromMeeting($id);
+        return $this->json($participants, 200);
     }
     #[Route('/new_meeting', name: 'app_create_new_meeting', methods: ['POST'])]
     public function CreateMeeting(Request $request, EntityManagerInterface $entityManager, SerializerInterface $serializer, PersonRepository $personRepository): JsonResponse
