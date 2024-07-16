@@ -7,7 +7,7 @@ export default class UserApi extends AxiosWrapper {
     }
 
     static login(data) {
-        const url = '<url>';
+        const url = '/login';
         return this.post(url, {data});
     }
 }
