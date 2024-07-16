@@ -5,13 +5,30 @@
             <h1>Совещание у Раиса Республики Алтынстан</h1>
             <span>01.07.24</span>
             <span>08:00</span>
-            <button>Начать отметку</button>
+            <button @click="toggleCheckboxes"
+                    :style="{backgroundColor: toggleButtonColor, color: toggleButtonTextColor}"
+            >
+                {{ toggleButtonText }}
+            </button>
         </div>
         <input data-v-630cfbf1="" class="input-search" type="search" placeholder="Найти по имени">
         <div class="markParticipants__content">
             <div class="markParticipants__content-header">
-                <span @click="handleClick('all')" :class="{ 'active': activeTab === 'all' }">Все</span>
-                <span @click="handleClick('marked')" :class="{ 'active': activeTab === 'marked' }">Отмечены</span>
+                <span @click="handleClick('all')" :class="{ 'active': activeTab === 'all' }"><h4>Все</h4></span>
+                <span @click="handleClick('marked')"
+                      :class="{ 'active': activeTab === 'marked' }"><h4>Отмечены</h4></span>
+            </div>
+            <div class="markParticipants__content-body">
+                <div class="content-body__items" v-for="(participant, index) in displayedParticipants" :key="index">
+                    <div class="items__index">{{ index + 1 + '.' }}</div>
+                    <div class="items__name">{{ participant.name }}</div>
+                    <input v-if="participant.showCheckbox"
+                           :checked="participant.checked"
+                           @click="markParticipant(participant)" type="checkbox"
+                           :id="`switch-${participant.id}`"
+                    />
+                    <label v-if="participant.showCheckbox"  :for="`switch-${participant.id}`">Toggle</label>
+                </div>
             </div>
         </div>
     </div>
@@ -19,8 +36,58 @@
 
 <script setup>
 import DefaultHeader from "../../../components/blocks/DefaultHeader.vue";
-import { ref } from 'vue';
+import {ref, computed} from 'vue';
+
 let activeTab = ref('all');
+let markedParticipants = ref([]);
+
+let toggleButtonColor = ref('');
+let toggleButtonTextColor = ref('');
+let toggleButtonText = ref('Начать отметку');
+let isToggled = ref(false);
+
+const toggleCheckboxes = () => {
+    participants.value.forEach(participant => {
+        participant.showCheckbox = !participant.showCheckbox;
+    });
+    if (isToggled.value) {
+        toggleButtonColor.value = '';
+        toggleButtonTextColor.value = '';
+        toggleButtonText.value = 'Начать отметку';
+    } else {
+        toggleButtonColor.value = '#FFF0F1';
+        toggleButtonTextColor.value = '#FF949A';
+        toggleButtonText.value = 'Закончить отметку';
+    }
+    isToggled.value = !isToggled.value;
+}
+
+const displayedParticipants = computed(() => {
+    if (activeTab.value === 'all') {
+        return participants.value
+    } else if (activeTab.value === 'marked') {
+        return markedParticipants.value
+    }
+})
+
+const markParticipant = (participant) => {
+    participant.checked = !participant.checked;
+    if (participant.checked) {
+        participants.value.splice(participants.value.indexOf(participant), 1);
+        markedParticipants.value.push(participant);
+    } else {
+        markedParticipants.value.splice(markedParticipants.value.indexOf(participant), 1);
+        participants.value.push(participant);
+    }
+}
+
+let participants = ref([
+    {id: 1, name: 'Смирнов Федор Васильевич', showCheckbox: false, checked: false},
+    {id: 2, name: 'Иванов Иван Иванович', showCheckbox: false, checked: false},
+    {id: 3, name: 'Петров Петр Петрович', showCheckbox: false, checked: false},
+    {id: 4, name: 'Сидоров Сидор Сидорович', showCheckbox: false, checked: false},
+    {id: 5, name: 'Кузнецов Кузьма Кузнецович', showCheckbox: false, checked: false},
+]);
 
 const handleClick = (tab) => {
     activeTab.value = tab
@@ -29,14 +96,17 @@ const handleClick = (tab) => {
 
 <style lang="scss">
 @import "../../../assets/styles/scss/reset.scss";
+
 @media (max-width: 1031px) {
     .default-header {
         width: 100%;
         font-size: 50px !important;
+
         nav.header-menu {
             display: unset;
             margin-left: unset;
         }
+
         ul li:nth-child(n+2) {
             display: none;
         }
@@ -45,15 +115,17 @@ const handleClick = (tab) => {
             width: 50px;
         }
     }
+
     .markParticipants {
         width: 100%;
         font-size: 25px;
     }
 
-    .markParticipants__header{
+    .markParticipants__header {
         span {
             display: none;
         }
+
         button {
             font-size: 35px;
             margin-left: unset;
@@ -66,12 +138,20 @@ const handleClick = (tab) => {
         height: 90px !important;
     }
 
+    .markParticipants__content-body {
+        font-size: xxx-large !important;
+
+        .content-body__items {
+            gap: 20px;
+        }
+    }
+
     span {
         font-size: 50px !important;
     }
 }
 
-.markParticipants{
+.markParticipants {
     padding: 0 20px;
     margin-top: 50px;
 }
@@ -89,11 +169,76 @@ const handleClick = (tab) => {
     border: #CFCED4 1px solid;
     height: 80vh;
 }
-.markParticipants__content-header{
+
+.markParticipants__content-header {
     text-align: center;
-    margin-top: 20px;
+    margin: 20px 0;
+    border-bottom: #CFCED4 1px solid;
+    padding-bottom: 20px;
+
     span {
         cursor: pointer;
+        display: inline-block;
+        margin: 0;
+    }
+}
+
+.markParticipants__content-body {
+    font-size: xx-large;
+    overflow-y: auto;
+
+    .content-body__items {
+        display: flex;
+        align-items: center;
+        border: #CFCED4 1px solid;
+        border-radius: 10px;
+        padding: 30px 10px;
+        background: #F0F0F3;
+        margin-bottom: 40px;
+
+        input[type=checkbox] {
+            height: 0;
+            width: 0;
+            visibility: hidden;
+            margin-left: auto;
+        }
+
+        label {
+            cursor: pointer;
+            text-indent: -9999px;
+            width: 100px;
+            height: 50px;
+            background: grey;
+            display: block;
+            border-radius: 100px;
+            position: relative;
+        }
+
+        label:after {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 5px;
+            width: 30px;
+            height: 30px;
+            background: #fff;
+            border-radius: 90px;
+            transition: 0.1s;
+        }
+
+        input:checked + label {
+            background: #9A41FE;
+        }
+
+        input:checked + label:after {
+            left: calc(100% - 5px);
+            transform: translateX(-100%);
+        }
+
+        label:active:after {
+            width: 30px;
+        }
+
     }
 }
 
@@ -122,10 +267,15 @@ span {
     margin-top: 10px;
     padding: 10px 20px;
 }
+
 .active {
     background: #FCF6FF;
     color: #6C11C9;
     text-decoration: underline;
     text-underline-offset: 10px;
+}
+
+h4 {
+    margin: 0;
 }
 </style>
