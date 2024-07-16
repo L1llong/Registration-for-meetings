@@ -1,20 +1,36 @@
 <template>
     <div class="meeting-main-page">
-        <MainPageLayout/>
-    <MeetingList :meetings="meetingList"/>
+        <MainPageLayout
+            :searchQuery="searchQuery"
+            @updateSearchQuery="searchQuery = $event"
+        />
+        <MeetingList
+            :meetings="filteredGuests"
+        />
     </div>
 </template>
 
 <script setup>
-import {ref} from 'vue';
+import {computed,ref} from 'vue';
 import MeetingList from "./blocks/MeetingList.vue";
 import MainPageLayout from "./blocks/MainPageLayout.vue";
+
 const meetingList=ref([
     {id:1,name:'Семинар по PHP',place:'Москва',date:'2022-10-10',startTime:'10:00',guestsCount:2},
-    {id:2,name:'Конференция по Java',place:'Москва',date:'2022-10-10',startTime:'10:00',guestsCount:123},
-    {id:3,name:'Конференция по PHP',place:'Москва',date:'2022-10-10',startTime:'10:00',guestsCount:250},
-    {id:4,name:'Конференция по Python',place:'Москва',date:'2022-10-10',startTime:'10:00',guestsCount:5},
-])
+    {id:2,name:'Конференция по Java',place:'Питер',date:'2022-10-10',startTime:'10:00',guestsCount:123},
+    {id:3,name:'Конференция по PHP',place:'Казань',date:'2022-10-10',startTime:'10:00',guestsCount:250},
+    {id:4,name:'Конференция по Python',place:'Север',date:'2022-10-10',startTime:'10:00',guestsCount:5},
+]);
+
+const searchQuery = ref('');
+const filteredGuests = computed(() => {
+    if (searchQuery.value === '') {
+        return meetingList.value;
+    } else {
+        return meetingList.value.filter(item => item.name.toLowerCase().includes(searchQuery.value.toLowerCase()));
+    }
+});
+
 </script>
 
 <style scoped lang="scss">

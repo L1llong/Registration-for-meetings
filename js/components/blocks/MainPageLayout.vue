@@ -90,8 +90,8 @@ const emitToggleHidden = () => {
         padding: 10px 20px;
         border: none;
         border-radius: 5px;
-        background-color: #EFEBF4;
-        color: #3A0078;
+        background-color: #6C11C9;
+        color: white;
     }
 }
 </style>

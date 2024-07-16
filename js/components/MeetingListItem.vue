@@ -1,6 +1,5 @@
 <template>
     <tr class="meeting-list-item">
-        <div class="meeting-list-item__block">
             <td class="meeting-list-item__input">
                 <input class="item__input-checkbox" type="checkbox">
             </td>
@@ -22,14 +21,13 @@
             <td class="meeting-list-item__btn">
                 <img class="item__btn-img" src="/js/assets/img/ellipsis.svg" alt="..." @click="togglePopup">
             </td>
-        </div>
 
         <div  @click="togglePopup" v-if="isPopupVisible" class="item-modal-block">
             <a :href="`/edit?id=${meeting.id}`"  class="item-modal-block__link">
                 <img src="/js/assets/img/pen.svg" alt="Редактировать">
                 <span>Редактировать</span>
             </a>
-            <a :href="`/mark?id=${meeting.id}`" @click.prevent="markGuests" class="item-modal-block__link">
+            <a :href="`/mark?id=${meeting.id}`" class="item-modal-block__link">
                 <img src="/js/assets/img/check-mark.svg" alt="Отметить">
                 <span>Отметить гостей</span>
             </a>
