@@ -21,16 +21,19 @@ class RegistrationController extends AbstractController
         return $this->render('registration/register.html.twig');
     }
     #[Route('/register', name: 'app_register', methods: 'POST')]
-    public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher, EntityManagerInterface $entityManager, UserRepository $userRepository): Response
+    public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher, EntityManagerInterface $entityManager, UserRepository $userRepository): JsonResponse
     {
-        $user = new User();
-        $data = json_decode($request->getContent(), true);
+        $data = [];
+        parse_str($request->getContent(), $data);
+        $data['username'] = urldecode($data['username']);
+
         if ($userRepository->isExistUserByLogin($data['login'])){
             return new JsonResponse([
                 'status' => 'error',
                 'message' => 'User with this login already exist'
             ], 401);
         }
+        $user = new User();
         $user->setLogin($data['login']);
         $user->setUsername($data['username']);
         $user->setPassword(
@@ -38,7 +41,7 @@ class RegistrationController extends AbstractController
                 $user,
                 $data['password']
             ));
-
+        $user->setRoles(['ROLE_USER']);
         $entityManager->persist($user);
         $entityManager->flush();
 
