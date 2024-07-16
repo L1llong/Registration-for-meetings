@@ -1,6 +1,6 @@
 <template>
-    <div class="guest-list-container">
-        <table class="guest-list">
+    <div class="guest-list">
+        <table class="guest-list__table">
             <thead>
             <tr>
                 <th>№</th>
@@ -9,64 +9,54 @@
                 <th>Заместители</th>
             </tr>
             </thead>
-            <tbody class="tbody">
-            <GuestListItem v-for="guest in guests" :key="guest.id" :item="guest" />
+            <tbody class="guest-list__table-body">
+            <GuestListItem
+                v-for="guest in guests"
+                :key="guest.id"
+                :item="guest"
+                @deleteGuest="$emit('deleteGuest', $event)"/>
             </tbody>
         </table>
     </div>
 </template>
 
-<script>
+<script setup>
 import GuestListItem from "../item/GuestListItem.vue";
 
-export default {
-    components: { GuestListItem },
-    props: {
-        guests: {
-            type: Array,
-            required: true
-        }
+const props = defineProps({
+    guests: {
+        type: Array,
+        required: true
     }
-};
+});
+
+const emit = defineEmits(['deleteGuest']);
 </script>
 
-<style scoped>
-.tbody {
+<style lang="scss">
+.guest-list__table-body {
     color: black;
     font-size: 16px;
     font-weight: 600;
 }
 
-.guest-list-container {
+.guest-list {
     width: 80%;
     margin: 0 auto;
 }
 
-.guest-list {
+.guest-list__table {
     width: 100%;
     margin: 0 auto;
     border-collapse: separate;
     border-spacing: 0 10px;
 }
 
-.guest-list th {
+.guest-list__table th {
     color: #666;
     text-align: left;
 }
 
-.guest-list td {
-    border-bottom: 1px solid #ddd;
-    padding: 8px;
-    text-align: left;
-}
+/* Используем deep селектор для применения стилей к дочерним компонентам */
 
-.guest-list tr:last-child td {
-    border-bottom: none;
-}
-
-.guest-list td, .guest-list td /deep/ td {
-    border-bottom: 1px solid #ddd;
-    padding: 8px;
-    text-align: left;
-}
 </style>

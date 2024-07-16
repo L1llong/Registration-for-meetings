@@ -9,6 +9,8 @@ use App\Entity\Person;
 use App\Entity\Status;
 use App\Entity\WorkGroup;
 use App\Repository\MeetingWorkGroupRepository;
+
+use App\Repository\PersonRepository;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
@@ -29,24 +31,49 @@ class CreateNewMeetingController extends AbstractController
         ]);
     }
     #[Route('/new_meeting', name: 'app_create_new_meeting', methods: ['POST'])]
-    public function CreateMeeting(Request $request, EntityManagerInterface $entityManager, SerializerInterface $serializer): JsonResponse
+    public function CreateMeeting(Request $request, EntityManagerInterface $entityManager, SerializerInterface $serializer, PersonRepository $personRepository): JsonResponse
     {
+
+//        $data = [
+//            'name' => '.....',
+//            'place' => '.....',
+//            'date => '....',
+//            'time' => '......',
+//        ];
+
         $data = json_decode($request->getContent(), true);
+
+        $active_type = $request->query->get('type');
+
+        switch ($active_type)
+        {
+            case 'templ':
+                $status_id = 5;
+                break;
+            default:
+                $status_id = 2;
+                break;
+        }
+
 
         $meeting = new Meeting();
         $meeting->setName($data['name']);
         $meeting->setPlace($data['place']);
-        $status = $entityManager->getRepository(Status::class)->find(2);
+        $status = $entityManager->getRepository(Status::class)->find($status_id);
         $meeting->setStatus($status);
-        $meeting->setDatetime(new \DateTime($data['datetime']));
+        $dateTime = new \DateTime($data['date'] . ' ' . $data['time']);
+        $meeting->setDatetime($dateTime);
         $entityManager->persist($meeting);
         $entityManager->flush();
+
+        $persons = $personRepository->findAll();
 
         $workGroups = $entityManager->getRepository(WorkGroup::class)->findAll();
 
         $responseData = [
             'meeting' => $meeting,
             'workGroups' => $workGroups,
+            'persons' => $persons
         ];
         $json = $serializer->serialize($responseData, 'json', [
             AbstractNormalizer::IGNORED_ATTRIBUTES => ['workGroup', 'meetingWorkGroups', 'participants']
@@ -90,92 +117,116 @@ class CreateNewMeetingController extends AbstractController
     public function NewWorkGroup(MeetingWorkGroupRepository $meetingWorkGroupRepository, Request $request, EntityManagerInterface $entityManager, SerializerInterface $serializer): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
+
 //        $data = [
-//            [
-//                'name' => 'Президенты государств',
-//                'meeting_id' => 12,
-//                'work_group_id' => 1,
-//                'position' => 1,
-//                'participants' => [
-//                    [
-//                        'person_id' => 11,
-//                        'position' => 2,
-//                    ],
-//                    [
-//                        'person_id' => 10,
-//                        'position' => 4,
-//                    ],
-//                    [
-//                        'person_id' => 8,
-//                        'position' => 1,
-//                    ],
-//                    [
-//                        'person_id' => 9,
-//                        'position' => 3,
+//            'meeting_id' => 61,
+//            'name' => 'Name',
+//            'place' => 'Place',
+//            'date' => 'Date',
+//            'time' => 'Time',
+//            'meeting_type' => 'templ',
+//            'details' => [
+//                [
+//                    'name' => 'Президенты государств',
+//                    'work_group_id' => 1,
+//                    'position' => 1,
+//                    'participants' => [
+//                        [
+//                            'person_id' => 11,
+//                            'position' => 2,
+//                        ],
+//                        [
+//                            'person_id' => 10,
+//                            'position' => 4,
+//                        ],
+//                        [
+//                            'person_id' => 8,
+//                            'position' => 1,
+//                        ],
+//                        [
+//                            'person_id' => 9,
+//                            'position' => 3,
+//                        ]
 //                    ]
-//                ]
-//            ],
-//            [
-//                'name' => 'Члены правительства',
-//                'meeting_id' => 12,
-//                'position' => 4,
-//                'participants' => [
-//                    [
-//                        'person_id' => 12,
-//                        'position' => 2,
-//                    ],
-//                    [
-//                        'person_id' => 13,
-//                        'position' => 1,
-//                    ],
-//                    [
-//                        'person_id' => 14,
-//                        'position' => 3,
+//                ],
+//                [
+//                    'name' => 'Члены правительства',
+//                    'position' => 4,
+//                    'participants' => [
+//                        [
+//                            'person_id' => 12,
+//                            'position' => 2,
+//                        ],
+//                        [
+//                            'person_id' => 13,
+//                            'position' => 1,
+//                        ],
+//                        [
+//                            'person_id' => 14,
+//                            'position' => 3,
+//                        ]
 //                    ]
-//                ]
-//            ],
-//            [
-//                'name' => 'Министры иностранных дел',
-//                'meeting_id' => 12,
-//                'position' => 3,
-//                'participants' => [
-//                    [
-//                        'person_id' => 16,
-//                        'position' => 3,
-//                    ],
-//                    [
-//                        'person_id' => 17,
-//                        'position' => 2,
-//                    ],
-//                    [
-//                        'person_id' => 15,
-//                        'position' => 1,
+//                ],
+//                [
+//                    'name' => 'Министры иностранных дел',
+//                    'position' => 3,
+//                    'participants' => [
+//                        [
+//                            'person_id' => 16,
+//                            'position' => 3,
+//                        ],
+//                        [
+//                            'person_id' => 17,
+//                            'position' => 2,
+//                        ],
+//                        [
+//                            'person_id' => 15,
+//                            'position' => 1,
+//                        ]
 //                    ]
-//                ]
-//            ],
-//            [
-//                'name' => 'Министры',
-//                'work_group_id' => 1,
-//                'meeting_id' => 12,
-//                'position' => 2,
-//                'participants' => [
-//                    [
-//                        'person_id' => 5,
-//                        'position' => 2,
-//                    ],
-//                    [
-//                        'person_id' => 4,
-//                        'position' => 1,
-//                    ],
-//                    [
-//                        'person_id' => 2,
-//                        'position' => 3,
+//                ],
+//                [
+//                    'name' => 'Министры',
+//                    'work_group_id' => 1,
+//                    'position' => 2,
+//                    'participants' => [
+//                        [
+//                            'person_id' => 5,
+//                            'position' => 2,
+//                        ],
+//                        [
+//                            'person_id' => 4,
+//                            'position' => 1,
+//                        ],
+//                        [
+//                            'person_id' => 2,
+//                            'position' => 3,
+//                        ]
 //                    ]
 //                ]
 //            ]
+//
 //        ];
+
+        $meeting = $entityManager->getRepository(Meeting::class)->find($data['meeting_id']);
+        $active_type = $data['meeting_type'];
+        switch ($active_type)
+        {
+            case 'templ':
+                $status_id = 5;
+                break;
+            case 'draft':
+                $status_id = 2;
+                break;
+            default:
+                $status_id = 1;
+                break;
+        }
+        $status = $entityManager->getRepository(Status::class)->find($status_id);
+        $meeting->setStatus($status);
+
         $responseData = [];
-        foreach ($data as $group)
+        foreach ($data['details'] as $group)
         {
             if (isset($group['work_group_id'])){
                 $workGroup = $entityManager->getRepository(WorkGroup::class)->find($group['work_group_id']);
@@ -194,10 +245,8 @@ class CreateNewMeetingController extends AbstractController
                 $entityManager->flush();
             }
 
-
             $meetingWorkGroup = new MeetingWorkGroup();
             $meetingWorkGroup->setWorkGroup($workGroup);
-            $meeting = $entityManager->getRepository(Meeting::class)->find($group['meeting_id']);
             $meetingWorkGroup->setMeeting($meeting);
             $meetingWorkGroup->setPosition($group['position']);
             $entityManager->persist($meetingWorkGroup);
