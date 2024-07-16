@@ -28,6 +28,7 @@ class ParticipantRepository extends ServiceEntityRepository
             ->where('m.id = :meetingId')
             ->setParameter('meetingId', $id)
             ->orderBy('mwg.position', 'ASC')
+            ->addOrderBy('p.position', 'ASC')
             ->getQuery()
             ->getResult();
     }

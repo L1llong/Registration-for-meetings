@@ -4,28 +4,25 @@
         <nav class="header-menu">
             <ul>
                 <li><a href="#">Собрания</a></li>
-                <li><a href="#">Список гостей</a></li>
-                <li><a href="#">Шаблон</a></li>
+                <li><a href="/guestlist">Список гостей</a></li>
+                <li><a href="/templs">Шаблон</a></li>
             </ul>
         </nav>
         <div class="user-menu">
-            <img src="/js/assets/img/user.png" alt="user" class="user-menu__img">
-            <p>{{ this.username }}</p>
-            <img src="/js/assets/img/expand.png" alt="expand" class="user-menu__img user-menu__expand" >
+            <img src="/js/assets/img/User.svg" alt="user" class="user-menu__img">
+            <p>{{ props.username }}</p>
+            <img src="/js/assets/img/Vector.svg" alt="user" class="user-menu__img">
         </div>
     </header>
 </template>
 
-<script>
-export default {
-    name: "DefaultHeader",
-    props: {
-        username: {
-            type: String,
-            default: () => 'Фамилия И.О.',
-        }
-    }
-}
+<script setup>
+const props = defineProps({
+    username: {
+        type: String,
+        default: () => 'Фамилия И.О.'
+    },
+});
 </script>
 
 <style lang="scss" scoped>

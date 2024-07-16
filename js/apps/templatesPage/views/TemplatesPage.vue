@@ -80,7 +80,7 @@ const onOpen = (id) => {
 </script>
 
 <style lang="scss" scoped>
-@import "../../../assets/styles/reset.css";
+@import "../../../assets/styles/scss/reset";
 
 .templates-container {
     width: 100%;

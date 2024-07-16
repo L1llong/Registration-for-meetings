@@ -29,17 +29,22 @@ class MeetingsServ
                 break;
             default:
                 $num = 1;
+                $meetings = $this->meetingRepository->getPlannedWeekMeeting();
                 break;
         }
-        $meetings = $this->meetingRepository->getMeetings($num);
+        if ($num != 1)
+            $meetings = $this->meetingRepository->getMeetings($num);
         $data = [];
         foreach ($meetings as $meeting) {
+            $datetime = $meeting->getDatetime();
             $data[] = [
                 'id' => $meeting->getId(),
                 'name' => $meeting->getName(),
-                'date' => $meeting->getDatetime()->format('Y-m-d H:i:s'),
+                'date' => $datetime->format('d-m-y'),
+                'time' => $datetime->format('H:i'),
                 'place' => $meeting->getPlace(),
                 'status' => $meeting->getStatus()->getName(),
+                'guest_count' => count($meeting->getParticipants())
             ];
         }
         return $data;
