@@ -11,14 +11,26 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Repository\UserRepository;
 
 class RegistrationController extends AbstractController
 {
+    #[Route('/register', name: 'app_register_form', methods: 'GET')]
+    public function login(Request $request): Response
+    {
+        return $this->render('registration/register.html.twig');
+    }
     #[Route('/register', name: 'app_register', methods: 'POST')]
-    public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher, EntityManagerInterface $entityManager): Response
+    public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher, EntityManagerInterface $entityManager, UserRepository $userRepository): Response
     {
         $user = new User();
         $data = json_decode($request->getContent(), true);
+        if ($userRepository->isExistUserByLogin($data['login'])){
+            return new JsonResponse([
+                'status' => 'error',
+                'message' => 'User with this login already exist'
+            ], 401);
+        }
         $user->setLogin($data['login']);
         $user->setUsername($data['username']);
         $user->setPassword(
@@ -34,36 +46,5 @@ class RegistrationController extends AbstractController
             'status' => 'success',
             'message' => 'Data received successfully'
         ]);
-        return $this->redirectToRoute('app_temp');
-
-        /*
-        $form = $this->createForm(RegistrationFormType::class, $user);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            // encode the plain password
-            $user->setPassword(
-                $userPasswordHasher->hashPassword(
-                    $user,
-                    $form->get('plainPassword')->getData()
-                )
-            );
-            $user->setUsername(
-                $form->get('username')->getData()
-            );
-
-            $entityManager->persist($user);
-            $entityManager->flush();
-
-            // do anything else you need here, like send an email
-
-            return $this->redirectToRoute('app_temp');
-        }
-
-        return $this->render('registration/register.html.twig', [
-            'registrationForm' => $form,
-        ]);*/
     }
-
-
 }
