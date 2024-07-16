@@ -2,49 +2,97 @@
     <DefaultHeader/>
     <div class="markParticipants">
         <div class="markParticipants__header">
-            <h1>Совещание у Раиса Республики Алтынстан</h1>
-            <span>01.07.24</span>
-            <span>08:00</span>
-            <button @click="toggleCheckboxes"
-                    :style="{backgroundColor: toggleButtonColor, color: toggleButtonTextColor}"
+            <h1>
+                Совещание у Раиса Республики Алтынстан
+            </h1>
+            <span>
+                01.07.24
+            </span>
+            <span>
+                08:00
+            </span>
+            <button
+                :style="{backgroundColor: toggleButtonColor, color: toggleButtonTextColor}"
+                @click="toggleCheckboxes"
             >
                 {{ toggleButtonText }}
             </button>
         </div>
-        <input data-v-630cfbf1="" class="input-search" type="search" placeholder="Найти по имени">
+        <input
+            class="input-search"
+            type="search"
+            placeholder="Найти по имени"
+        >
         <div class="markParticipants__content">
             <div class="markParticipants__content-header">
-                <span @click="handleClick('all')" :class="{ 'active': activeTab === 'all' }"><h4>Все</h4></span>
-                <span @click="handleClick('marked')"
-                      :class="{ 'active': activeTab === 'marked' }"><h4>Отмечены</h4></span>
+                <span
+                    :class="{ 'active': activeTab === 'all' }"
+                    @click="handleClick('all')"
+                >
+                    <h4>Все</h4>
+                </span>
+                <span
+                    :class="{ 'active': activeTab === 'marked' }"
+                    @click="handleClick('marked')"
+                >
+                    <h4>Отмечены</h4>
+                </span>
             </div>
             <div class="markParticipants__content-body">
-                <div class="content-body__items" v-for="(participant, index) in displayedParticipants" :key="index">
-                    <div class="items__index">{{ index + 1 + '.' }}</div>
-                    <div class="items__name">{{ participant.name }}</div>
-                    <input v-if="participant.showCheckbox"
-                           :checked="participant.checked"
-                           @click="markParticipant(participant)" type="checkbox"
-                           :id="`switch-${participant.id}`"
+                <div
+                    v-for="(participant, index) in displayedParticipants"
+                    :key="index + '_' + participant.id"
+                    class="content-body__items"
+                    @click="openModal"
+                >
+                    <div class="items__index">
+                        {{ index + 1 + '.' }}
+                    </div>
+                    <div class="items__name">
+                        {{ participant.name }}
+                    </div>
+                    <input
+                        v-if="participant.showCheckbox"
+                        :checked="participant.checked"
+                        :id="`switch-${participant.id}`"
+                        @click="markParticipant(participant)" type="checkbox"
                     />
-                    <label v-if="participant.showCheckbox"  :for="`switch-${participant.id}`">Toggle</label>
+                    <label
+                        v-if="participant.showCheckbox"
+                        :for="`switch-${participant.id}`"
+                    >
+                        Toggle
+                    </label>
                 </div>
             </div>
         </div>
     </div>
+    <markModal
+        v-show="isHiddenModal"
+        @close-modal="isHiddenModal = false"
+        :title="modalTitle"
+    />
 </template>
 
 <script setup>
 import DefaultHeader from "../../../components/blocks/DefaultHeader.vue";
+import MarkModal from "../../../components/forms/MarkModal.vue";
 import {ref, computed} from 'vue';
 
 let activeTab = ref('all');
 let markedParticipants = ref([]);
-
 let toggleButtonColor = ref('');
 let toggleButtonTextColor = ref('');
 let toggleButtonText = ref('Начать отметку');
 let isToggled = ref(false);
+const isHiddenModal = ref(false);
+const modalTitle = ref('asdsadsa');
+
+const openModal = (participant, index) => {
+    if (isToggled.value) {
+        isHiddenModal.value = true;
+    }
+}
 
 const toggleCheckboxes = () => {
     participants.value.forEach(participant => {
@@ -74,7 +122,7 @@ const markParticipant = (participant) => {
     participant.checked = !participant.checked;
     if (participant.checked) {
         participants.value.splice(participants.value.indexOf(participant), 1);
-        markedParticipants.value.push(participant);
+        markedParticipants.value.unshift(participant);
     } else {
         markedParticipants.value.splice(markedParticipants.value.indexOf(participant), 1);
         participants.value.push(participant);
@@ -194,7 +242,7 @@ const handleClick = (tab) => {
         border-radius: 10px;
         padding: 30px 10px;
         background: #F0F0F3;
-        margin-bottom: 40px;
+        margin-bottom: 80px;
 
         input[type=checkbox] {
             height: 0;
