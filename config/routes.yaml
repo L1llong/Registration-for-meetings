@@ -4,11 +4,8 @@ controllers:
         namespace: App\Controller
     type: attribute
 ParticipantList:
-  path: /bulat
+  path: /mark/{meeting_id)
   controller: AppControllerMarkController::ParticipantList
-EditParticipant:
-  path: /mark
-  controller: AppControllerMarkController::EditParticipant
 DataBaseController:
   path: /database/{base}
   controller: AppControllerDataBaseController::DataBase
