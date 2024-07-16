@@ -2,14 +2,27 @@
     <div class="main-page-layout">
         <div class="main-page-layout__input-container input-container">
             <div class="input-container__search">
-                <input v-model="localSearchQuery" class="input-container__search-input" type="text"
-                       placeholder="Найти собрание">
-                <img src="/js/assets/img/search.png" alt="">
+                <input v-model="localSearchQuery"
+                       class="input-container__search-input"
+                       type="text"
+                       placeholder="Найти собрание"
+                >
+                <img
+                    src="/js/assets/img/search.png"
+                    alt=""
+                >
             </div>
             <div class="input-container__btn">
-                <button class="input-container__btn-add" @click="emitToggleHidden">
-                    <div>+</div>
-                    <div>Добавить</div>
+                <button
+                    class="input-container__btn-add"
+                    @click="emitToggleHidden"
+                >
+                    <div>
+                        +
+                    </div>
+                    <div>
+                        Добавить
+                    </div>
                 </button>
             </div>
         </div>

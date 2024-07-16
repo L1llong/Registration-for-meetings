@@ -1,12 +1,21 @@
 <template>
     <div class="meeting-list">
-        <table v-if="meetings.length > 0" class="meeting-list__table">
+        <table
+            v-if="meetings.length > 0"
+            class="meeting-list__table"
+        >
             <thead>
             <tr class="meeting-list__table-header">
                 <th class="table-title table-header__input">
-                    <input type="checkbox" class="table-header__input-checkbox">
+                    <input type="checkbox"
+                           class="table-header__input-checkbox"
+                           @change="toggleSelectAll"
+                           :checked="selectedItems.length === meetings.length"
+                    >
                 </th>
-                <th class="table-title" @click="sortBy('name')">
+                <th class="table-title"
+                    @click="sortBy('name')"
+                >
                     <div class="table-title__elem-name">
                         <div>Название</div>
                         <div>
@@ -14,7 +23,9 @@
                         </div>
                     </div>
                 </th>
-                <th class="table-title" @click="sortBy('place')">
+                <th class="table-title"
+                    @click="sortBy('place')"
+                >
                     <div class="table-title__elem-place">
                         <div>Место</div>
                         <div>
@@ -22,9 +33,11 @@
                         </div>
                     </div>
                 </th>
-                <th class="table-title" @click="sortBy('date')">
+                <th class="table-title"
+                    @click="sortBy('date')"
+                >
                     <div class="table-title__elem-date">
-                        <div>Дата</div> <!-- Исправлено на "Дата" -->
+                        <div>Дата</div>
                         <div>
                             <img src="/js/assets/img/sort-arrows.svg" alt="">
                         </div>
@@ -35,18 +48,31 @@
             </tr>
             </thead>
             <tbody>
-            <MeetingListItem v-for="meeting in sortedMeetings" :key="meeting.id" :meeting="meeting" />
+            <MeetingListItem
+                v-for="meeting in sortedMeetings"
+                :key="meeting.id"
+                :meeting="meeting"
+                :isSelected="selectedItems.includes(meeting.id)"
+                @toggleSelect="toggleSelectItem(meeting.id)" />
             </tbody>
         </table>
         <h2 v-else class="meeting-list__empty">
             Похоже, таких собраний еще нет
         </h2>
+
+        <div v-if="isPopupVisible" class="popup">
+            <div class="popup-content">
+                <span class="close" @click="isPopupVisible = false">&times;</span>
+                <p>Выбрано собраний: {{ selectedItems.length }}</p>
+                <button @click="performAction">Выполнить действие</button>
+            </div>
+        </div>
     </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
-import MeetingListItem from "../MeetingListItem.vue";
+import { ref, watchEffect, computed } from 'vue';
+import MeetingListItem from "../item/MeetingListItem.vue";
 
 const props = defineProps({
     meetings: {
@@ -57,6 +83,36 @@ const props = defineProps({
 
 const sortByField = ref('');
 const sortOrder = ref('asc');
+const selectedItems = ref([]);
+const isPopupVisible = ref(false);
+
+watchEffect(() => {
+    if (selectedItems.value.length > 0) {
+        isPopupVisible.value = true;
+    } else {
+        isPopupVisible.value = false;
+    }
+});
+
+const performAction = () => {
+    console.log('Выполняется действие с выбранными собраниями:', selectedItems.value);
+};
+
+const toggleSelectAll = () => {
+    if (selectedItems.value.length === props.meetings.length) {
+        selectedItems.value = [];
+    } else {
+        selectedItems.value = props.meetings.map(meeting => meeting.id);
+    }
+};
+
+const toggleSelectItem = (id) => {
+    if (selectedItems.value.includes(id)) {
+        selectedItems.value = selectedItems.value.filter(itemId => itemId !== id);
+    } else {
+        selectedItems.value.push(id);
+    }
+};
 
 const sortedMeetings = computed(() => {
     if (!sortByField.value) return props.meetings;
@@ -140,5 +196,31 @@ function sortBy(field) {
 .meeting-list__empty {
     text-align: center;
     font-style: italic;
+}
+
+.popup {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 300px;
+    background-color: white;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+}
+
+.popup-content {
+    padding: 20px;
+    text-align: center;
+}
+
+.close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    cursor: pointer;
+    font-size: 20px;
 }
 </style>

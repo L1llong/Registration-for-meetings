@@ -10,7 +10,7 @@
 <script setup>
 import { ref} from "vue";
 import MainLayout from "../../../components/blocks/MainLayout.vue";
-import MeetingMainPage from "../../../components/MeetingMainPage.vue";
+import MeetingMainPage from "../../../components/blocks/MeetingMainPage.vue";
 
 </script>
 

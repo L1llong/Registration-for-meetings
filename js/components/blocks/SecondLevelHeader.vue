@@ -6,7 +6,7 @@
                     <div class="list__item-content ">
                         <a href="/main_page" class="content__link" >Запланированные</a>
                     </div>
-                    <div class="list__item-content-count none">
+                    <div :class="{ active_count: isActive('/main_page') }" class="list__item-content-count">
                         4
                     </div>
                 </li>
@@ -14,7 +14,7 @@
                     <div class="list__item-content">
                         <a href="/main_page?tab=drafts" class="content__link" >Черновики</a>
                     </div>
-                    <div class="list__item-content-count">
+                    <div :class="{ active_count: isActive('/main_page?tab=drafts') }" class="list__item-content-count">
                         4
                     </div>
                 </li>
@@ -22,7 +22,7 @@
                     <div class="list__item-content">
                         <a href="/main_page?tab=basket" class="content__link" >Корзина</a>
                     </div>
-                    <div class="list__item-content-count">
+                    <div :class="{ active_count: isActive('/main_page?tab=basket') }" class="list__item-content-count">
                         4
                     </div>
                 </li>
@@ -30,7 +30,7 @@
                     <div class="list__item-content">
                         <a href="/main_page?tab=completed" class="content__link" >Завершенные</a>
                     </div>
-                    <div class="list__item-content-count">
+                    <div :class="{ active_count: isActive('/main_page?tab=completed') }" class="list__item-content-count">
                         4
                     </div>
                 </li>
@@ -129,7 +129,7 @@ body {
     left:10px;
     list-style-type: none;
 }
-.none {
+.active_count {
     display: none;
 }
 
