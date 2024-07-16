@@ -35,6 +35,7 @@ import { defineProps, ref } from 'vue';
 import MainLayout from "../../../components/blocks/MainLayout.vue";
 import MeetingTable from "../../../components/blocks/MeetingTable.vue";
 import ConfirmModal from "../../../components/blocks/ConfirmModal.vue";
+import TemplatesApi from "../../../shared/api/templatesApi";
 
 const props = defineProps({
     username: String,
@@ -53,11 +54,19 @@ const onDelete = (id) => {
     templateToBeDeleted.value = id;
 }
 
+const deleteTemplateAjax = () => {
+    TemplatesApi.deleteTemplate(templateToBeDeleted.value)
+        .catch(error => {
+            alert("Извините! Ошибка удаления шаблона");
+        });
+}
+
 const deleteTemplate = () => {
     const index = templates.value.findIndex((item) => item.id === templateToBeDeleted.value);
     confirmModalIsOpen.value = false;
     if (index !== -1) {
         templates.value.splice(index, 1);
+        deleteTemplateAjax();
     }
 }
 const onOpen = (id) => {
