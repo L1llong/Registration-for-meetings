@@ -6,6 +6,7 @@ namespace App\Service;
 use App\Entity\Assistance;
 use App\Entity\Participant;
 use App\Entity\Person;
+use App\Entity\Replacement;
 use App\Repository\AssistanceRepository;
 use App\Repository\MeetingRepository;
 use App\Repository\MeetingWorkGroupRepository;
@@ -43,6 +44,19 @@ class MarkServ
             return false;
     }
 
+
+    public function AddNewReplacement($participant_id,$assistant_id, EntityManagerInterface $em){
+        $participantRepository = $em -> getRepository(Participant::class);
+        $personRepository = $em -> getRepository(Person::class);
+        $participant = $participantRepository->getRowsByColumn('id',$participant_id)[0];
+        $assistant = $personRepository -> getRowsByColumn('id',$assistant_id)[0];
+
+        $repl = new Replacement();
+        $repl -> setParticipant($participant);
+        $repl -> setAssistant($assistant);
+        $em->persist($repl);
+        $em->flush();
+    }
     public function getParticipantList(int $here_id = null, int $meeting_id, EntityManagerInterface $em){
         $participantRepository = $em -> getRepository(Participant::class);
         $personRepository = $em -> getRepository(Person::class);

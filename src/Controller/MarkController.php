@@ -43,6 +43,7 @@ class MarkController extends AbstractController
         $here_id = $request->query->get('here_id');
 
         if($request->isMethod('POST')){
+
             $data = json_decode($request->getContent(), true);
             $participant_id = $data['participant_id'];
             $participant = $participantRepository->getRowsByColumn('id',$participant_id)[0];
@@ -51,41 +52,38 @@ class MarkController extends AbstractController
             if ($data['reason'] == 'Отпуск'){
                 $participant->setDate($data['date']);
                 $participant->setComment($data['comment']);
-                $repl = new Replacement();
-                $repl -> setParticipant($participant);
-                $repl -> setAssistant($data['assistant']);
-                $entityManager->persist($repl);
-                $entityManager->flush();
+
+                foreach($data['assistant'] as $assistant_id)
+                    $markServ -> AddNewReplacement($participant_id, $assistant_id, $entityManager);
+
                 $participant->setReplaced(true);
             }
             elseif($data['reason']  == 'Командировка'){
-                if($data['cityChoice'] != 'Другое')
-                    $participant->setCity($data['cityChoice']);
-                else
-                    $participant->setCity($data['cityText']);
+                $participant->setCity($data['city']);
                 $participant->setComment($data['comment']);
-                $repl = new Replacement();
-                $repl -> setParticipant($participant);
-                $repl -> setAssistant($data['assistant']);
-                $entityManager->persist($repl);
-                $entityManager->flush();
+
+                foreach($data['assistant'] as $assistant_id)
+                    $markServ -> AddNewReplacement($participant_id, $assistant_id, $entityManager);
+
                 $participant->setReplaced(true);
             }
             elseif($data['reason'] == 'Болен'){
-                $repl = new Replacement();
-                $repl -> setParticipant($participant);
-                $repl -> setAssistant($data['assistant']);
-                $entityManager->persist($repl);
-                $entityManager->flush();
+                $participant->setComment($data['comment']);
+
+                foreach($data['assistant'] as $assistant_id)
+                    $markServ -> AddNewReplacement($participant_id, $assistant_id, $entityManager);
+
                 $participant->setReplaced(true);
-                $participant->setComment($data['comment']);}
+            }
             elseif ($data['reason'] == 'Другое'){
+
                 if ($data['anotherReason'] == 'Нет варианта')
                     $participant->setComment($data['comment']);
                 else
                     $participant->setComment($data['anotherReason'].'\n'.$data['comment']);
             }
-            $participant->setPresent($data['isPresent']);
+            elseif ($data['isPresent'])
+                $participant->setPresent(true);
         }
         $data = $markServ -> getParticipantList($here_id, $meeting_id, $entityManager);
         usort($data, function ($a, $b) {
@@ -94,21 +92,6 @@ class MarkController extends AbstractController
 
 
         return $this->json($data);
-
-    }
-    #[Route('/mark/{meeting_id}/{participant_id}', name: 'ap_mark', methods: ['GET'])]
-    public function EditParticipant($meeting_id, $participant_id, \Symfony\Component\HttpFoundation\Request $request, EntityManagerInterface $entityManager, SerializerInterface $serializerInterface):JsonResponse{
-
-        $data = [
-            'reason' => ['Болен','Отпуск','Командировка','']
-        ];
-        
-
-
-
-
-        return $this->json($data);
-//        return $this->json(var_dump($participant));
 
     }
 
