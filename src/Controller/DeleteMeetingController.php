@@ -19,7 +19,6 @@ class DeleteMeetingController extends AbstractController
     #[Route('/delete_meeting_{id}', name: 'app_delete_meeting', methods: ['POST'])]
     public function index($id, EntityManagerInterface $entityManager, Request $request): JsonResponse
     {
-        $active_tab = $request->query->get('tab');
         $meeting = $entityManager->getRepository(Meeting::class)->find($id);
         if (!$meeting) {
             return new JsonResponse(['message' => 'Meeting not found'], 404);

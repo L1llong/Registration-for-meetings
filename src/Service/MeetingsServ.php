@@ -34,12 +34,15 @@ class MeetingsServ
         $meetings = $this->meetingRepository->getMeetings($num);
         $data = [];
         foreach ($meetings as $meeting) {
+            $datetime = $meeting->getDatetime();
             $data[] = [
                 'id' => $meeting->getId(),
                 'name' => $meeting->getName(),
-                'date' => $meeting->getDatetime()->format('Y-m-d H:i:s'),
+                'date' => $datetime->format('d-m-y'),
+                'time' => $datetime->format('H:i'),
                 'place' => $meeting->getPlace(),
                 'status' => $meeting->getStatus()->getName(),
+                'guest_count' => count($meeting->getParticipants())
             ];
         }
         return $data;
