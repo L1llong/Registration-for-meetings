@@ -14,9 +14,12 @@
                     placeholder="Найти по названию"
                     v-model="search"
                 >
-                <button class="templates-container__create-button">
-                    <a href="/new_meeting?type=templ">Создать новый шаблон</a>
-                </button>
+                <a href="/new_meeting?type=templ">
+                    <button class="templates-container__create-button">
+                        Создать новый шаблон
+                    </button>
+                </a>
+
             </div>
             <div class="templates-container__list">
                 <MeetingTable
@@ -108,7 +111,7 @@ const onOpen = (id) => {
     color: #3A0078;
     border-radius: 10px;
     border: none;
-    padding: 10px 20px;
+    padding: 15px 20px;
     a {
         text-decoration: none;
     }
@@ -118,6 +121,7 @@ const onOpen = (id) => {
     flex-direction: row;
     width: 100%;
     justify-content: space-around;
+    align-items: center;
 }
 .templates-container__list {
     width: 100%;
