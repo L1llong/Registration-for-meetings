@@ -23,7 +23,7 @@
             <td>{{ meeting.start }}</td>
             <td>{{ meeting.guest_count }}</td>
             <td>
-                <a :href="'/edit?meeting_id=' + meeting.id">
+                <a @click.stop :href="'/edit?meeting_id=' + meeting.id">
                     <img src="/js/assets/img/edit.svg" alt="edit">
                 </a>
             </td>
