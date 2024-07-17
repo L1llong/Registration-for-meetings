@@ -23,6 +23,7 @@ const props = defineProps({
 });
 
 const searchQuery = ref('');
+
 const filteredGuests = computed(() => {
     if (searchQuery.value === '') {
         return props.meetingList;

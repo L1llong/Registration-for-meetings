@@ -2,8 +2,13 @@
     <MainLayout :username="username">
         <div class="main-page">
             <SecondLevelHeader/>
-            <DefaultMainPage v-if="meetingsArray.length === 0"/>
-            <MeetingMainPage v-else :meetingList="meetingsArray"/>
+            <DefaultMainPage
+                v-if="meetingsArray.length === 0"
+            />
+            <MeetingMainPage
+                v-else
+                :meetingList="meetingsArray"
+            />
         </div>
     </MainLayout>
 </template>

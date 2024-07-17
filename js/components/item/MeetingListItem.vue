@@ -1,10 +1,11 @@
 <template>
     <tr class="meeting-list-item">
         <td class="meeting-list-item__input">
-            <input class="item__input-checkbox"
-                   type="checkbox"
-                   :checked="isSelected"
-                   @change="toggleSelect"
+            <input
+                class="item__input-checkbox"
+                type="checkbox"
+                :checked="isSelected"
+                @change="toggleSelect"
             >
         </td>
         <td class="meeting-list-item__name">
@@ -23,42 +24,40 @@
             {{ meeting.guestsCount }}
         </td>
         <td class="meeting-list-item__btn">
-            <span class="item__btn-values" v-if="hasQueryParams">
-                <template
-                    v-if="currentTab === 'drafts'"
-                >
-                    <a class="refact_button" :href="`/edit?id=${meeting.id}`">
+            <span
+                v-if="hasQueryParams"
+                class="item__btn-values"
+            >
+                    <a
+                        v-if="currentTab === 'drafts'"
+                        class="refact_button"
+                        :href="`/edit?id=${meeting.id}`"
+                    >
                         <img src="/js/assets/img/pen.svg" alt="Редактировать">
                     </a>
-                </template>
-                <template
-                    v-else-if="currentTab === 'basket'"
-                >
+
                     <button
-                        class="rebuild_button"
+                        v-else-if="currentTab === 'basket'"
                         @click="rebuildMeeting"
+                        class="rebuild_button"
                     >
                         Вернуть
                     </button>
-                </template>
-                <template
-                    v-else-if="currentTab === 'completed'"
-                >
+
                     <button
-                        class="delete_button"
+                        v-else-if="currentTab === 'completed'"
                         @click="deleteMeeting"
+                        class="delete_button"
                     >
                         <img src="/js/assets/img/delete.png" alt="Редактировать">
                     </button>
-                </template>
             </span>
-
             <img
                 v-else
+                @click="togglePopup"
                 class="item__btn-img"
                 src="/js/assets/img/ellipsis.svg"
                 alt="..."
-                @click="togglePopup"
             >
         </td>
 
@@ -88,7 +87,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import {ref, computed} from 'vue';
 
 const props = defineProps({
     meeting: {
@@ -139,6 +138,7 @@ const currentTab = computed(() => {
 <style scoped lang="scss">
 .meeting-list-item {
     position: relative;
+
     td:not(:last-child) {
         padding: 2px;
     }
@@ -190,7 +190,8 @@ const currentTab = computed(() => {
     border: none;
     background-color: #fff;
     color: red;
-    img{
+
+    img {
         height: 20px;
         width: 17px;
     }
@@ -202,17 +203,20 @@ const currentTab = computed(() => {
     background-color: #fff;
     color: green;
     padding: 0;
-    img{
+
+    img {
         width: 27px;
         height: 27px;
     }
 }
-.item-modal-block__exit{
+
+.item-modal-block__exit {
     position: absolute;
     right: 5px;
     top: 5px;
 }
-.meeting-list-item__btn{
+
+.meeting-list-item__btn {
     display: flex;
     justify-content: right;
     gap: 10px;

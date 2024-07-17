@@ -7,13 +7,15 @@
             <thead>
             <tr class="meeting-list__table-header">
                 <th class="table-title table-header__input">
-                    <input type="checkbox"
-                           class="table-header__input-checkbox"
-                           @change="toggleSelectAll"
-                           :checked="selectedItems.length === meetings.length"
+                    <input
+                        type="checkbox"
+                        class="table-header__input-checkbox"
+                        @change="toggleSelectAll"
+                        :checked="selectedItems.length === meetings.length"
                     >
                 </th>
-                <th class="table-title"
+                <th
+                    class="table-title"
                     @click="sortBy('name')"
                 >
                     <div class="table-title__elem-name">
@@ -23,7 +25,8 @@
                         </div>
                     </div>
                 </th>
-                <th class="table-title"
+                <th
+                    class="table-title"
                     @click="sortBy('place')"
                 >
                     <div class="table-title__elem-place">
@@ -33,7 +36,8 @@
                         </div>
                     </div>
                 </th>
-                <th class="table-title"
+                <th
+                    class="table-title"
                     @click="sortBy('date')"
                 >
                     <div class="table-title__elem-date">
@@ -43,8 +47,12 @@
                         </div>
                     </div>
                 </th>
-                <th class="table-title">Начало</th>
-                <th class="table-title">Гости</th>
+                <th class="table-title">
+                    Начало
+                </th>
+                <th class="table-title">
+                    Гости
+                </th>
             </tr>
             </thead>
             <tbody>
@@ -56,19 +64,42 @@
                 @toggleSelect="toggleSelectItem(meeting.id)" />
             </tbody>
         </table>
-        <h2 v-else class="meeting-list__empty">
+        <h2
+            v-else
+            class="meeting-list__empty"
+        >
             Похоже, таких собраний еще нет
         </h2>
 
-        <div v-if="isPopupVisible" class="popup">
-            <span class="popup__close" @click="isPopupVisible = !isPopupVisible">
+        <div
+            v-if="isPopupVisible"
+            class="popup"
+        >
+            <span
+                class="popup__close"
+                @click="isPopupVisible = !isPopupVisible"
+            >
                 <img src="/js/assets/img/exit.png" alt="">
 
             </span>
             <div class="popup-content">
-                <span>Выбрано собраний: {{ selectedItems.length }}</span>
-                <button class="popup-content__recover-btn" v-if="currentTab === 'basket'" @click="recoverSelected">Восстановить все</button>
-                <button class="popup-content__delete-btn" v-else @click="deleteSelected">Удалить все</button>
+                <span>
+                    Выбрано собраний: {{ selectedItems.length }}
+                </span>
+                <button
+                    v-if="currentTab === 'basket'"
+                    @click="recoverSelected"
+                    class="popup-content__recover-btn"
+                >
+                    Восстановить все
+                </button>
+                <button
+                    v-else
+                    @click="deleteSelected"
+                    class="popup-content__delete-btn"
+                >
+                    Удалить все
+                </button>
             </div>
         </div>
     </div>
@@ -90,8 +121,6 @@ const sortOrder = ref('asc');
 const selectedItems = ref([]);
 const isPopupVisible = ref(false);
 
-
-
 watchEffect(() => {
     if (selectedItems.value.length > 0) {
         isPopupVisible.value = true;
@@ -99,12 +128,6 @@ watchEffect(() => {
         isPopupVisible.value = false;
     }
 });
-const closePopup = () => {
-    isPopupVisible.value = !isPopupVisible.value;
-}
-const performAction = () => {
-    console.log('____', selectedItems.value);
-};
 
 const toggleSelectAll = () => {
     if (selectedItems.value.length === props.meetings.length) {
@@ -139,7 +162,7 @@ const sortedMeetings = computed(() => {
     });
 });
 
-function sortBy(field) {
+const sortBy=(field)=> {
     if (sortByField.value === field) {
         sortOrder.value = sortOrder.value === 'asc' ? 'desc' : 'asc';
     } else {
@@ -147,9 +170,10 @@ function sortBy(field) {
         sortOrder.value = 'asc';
     }
 };
+
 const currentTab = computed(() => {
     const urlParams = new URLSearchParams(window.location.search);
-    return urlParams.get('tab') || 'planned';
+    return urlParams.get('tab') ;
 });
 </script>
 
