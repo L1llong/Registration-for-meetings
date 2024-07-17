@@ -1,6 +1,5 @@
 <template>
     <DefaultHeader :username="props.username"/>
-    <SecondLevelHeader/>
     <div class="container">
         <slot>
 
