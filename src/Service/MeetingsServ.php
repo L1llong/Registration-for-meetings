@@ -48,6 +48,5 @@ class MeetingsServ
             ];
         }
         return $data;
-
     }
 }
