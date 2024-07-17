@@ -19,7 +19,7 @@
                 Добавить группу
             </button>
             <template
-                v-for="(group, index) in groups"
+                v-for="(group, index) in data"
                 :key="index"
             >
                 <div class="item-participants">
@@ -31,7 +31,8 @@
                                  src="/js/assets/img/Vector.svg"
                                  alt=""
                             >
-                            <h3 v-if="!group.isEditing">{{ group.name }}</h3>
+                            <h3 v-if="group.isEditing === undefined">{{ group.group_name }}</h3>
+                            <h3 v-else-if="!group.isEditing">{{ group.group_name }}</h3>
                             <input v-else
                                    type="text"
                                    v-model="group.name"
@@ -92,7 +93,7 @@ const props = defineProps({
     },
 });
 
-
+const data = computed(() => (props.data));
 
 const countGroup = ref(0);
 const showGroupBlock = ref(false);
