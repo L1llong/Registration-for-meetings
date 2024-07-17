@@ -1,5 +1,5 @@
 <template>
-    <tr class="meeting-list-item">
+    <tr class="meeting-list-item" @click="handleMeetingClick">
         <td class="meeting-list-item__input">
             <input
                 class="item__input-checkbox"
@@ -87,7 +87,8 @@
 </template>
 
 <script setup>
-import {ref, computed} from 'vue';
+import { ref, computed } from 'vue';
+import axios from 'axios';
 
 const props = defineProps({
     meeting: {
@@ -133,6 +134,17 @@ const currentTab = computed(() => {
     const urlParams = new URLSearchParams(window.location.search);
     return urlParams.get('tab');
 });
+
+const handleMeetingClick = async () => {
+    try {
+        const response = await axios.get(`/main_page/meeting_${props.meeting.id}`);
+        console.log('Сделал запрос')
+        console.log('Данные собрания:', response.data);
+
+    } catch (error) {
+        console.error('Ошибка при получении данных собрания', error);
+    }
+};
 </script>
 
 <style scoped lang="scss">
