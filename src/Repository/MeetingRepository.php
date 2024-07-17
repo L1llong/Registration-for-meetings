@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\Meeting;
 use App\Entity\Status;
+use App\Entity\WorkGroup;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -44,6 +45,7 @@ class MeetingRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
 
 
     //    /**
