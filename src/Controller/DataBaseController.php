@@ -14,12 +14,22 @@ use App\Repository\WorkGroupRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
+
 
 class DataBaseController extends AbstractController
 {
     #[Route('/database/{base}', name: 'app_data_base')]
-    public function DataBase($base,AssistanceRepository $assistanceRepository, MeetingRepository $meetingRepository, MeetingWorkGroupRepository $meetingWorkGroupRepository, ParticipantRepository $participantRepository, PersonRepository $personRepository, ReplacementRepository $replacementRepository, StatusRepository $statusRepository, UserRepository $userRepository, WorkGroupRepository $workGroupRepository, \Symfony\Component\HttpFoundation\Request $request): Response
+    public function DataBase(SessionInterface $session, $base,AssistanceRepository $assistanceRepository, MeetingRepository $meetingRepository, MeetingWorkGroupRepository $meetingWorkGroupRepository, ParticipantRepository $participantRepository, PersonRepository $personRepository, ReplacementRepository $replacementRepository, StatusRepository $statusRepository, UserRepository $userRepository, WorkGroupRepository $workGroupRepository, \Symfony\Component\HttpFoundation\Request $request): Response
     {
+
+        if ($session->get('userId')){
+            $userId = $session->get('userId');
+            $username = $userRepository->find($userId)->getUsername();
+        }
+        else{
+            $username = 'Не авторизованы';
+        }
         $dataBase = [];
         switch ($base) {
             case 'assistance':{
@@ -133,7 +143,11 @@ class DataBaseController extends AbstractController
             }
 
         }
-
+        if($base == 'user'){
+            return $this->render('data_base/'.$base.'.html.twig',
+                ['data' => $dataBase,
+                    'username' => $username]);
+        }
 
         return $this->render('data_base/'.$base.'.html.twig',
             ['data' => $dataBase]);
