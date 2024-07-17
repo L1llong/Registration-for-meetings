@@ -43,7 +43,7 @@
                     v-for="(participant, index) in displayedParticipants"
                     :key="index + '_' + participant.id"
                     class="content-body__items"
-                    @click="openModal"
+                    @click="openModal(participant, index+1)"
                 >
                     <div class="items__index">
                         {{ index + 1 + '.' }}
@@ -69,8 +69,9 @@
     </div>
     <markModal
         v-show="isHiddenModal"
-        @close-modal="isHiddenModal = false"
-        :title="modalTitle"
+        :participant-name="selectedParticipantName"
+        :participant-index="selectedParticipantIndex"
+        @close-markModal="isHiddenModal = false"
     />
 </template>
 
@@ -86,10 +87,13 @@ let toggleButtonTextColor = ref('');
 let toggleButtonText = ref('Начать отметку');
 let isToggled = ref(false);
 const isHiddenModal = ref(false);
-const modalTitle = ref('asdsadsa');
+let selectedParticipantName = ref('');
+let selectedParticipantIndex = ref('');
 
 const openModal = (participant, index) => {
     if (isToggled.value) {
+        selectedParticipantName.value = participant.name;
+        selectedParticipantIndex.value = index + '.';
         isHiddenModal.value = true;
     }
 }
@@ -196,6 +200,9 @@ const handleClick = (tab) => {
 
     span {
         font-size: 50px !important;
+    }
+    h4 {
+        font-size: unset !important;
     }
 }
 
@@ -325,5 +332,6 @@ span {
 
 h4 {
     margin: 0;
+    font-size: x-large;
 }
 </style>
