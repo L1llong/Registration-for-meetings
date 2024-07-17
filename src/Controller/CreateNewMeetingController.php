@@ -30,11 +30,11 @@ class CreateNewMeetingController extends AbstractController
     public function GetForm(MeetingRepository $meetingRepository, SerializerInterface $serializer, MeetingsServ $meetingsServ): Response
     {
         $templs = $meetingsServ->getAllMeetings('templates');
-        return $this->json($templs);
-//        return $this->render('create_new_meeting/index.html.twig', [
-//            'controller_name' => 'CreateNewMeetingController',
-//            'templs' => $templs,
-//        ]);
+        //return $this->json($templs);
+        return $this->render('create_new_meeting/index.html.twig', [
+            'controller_name' => 'CreateNewMeetingController',
+            'templs' => $templs,
+        ]);
     }
     #[Route('/new_meeting/get_templ_{id}', name: 'get_templ_id', methods: ['GET'])]
     public function Temple(int $id, MeetingRepository $meetingRepository, SerializerInterface $serializer, MeetingsServ $meetingsServ, ParticipantServ $participantServ): Response
