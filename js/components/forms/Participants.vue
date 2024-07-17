@@ -1,6 +1,6 @@
 <template>
     <div class="participants">
-        <div class="basicInfo__header"
+        <div class="basic-info__header"
              @click="toggleParticipants"
              style="cursor: pointer"
         >
@@ -11,10 +11,17 @@
             >
         </div>
         <div v-if="isParticipantsVisible">
-            <label>Количество участников: {{ countParticipants }} </label>
+            <label>Количество участников: {{ countParticipants }}</label>
             <label>Количество групп: {{ countGroup }}</label>
-            <button @click="addNewGroup">Добавить группу</button>
-            <template v-for="(group, index) in groups" :key="index">
+            <button
+                @click="addNewGroup"
+            >
+                Добавить группу
+            </button>
+            <template
+                v-for="(group, index) in groups"
+                :key="index"
+            >
                 <div class="item-participants">
                     <div style="display: flex;justify-content: space-between;align-items: center;">
                         <div class="item-participants__group"
@@ -70,12 +77,22 @@
         :hidden="hidden"
         :groupId="selectedGroupId"
         @close-modal="hidden = false"
-        @add-participants="addParticipants" />
+        @add-participants="addParticipants"
+    />
 </template>
 
 <script setup>
-import { ref, reactive, computed } from 'vue';
+import {ref, reactive, computed, defineProps} from 'vue';
 import ModalComponent from "./ModalComponent.vue";
+
+const props = defineProps({
+    data: {
+        type: Array,
+        default: () => []
+    },
+});
+
+
 
 const countGroup = ref(0);
 const showGroupBlock = ref(false);

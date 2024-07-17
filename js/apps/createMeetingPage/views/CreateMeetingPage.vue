@@ -1,13 +1,20 @@
 <template>
-    <MainLayout>
+    <MainLayout :username="props.username">
         <div class="createMeeting">
             <div class="createMeeting__container">
-                <Templates/>
+                <Templates
+                    :templates="templates"
+                    @open="useTemplate"
+                />
                 <div class="createMeeting__content">
                     <h1>Создание собрания</h1>
                     <div>
-                        <BasicInfo/>
-                        <Participants/>
+                        <BasicInfo
+                            :data="info"
+                        />
+                        <Participants
+                            :data="participants"
+                        />
                     </div>
                     <div class="createMeeting__footer">
                         <div class="footer__checkboxes">
@@ -46,6 +53,38 @@ import Templates from "../../../components/forms/Templates.vue";
 import Participants from "../../../components/forms/Participants.vue";
 import BasicInfo from "../../../components/forms/BasicInfo.vue";
 import MainLayout from "../../../components/blocks/MainLayout.vue";
+import {defineProps, ref} from "vue";
+import TemplatesApi from "../../../shared/api/templatesApi";
+
+const props = defineProps({
+    username: String,
+    templates: {
+        type: Array,
+        default: () => []
+    }
+});
+
+const info = ref([
+    {
+        name: '',
+        place: '',
+        time: '',
+        date: '',
+    }
+]);
+const participants = ref([]);
+
+const useTemplate = (id) => {
+    const index = props.templates.findIndex((item) => item.id === id);
+    info.value = [props.templates[index]];
+
+    TemplatesApi.getTemplateDetails(id)
+        .then(response => {
+            participants.value = response.data;
+        }).catch(error => {
+            console.log(error);
+    })
+}
 </script>
 
 <style lang="scss">

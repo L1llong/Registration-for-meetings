@@ -6,8 +6,8 @@ export default class TemplatesApi extends AxiosWrapper {
         return this.post(url, {});
     }
 
-    static fetchTemplates() {
-        const url = '<url>';
+    static getTemplateDetails(id) {
+        const url = `/new_meeting/get_templ_${id}`;
         return this.get(url, {});
     }
 }

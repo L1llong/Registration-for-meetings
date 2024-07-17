@@ -1,89 +1,30 @@
 <template>
     <aside>
         <h1>Шаблоны</h1>
-        <div class="templates__item">
+        <div
+            class="templates__item"
+            v-for="template in props.templates"
+            :key="template.id"
+            @click="emit('open', template.id)"
+        >
             <img src="/js/assets/img/eyes.svg" alt="">
-            <span class="templates__name">Совещание у Раиса Республики Алтынстан</span>
+            <span class="templates__name">{{ template.name }}</span>
         </div>
-        <div class="templates__item">
-            <img src="/js/assets/img/eyes.svg" alt="">
-            <span class="templates__name">Собрание группы 3</span>
-        </div>
-        <div class="templates__item">
-            <img src="/js/assets/img/eyes.svg" alt="">
-            <span class="templates__name">Собрание сотрудников ИТИС</span>
-        </div>
-        <div class="templates__item">
-            <img src="/js/assets/img/eyes.svg" alt="">
-            <span class="templates__name">Собрание группы 3</span>
-        </div>
-        <div class="templates__item">
-            <img src="/js/assets/img/eyes.svg" alt="">
-            <span class="templates__name">Собрание группы 3</span>
-        </div>
-        <div class="templates__item">
-            <img src="/js/assets/img/eyes.svg" alt="">
-            <span class="templates__name">Собрание группы 3</span>
-        </div>
-        <div class="templates__item">
-            <img src="/js/assets/img/eyes.svg" alt="">
-            <span class="templates__name">Собрание группы 3</span>
-        </div>
-        <div class="templates__item">
-            <img src="/js/assets/img/eyes.svg" alt="">
-            <span class="templates__name">Собрание группы 3</span>
-        </div>
-        <div class="templates__item">
-            <img src="/js/assets/img/eyes.svg" alt="">
-            <span class="templates__name">Собрание группы 3</span>
-        </div>
-        <div class="templates__item">
-            <img src="/js/assets/img/eyes.svg" alt="">
-            <span class="templates__name">Собрание группы 3</span>
-        </div>
-        <div class="templates__item">
-            <img src="/js/assets/img/eyes.svg" alt="">
-            <span class="templates__name">Собрание группы 3</span>
-        </div>
-        <div class="templates__item">
-            <img src="/js/assets/img/eyes.svg" alt="">
-            <span class="templates__name">Собрание группы 3</span>
-        </div>
-        <div class="templates__item">
-            <img src="/js/assets/img/eyes.svg" alt="">
-            <span class="templates__name">Собрание группы 3</span>
-        </div>
-        <div class="templates__item">
-            <img src="/js/assets/img/eyes.svg" alt="">
-            <span class="templates__name">Собрание группы 3</span>
-        </div>
-        <div class="templates__item">
-            <img src="/js/assets/img/eyes.svg" alt="">
-            <span class="templates__name">Собрание группы 3</span>
-        </div>
-        <div class="templates__item">
-            <img src="/js/assets/img/eyes.svg" alt="">
-            <span class="templates__name">Собрание группы 3</span>
-        </div>
-        <div class="templates__item">
-            <img src="/js/assets/img/eyes.svg" alt="">
-            <span class="templates__name">Собрание группы 3</span>
-        </div>
-        <div class="templates__item">
-            <img src="/js/assets/img/eyes.svg" alt="">
-            <span class="templates__name">Собрание группы 3</span>
-        </div>
-        <div class="templates__item">
-            <img src="/js/assets/img/eyes.svg" alt="">
-            <span class="templates__name">Собрание группы 3</span>
-        </div>
-
     </aside>
 </template>
 
 
 <script setup>
+import { defineProps } from 'vue';
 
+const props = defineProps({
+    templates: {
+        type: Array,
+        default: () => []
+    },
+});
+
+const emit = defineEmits(['open']);
 </script>
 
 

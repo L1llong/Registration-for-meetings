@@ -1,6 +1,6 @@
 <template>
-    <div class="basicInfo">
-        <div class="basicInfo__header" @click="toggleForm" style="cursor: pointer">
+    <div class="basic-info">
+        <div class="basic-info__header" @click="toggleForm" style="cursor: pointer">
             <h2>Основная информация</h2>
             <img :class="{ rotated: isFormVisible }" src="/js/assets/img/Vector.svg" alt="" style="margin-left: 10px">
         </div>
@@ -24,19 +24,35 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
-const isFormVisible = ref(true)
+import {computed, defineProps, ref} from 'vue';
 
+const props = defineProps({
+    data: {
+        type: Array,
+        default: () => [
+            {
+                name: '',
+                place: '',
+                time: '',
+                date: '',
+            }
+        ]
+    },
+});
+
+const isFormVisible = ref(true);
 const toggleForm = () => {
     isFormVisible.value = !isFormVisible.value
 }
 
-const inputs = ref([
-    { id: 'name', label: 'Наименование', type: 'text', value: '', isVisible: true },
-    { id: 'location', label: 'Место', type: 'text', value: '', isVisible: true },
-    { id: 'time', label: 'Время', type: 'time', value: '', isVisible: true },
-    { id: 'date', label: 'Дата', type: 'date', value: '', isVisible: true },
-]);
+const inputs = computed(() => (
+    [
+        { id: 'name', label: 'Наименование', type: 'text', value: props.data[0].name, isVisible: true },
+        { id: 'location', label: 'Место', type: 'text', value: props.data[0].place, isVisible: true },
+        { id: 'time', label: 'Время', type: 'time', value: props.data[0].time, isVisible: true },
+        { id: 'date', label: 'Дата', type: 'date', value: props.data[0].date, isVisible: true },
+    ]
+));
 
 const hideInputAndShowText = (input) => {
     input.isVisible = false;
@@ -48,11 +64,11 @@ const showInputAgain = (input) => {
 </script>
 
 <style lang="scss">
-.basicInfo {
+.basic-info {
     padding-left: 20px;
 }
 
-.basicInfo__header {
+.basic-info__header {
     display: flex;
     width: fit-content;
 }
