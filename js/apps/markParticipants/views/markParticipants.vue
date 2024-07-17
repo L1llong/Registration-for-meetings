@@ -43,12 +43,15 @@
                     v-for="(participant, index) in displayedParticipants"
                     :key="index + '_' + participant.id"
                     class="content-body__items"
-                    @click="openModal(participant, index+1)"
                 >
-                    <div class="items__index">
+                    <div class="items__index"
+                         @click="openModal(participant, index+1)"
+                    >
                         {{ index + 1 + '.' }}
                     </div>
-                    <div class="items__name">
+                    <div class="items__name"
+                         @click="openModal(participant, index+1)"
+                    >
                         {{ participant.name }}
                     </div>
                     <input
@@ -68,7 +71,7 @@
         </div>
     </div>
     <markModal
-        v-show="isHiddenModal"
+        v-if="isHiddenModal"
         :participant-name="selectedParticipantName"
         :participant-index="selectedParticipantIndex"
         @close-markModal="isHiddenModal = false"

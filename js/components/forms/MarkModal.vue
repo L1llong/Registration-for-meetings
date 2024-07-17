@@ -24,13 +24,49 @@
                     v-if="nav_active === 'holiday'"
                     :key="'holiday'"
                 >
-                    <label>Конец отпуска:</label>
-                    <input type="date">
+                    <div class="holiday__date">
+                        <label>
+                            Конец отпуска:
+                        </label>
+                        <input type="date">
+                    </div>
+
+                    <div class="holiday__select">
+                        <div>
+                            <div
+                                class="holiday__select-row"
+                                @click="toggleAssistant"
+                            >
+                                Все заместители
+                                <img src="/js/assets/img/Vector.svg">
+                            </div>
+                            <div v-if="selectIsHidden">
+                                <div class="select-row__item">
+                                    <input type="checkbox" name="first">
+                                    <label>
+                                        Имя Фамилия 1
+                                    </label>
+                                </div>
+                                <div class="select-row__item">
+                                    <input type="checkbox" name="first">
+                                    <label>
+                                        Имя Фамилия 2
+                                    </label>
+                                </div>
+                                <div class="select-row__item">
+                                    <input type="checkbox" name="first">
+                                    <label>
+                                        Имя Фамилия 3
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div
                     class="markModal__body-trip"
                     v-if="nav_active === 'trip'"
-                    :key="'trip'"
+                    key="trip"
                 >
                     <h3>Командировка</h3>
                 </div>
@@ -47,7 +83,7 @@
                     :key="'other'"
                 >
                     <h3>Другое</h3>
-            </div>
+                </div>
             </div>
         </div>
     </div>
@@ -56,6 +92,11 @@
 <script setup>
 import {ref, defineProps} from 'vue';
 
+
+let selectIsHidden = ref(false)
+const toggleAssistant = () => {
+    selectIsHidden.value = !selectIsHidden.value;
+}
 const props = defineProps({
     participantIndex: String,
     participantName: String,
@@ -63,10 +104,10 @@ const props = defineProps({
 
 let nav_active = ref('holiday');
 let nav_items = ref([
-    {id:1, value: 'holiday', name: 'Отпуск'},
-    {id:2, value: 'trip', name: 'Командировка'},
-    {id:3, value: 'illness', name: 'Болезнь'},
-    {id:4, value: 'other', name: 'Другое'},
+    {id: 1, value: 'holiday', name: 'Отпуск'},
+    {id: 2, value: 'trip', name: 'Командировка'},
+    {id: 3, value: 'illness', name: 'Болезнь'},
+    {id: 4, value: 'other', name: 'Другое'},
 ])
 </script>
 
@@ -82,11 +123,36 @@ let nav_items = ref([
 
     .markModal__body {
         font-size: xxx-large !important;
+        margin-top: 100px !important;
     }
 
-    .markModal__body-holiday {
+    .holiday__date {
         display: flex;
         justify-content: space-between;
+    }
+
+    .holiday__select {
+        display: inline-block;
+        border: 1px solid #dddddd !important;
+        border-radius: 10px;
+        margin-top: 100px;
+
+        div {
+            img {
+                width: 40px;
+                margin-left: 15px;
+            }
+        }
+
+        .holiday__select-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .select-row__item {
+            margin-bottom: 10px;
+        }
     }
 }
 
@@ -123,7 +189,7 @@ let nav_items = ref([
 }
 
 .markModal__body {
-    margin-top: 40px;
+    margin-top: 50px;
     padding: 0 50px;
     font-size: xx-large;
 }
@@ -132,5 +198,10 @@ hr {
     width: 10%;
     border-width: thick;
     border-color: #dddddd;
+}
+
+input[type=checkbox] {
+    width: 30px;
+    height: 30px;
 }
 </style>
