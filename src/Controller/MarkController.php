@@ -80,7 +80,7 @@ class MarkController extends AbstractController
                 if ($data['anotherReason'] == 'Нет варианта')
                     $participant->setComment($data['comment']);
                 else
-                    $participant->setComment($data['anotherReason'].'\n'.$data['comment']);
+                    $participant->setComment($data['anotherReason']."<w:br/>".$data['comment']);
             }
             elseif ($data['isPresent'])
                 $participant->setPresent(true);

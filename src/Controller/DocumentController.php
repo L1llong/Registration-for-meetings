@@ -82,12 +82,19 @@ class DocumentController extends AbstractController
             'message' => 'Success pdf',
         ]);
     }
-    #[Route('/document/test/{meeting_id}', name: 'app_document_pdf')]
-    public function generateTest(int $meeting_id,Request $request): Response
+    #[Route('/document/test', name: 'app_document_pdf')]
+    public function generateTest(Request $request): Response
     {
         $phpWord = new PhpWord();
 
         // Create a new section
+//        $sectionStyle = array('orientation' => 'portrait',
+//            'marginLeft' => '60px', //Левое поле равно 15 мм
+//            'marginRight' => '60px',
+//            'marginTop' => '60px',
+//            'marginBottom' => '60px',
+//            );
+
         $section = $phpWord->addSection();
 
         // Set page margins
@@ -96,24 +103,60 @@ class DocumentController extends AbstractController
         $section->getStyle()->setMarginBottom(Converter::cmToTwip(2)); // bottom margin in twips
         $section->getStyle()->setMarginLeft(Converter::cmToTwip(2)); // left margin in twips
 
-        // Create a new table
-        $table = $section->addTable();
-
-        // Set table properties
-        $table->setWidth(500);
-
-
-
 
         //add font and style
         $fontStyle = new \PhpOffice\PhpWord\Style\Font();
         $fontStyle->setSize(12);
         $fontStyle->setName('Times New Roman');
+        $fontStyle->setLineHeight(0.994);
 
         $fontStyleBold = new \PhpOffice\PhpWord\Style\Font();
         $fontStyleBold->setSize(12);
         $fontStyleBold->setName('Times New Roman');
         $fontStyleBold->setBold(true);
+        $fontStyleBold->setLineHeight(0.994);
+
+        $headerFontStyle = new \PhpOffice\PhpWord\Style\Font();
+        $headerFontStyle->setSize(12);
+        $headerFontStyle->setName('Times New Roman');
+        $headerFontStyle->setLineHeight(0.994);
+
+        $headerFontStyleBold = new \PhpOffice\PhpWord\Style\Font();
+        $headerFontStyleBold->setSize(12);
+        $headerFontStyleBold->setName('Times New Roman');
+        $headerFontStyleBold->setBold(true);
+        $headerFontStyleBold->setLineHeight(0.994);
+
+
+
+
+
+        //Загловок
+        $header = $section -> addTextRun(array('align' => 'center'));
+        $header -> addText("СПИСОК<w:br/>",$headerFontStyleBold, array('align' => 'center'));
+        $header -> addText("лиц, приглашённых на совещание<w:br/>",$headerFontStyle, array('align' => 'center'));
+        $header -> addText('"Совещание у Раиса Руспублики Алтыстан 29 июня 2024"',$headerFontStyle, array('align' => 'center'));
+
+        //Add date and place
+        $dateANDplace = $section->addTable(array('cellMargin' => Converter::cmToTwip(0.18)));
+        $dateANDplace->setWidth(Converter::cmToTwip(17.5));
+
+        $dateANDplace->addRow();
+        $cell = $dateANDplace->addCell(Converter::cmToTwip(8.75))->addTextRun(array('align' => 'left'));
+        $cell -> addText('20 июня 2024<w:br/>',$fontStyle);
+        $cell -> addText('08:00 ч.',$fontStyle);
+        $dateANDplace->addCell(Converter::cmToTwip(8.75))->addText("КМ РТ, 3 этаж<w:br/>",$fontStyle,array('align' => 'right'));
+
+        $section -> addTextBreak();
+
+
+        // Create a new table
+        $table = $section->addTable(array('cellMargin' => Converter::cmToTwip(0.18)));
+
+
+
+        // Set table properties
+        $table->setWidth(Converter::cmToTwip(17.5));
 
         // Add table headers
         $table->addRow();
@@ -122,13 +165,19 @@ class DocumentController extends AbstractController
         $table->addCell(Converter::cmToTwip(8.02))->addText("Должность",$fontStyle);
         $table->addCell(Converter::cmToTwip(3.69))->addText("Примечание",$fontStyle);
 
+
+        $table->addRow();
+        $table->addCell(Converter::cmToTwip(17.5), array('gridSpan' => 4))->addText("Администрация Раиса Республики Алтынстан:",$fontStyleBold,array('align' => 'center'));
+
         // Add table data
         for ($i = 0; $i < 10; $i++){
             $table->addRow();
             $table->addCell(Converter::cmToTwip(0.92))->addText($i+1,$fontStyle);
             $table->addCell(Converter::cmToTwip(4.87))->addText("СМИРНОВ<w:br/>Фёдор Никитич",$fontStyle);
-            $table->addCell(Converter::cmToTwip(8.02))->addText("Управляющий делами Раиса Республики Алтынстан",$fontStyle);
-            $table->addCell(Converter::cmToTwip(3.69))->addText("Присутствует",$fontStyle);
+            $table->addCell(Converter::cmToTwip(8.02))->addText("Руководитель Администрации Раиса Республики Алтынстан",$fontStyle);
+            $cell = $table->addCell(Converter::cmToTwip(3.69));
+            $cell ->addTextRun()-> addText('Присутствует<w:br/>',$fontStyleBold);
+            //$cell -> addText('Фёдор Никитич',null,false);
         }
 
 
