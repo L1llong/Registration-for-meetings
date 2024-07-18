@@ -80,8 +80,8 @@
                                 :key="template.id"
                             >
                                 <td>{{ index +1 }}</td>
-                                <td>{{ template.name }}</td>
-                                <td>{{ template.post }}</td>
+                                <td>{{ template.person_name }}</td>
+                                <td>{{ template.person_post }}</td>
                                 <td>
                                     <img
                                         src="/js/assets/img/delete.svg"
