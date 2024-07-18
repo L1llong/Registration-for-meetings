@@ -19,7 +19,7 @@
                 Добавить группу
             </button>
             <template
-                v-for="(group, index) in data"
+                v-for="(group, index) in groups"
                 :key="index"
             >
                 <div class="item-participants">
@@ -31,8 +31,7 @@
                                  src="/js/assets/img/Vector.svg"
                                  alt=""
                             >
-                            <h3 v-if="group.isEditing === undefined">{{ group.group_name }}</h3>
-                            <h3 v-else-if="!group.isEditing">{{ group.group_name }}</h3>
+                            <h3 v-if="!group.isEditing">{{ group.group_name }}</h3>
                             <input v-else
                                    type="text"
                                    v-model="group.name"
@@ -57,7 +56,7 @@
                             </tr>
                             </thead>
                             <tbody>
-                            <tr v-for="(template,index) in group.tables" :key="template.id">
+                            <tr v-for="(template,index) in group.participants" :key="template.id">
                                 <td>{{ index +1 }}</td>
                                 <td>{{ template.name }}</td>
                                 <td>{{ template.post }}</td>
@@ -93,19 +92,25 @@ const props = defineProps({
     },
 });
 
-const data = computed(() => (props.data));
-
 const countGroup = ref(0);
 const showGroupBlock = ref(false);
-const groups = reactive([]);
+const groups = computed(() => {
+    return props.data.map(item => {
+        return {
+            ...item,
+            isVisible: false,
+            isEditing: false
+        };
+    });
+});
 const hidden = ref(false);
 const isParticipantsVisible = ref(false)
 const selectedGroupId = ref(0);
 
 const countParticipants = computed(() => {
     let count = 0;
-    groups.forEach((group) => {
-        count += group.tables.length;
+    groups.value.forEach((group) => {
+        count += group.participants.length;
     });
     return count;
 })
@@ -118,7 +123,7 @@ const openModal = (groupId) => {
 
 // Удаление участника из группы
 const deleteParticipant = (index) => {
-    groups[selectedGroupId.value].tables.splice(index, 1);
+    groups[selectedGroupId.value].value.participants.splice(index, 1);
 }
 
 // Добавление участников в группу
@@ -126,10 +131,10 @@ const addParticipants = (participants) => {
     const selectedGroup = groups[selectedGroupId.value];
     participants.forEach((participant) => {
         const existingParticipant = groups.find((group) => {
-            return group.tables.some((tableParticipant) => tableParticipant.id === participant.id);
+            return group.value.participants.some((tableParticipant) => tableParticipant.id === participant.id);
         });
         if (!existingParticipant) {
-            selectedGroup.tables.push(participant);
+            selectedGroup.value.participants.push(participant);
         }
     });
 };
@@ -142,7 +147,7 @@ const toggleParticipants = () => {
 // Добавление новой группы
 const addNewGroup = () => {
     showGroupBlock.value = true;
-    const newGroup = { name: `Группа ${groups.length + 1}`, isVisible: false, isEditing: false, tables: [] };
+    const newGroup = { name: `Группа ${groups.value.length + 1}`, isVisible: false, isEditing: false, participants: [] };
     groups.push(newGroup);
     countGroup.value++;
 };
@@ -155,13 +160,10 @@ const deleteGroup = (index) => {
 
 // Переключение видимости групп
 const toggleGroup = (index) => {
-    if (!groups[index].isEditing) {
-        groups[index].isVisible = !groups[index].isVisible;
+    if (!groups.value[index].isEditing) {
+        groups.value[index].isVisible = !groups.value[index].isVisible;
     }
 };
-
-
-
 
 </script>
 
