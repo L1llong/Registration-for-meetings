@@ -51,7 +51,7 @@
                                 </label>
                             </div>
                         </div>
-                        <button>
+                        <button @click="save">
                             Сохранить
                         </button>
                     </div>
@@ -89,6 +89,7 @@ const info = ref([
 
 const participants = ref([]);
 const persons = ref([]);
+const meetingId = ref();
 
 const useTemplate = (id) => {
     const index = props.templates.findIndex((item) => item.id === id);
@@ -111,7 +112,31 @@ const sendBasicInfo = () => {
         }
     ).then(response => {
         persons.value = response.data.persons;
+        meetingId.value = response.data.meeting.id;
     });
+}
+
+const save = () => {
+    const details = [];
+    participants.value.forEach(group => {
+        details.push({
+            name: group.name,
+            work_group_id: group.group_id,
+            position: group.group_position,
+            participants: group.participants,
+        })
+    });
+
+    const data = {
+        meeting_id: meetingId.value,
+        name: info.value[0].name,
+        place: info.value[0].place,
+        time: info.value[0].time,
+        date: info.value[0].date,
+        meeting_type: 'draft',
+        details: details,
+    };
+    console.log(data);
 }
 </script>
 
