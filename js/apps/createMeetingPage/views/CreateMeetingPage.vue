@@ -66,7 +66,7 @@ import Participants from "../../../components/forms/Participants.vue";
 import BasicInfo from "../../../components/forms/BasicInfo.vue";
 import MainLayout from "../../../components/blocks/MainLayout.vue";
 import {defineProps, ref} from "vue";
-import TemplatesApi from "../../../shared/api/templatesApi";
+import MeetingsApi from "../../../shared/api/meetingsApi";
 
 const props = defineProps({
     username: String,
@@ -90,7 +90,7 @@ const useTemplate = (id) => {
     const index = props.templates.findIndex((item) => item.id === id);
     info.value = [props.templates[index]];
 
-    TemplatesApi.getTemplateDetails(id)
+    MeetingsApi.getTemplateDetails(id)
         .then(response => {
             participants.value = response.data;
         }).catch(error => {
