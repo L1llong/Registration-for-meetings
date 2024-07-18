@@ -1,41 +1,67 @@
 <template>
     <div class="participants">
-        <div class="basicInfo__header"
-             @click="toggleParticipants"
-             style="cursor: pointer"
+        <div
+            class="basicInfo__header"
+            @click="toggleParticipants"
         >
-            <h2>Участники</h2>
-            <img :class="{ rotated: isParticipantsVisible }"
-                 src="/js/assets/img/Vector.svg" alt=""
-                 style="margin-left: 10px"
+            <h2>
+                Участники
+            </h2>
+            <img
+                src="/js/assets/img/Vector.svg"
+                alt=""
+                style="margin-left: 10px"
+                :class="{ rotated: isParticipantsVisible }"
             >
         </div>
         <div v-if="isParticipantsVisible">
-            <label>Количество участников: {{ countParticipants }} </label>
-            <label>Количество групп: {{ countGroup }}</label>
-            <button @click="addNewGroup">Добавить группу</button>
+            <label>
+                Количество участников: {{ countParticipants }}
+            </label>
+            <label>
+                Количество групп: {{ countGroup }}
+            </label>
+            <button @click="addNewGroup">
+                Добавить группу
+            </button>
             <template v-for="(group, index) in groups" :key="index">
                 <div class="item-participants">
                     <div style="display: flex;justify-content: space-between;align-items: center;">
-                        <div class="item-participants__group"
-                             @click="toggleGroup(index)"
+                        <div
+                            class="item-participants__group"
+                            @click="toggleGroup(index)"
                         >
-                            <img :class="{ rotated: group.isVisible }"
-                                 src="/js/assets/img/Vector.svg"
-                                 alt=""
+                            <img
+                                :class="{ rotated: group.isVisible }"
+                                src="/js/assets/img/Vector.svg"
+                                alt=""
                             >
-                            <h3 v-if="!group.isEditing">{{ group.name }}</h3>
+                            <h3 v-if="!group.isEditing">
+                                {{ group.name }}
+                            </h3>
                             <input v-else
                                    type="text"
                                    v-model="group.name"
-                                   @blur="group.isEditing = false"
                                    style="font-size: 16px; font-weight: bold; margin-left: 20px; width: 500px; height: 30px; padding: 10px;"
+                                   @blur="group.isEditing = false"
                             >
                         </div>
                         <div class="item-participants__icon">
-                            <img src="/js/assets/img/plus.svg" alt="" @click="openModal(index)">
-                            <img src="/js/assets/img/edit.svg" alt="" @click="group.isEditing = true">
-                            <img src="/js/assets/img/delete.svg" alt="" @click="deleteGroup(index)">
+                            <img
+                                src="/js/assets/img/plus.svg"
+                                alt=""
+                                @click="openModal(index)"
+                            >
+                            <img
+                                src="/js/assets/img/edit.svg"
+                                alt=""
+                                @click="group.isEditing = true"
+                            >
+                            <img
+                                src="/js/assets/img/delete.svg"
+                                alt=""
+                                @click="deleteGroup(index)"
+                            >
                         </div>
                     </div>
                     <div v-if="group.isVisible" class="item-participants__table">
@@ -49,12 +75,25 @@
                             </tr>
                             </thead>
                             <tbody>
-                            <tr v-for="(template,index) in group.tables" :key="template.id">
-                                <td>{{ index +1 }}</td>
-                                <td>{{ template.name }}</td>
-                                <td>{{ template.post }}</td>
+                            <tr
+                                v-for="(template,index) in group.tables"
+                                :key="template.id"
+                            >
                                 <td>
-                                    <img src="/js/assets/img/delete.svg" alt="" @click="deleteParticipant(index)">
+                                    {{ index + 1 }}
+                                </td>
+                                <td>
+                                    {{ template.name }}
+                                </td>
+                                <td>
+                                    {{ template.post }}
+                                </td>
+                                <td>
+                                    <img
+                                        src="/js/assets/img/delete.svg"
+                                        alt=""
+                                        @click="deleteParticipant(index)"
+                                    >
                                 </td>
                             </tr>
                             </tbody>
@@ -70,11 +109,11 @@
         :hidden="hidden"
         :groupId="selectedGroupId"
         @close-modal="hidden = false"
-        @add-participants="addParticipants" />
+        @add-participants="addParticipants"/>
 </template>
 
 <script setup>
-import { ref, reactive, computed } from 'vue';
+import {ref, reactive, computed} from 'vue';
 import ModalComponent from "./ModalComponent.vue";
 
 const countGroup = ref(0);
@@ -124,7 +163,7 @@ const toggleParticipants = () => {
 // Добавление новой группы
 const addNewGroup = () => {
     showGroupBlock.value = true;
-    const newGroup = { name: `Группа ${groups.length + 1}`, isVisible: false, isEditing: false, tables: [] };
+    const newGroup = {name: `Группа ${groups.length + 1}`, isVisible: false, isEditing: false, tables: []};
     groups.push(newGroup);
     countGroup.value++;
 };
@@ -141,8 +180,6 @@ const toggleGroup = (index) => {
         groups[index].isVisible = !groups[index].isVisible;
     }
 };
-
-
 
 
 </script>
@@ -191,7 +228,7 @@ const toggleGroup = (index) => {
 }
 
 .item-participants__table {
-    width:100%;
+    width: 100%;
     margin-top: 40px;
 
     th:last-child, td:last-child {
@@ -201,9 +238,11 @@ const toggleGroup = (index) => {
 
 table {
     @include table-style;
+
     thead tr {
         grid-template-columns: 5% 45% 45% 5%;
     }
+
     tbody tr {
         grid-template-columns: 5% 45% 45% 5%;
     }
