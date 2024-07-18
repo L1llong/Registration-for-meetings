@@ -10,4 +10,9 @@ export default class MeetingsApi extends AxiosWrapper {
         const url = `/new_meeting/get_templ_${id}`;
         return this.get(url, {});
     }
+
+    static sendBasicInfo(info) {
+        const url = `/new_meeting`;
+        return this.post(url, info);
+    }
 }

@@ -1,7 +1,7 @@
 <template>
     <div class="participants">
         <div class="basic-info__header"
-             @click="toggleParticipants"
+             @click="handleClick"
         >
             <h2>Участники</h2>
             <img
@@ -102,13 +102,14 @@
         v-show="hidden"
         :hidden="hidden"
         :groupId="selectedGroupId"
+        :persons="persons"
         @close-modal="hidden = false"
         @add-participants="addParticipants"
     />
 </template>
 
 <script setup>
-import {ref, computed, defineProps } from 'vue';
+import { ref, computed, defineProps, defineEmits } from 'vue';
 import ModalComponent from "./ModalComponent.vue";
 
 const props = defineProps({
@@ -116,7 +117,13 @@ const props = defineProps({
         type: Array,
         default: () => []
     },
+    persons: {
+        type: Array,
+        default: () => []
+    },
 });
+
+const emit = defineEmits(['sendBasicInfo']);
 
 const showGroupBlock = ref(false);
 const hidden = ref(false);
@@ -138,6 +145,11 @@ const countParticipants = computed(() => {
 const countGroup = computed(() => {
     return groups.value.length;
 })
+
+const handleClick = () => {
+    toggleParticipants();
+    emit('sendBasicInfo');
+}
 
 // Открытие модального окна
 const openModal = (groupId) => {

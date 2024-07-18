@@ -55,10 +55,10 @@
                             >
                         </td>
                         <td>
-                            {{ participant.person_name }}
+                            {{ participant.name }}
                         </td>
                         <td>
-                            {{ participant.person_post }}
+                            {{ participant.post }}
                         </td>
                     </tr>
                     </tbody>
@@ -81,33 +81,29 @@
 import {ref, computed} from 'vue';
 import {defineProps} from 'vue';
 
-defineProps({
+const props = defineProps({
     hidden: Boolean,
-    groupId: Number
+    groupId: Number,
+    persons: Array,
 });
 
 
 const searchQuery = ref('');
 const selectedParticipants = ref([]);
-const participants = ref([
-    {id: 1, person_name: 'Иван Иванов', person_post: 'Руководитель', isSelected: false},
-    {id: 2, person_name: 'Петр Петров', person_post: 'Инженер', isSelected: false},
-    {id: 3, person_name: 'Сидор Сидоров', person_post: 'Маркетолог', isSelected: false},
-    {id: 4, person_name: 'Алексей Алексеев', person_post: 'Программист', isSelected: false},
-]);
+const selectionOrder = ref([]);
+const participants = computed(() => props.persons)
 
 // обработчик для события update-participants
 
 // Поиск по имени
 const filteredParticipants = computed(() => {
     return participants.value.filter(participant => {
-        return participant.person_name.toLowerCase().includes(searchQuery.value.toLowerCase());
+        return participant.name.toLowerCase().includes(searchQuery.value.toLowerCase());
     });
 });
 
 
 // Выбор участника
-const selectionOrder = ref([]);
 const toggleParticipantSelection = (participant) => {
     participant.isSelected = !participant.isSelected;
     if (participant.isSelected) {

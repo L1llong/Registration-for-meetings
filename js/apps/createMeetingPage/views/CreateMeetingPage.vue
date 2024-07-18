@@ -16,6 +16,8 @@
                         />
                         <Participants
                             :data="participants"
+                            :persons="persons"
+                            @sendBasicInfo="sendBasicInfo"
                         />
                     </div>
                     <div class="createMeeting__footer">
@@ -65,7 +67,7 @@ import Templates from "../../../components/forms/Templates.vue";
 import Participants from "../../../components/forms/Participants.vue";
 import BasicInfo from "../../../components/forms/BasicInfo.vue";
 import MainLayout from "../../../components/blocks/MainLayout.vue";
-import {defineProps, ref} from "vue";
+import { defineProps, ref } from "vue";
 import MeetingsApi from "../../../shared/api/meetingsApi";
 
 const props = defineProps({
@@ -84,7 +86,9 @@ const info = ref([
         date: '',
     }
 ]);
+
 const participants = ref([]);
+const persons = ref([]);
 
 const useTemplate = (id) => {
     const index = props.templates.findIndex((item) => item.id === id);
@@ -96,6 +100,18 @@ const useTemplate = (id) => {
         }).catch(error => {
             console.log(error);
     })
+}
+
+const sendBasicInfo = () => {
+    MeetingsApi.sendBasicInfo({
+            name: info.value[0].name,
+            place: info.value[0].place,
+            time: info.value[0].time,
+            date: info.value[0].date,
+        }
+    ).then(response => {
+        persons.value = response.data.persons;
+    });
 }
 </script>
 
