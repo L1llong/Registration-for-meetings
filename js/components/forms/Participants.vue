@@ -1,7 +1,8 @@
 <template>
     <div class="participants">
         <div class="basic-info__header"
-             @click="handleClick"
+             @click="toggleParticipants"
+             @click.once="emit('sendBasicInfo');"
         >
             <h2>Участники</h2>
             <img
@@ -145,11 +146,6 @@ const countParticipants = computed(() => {
 const countGroup = computed(() => {
     return groups.value.length;
 })
-
-const handleClick = () => {
-    toggleParticipants();
-    emit('sendBasicInfo');
-}
 
 // Открытие модального окна
 const openModal = (groupId) => {
