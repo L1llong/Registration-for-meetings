@@ -81,7 +81,7 @@ module.exports = {
         templatesPage: './js/apps/templatesPage/index.js',
         meetingPage: './js/apps/meetingPage/index.js',
         guestPage: './js/apps/guestPage/index.js',
-
+        markParticipants: './js/apps/markParticipants/index.js',
     },
     output: {
         path: path.resolve(__dirname, './js/dist/'),
