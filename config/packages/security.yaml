@@ -21,15 +21,22 @@ security:
         main:
             lazy: true
             provider: app_user_provider
-#            form_login:
-#                login_path: app_login
-#                check_path: app_login
+            json_login:
+                login_path: app_login
+                check_path: app_login
+                #target_path: app_all_meetings
+                username_path: login
+                password_path: password
+                failure_handler: App\ErrorHandler\AuthFailureHandler
             logout:
                 path: app_logout
-                #target: app_login
-#            remember_me:
-#              secret: '%kernel.secret%'
-#              lifetime: 604800
+                target: app_login
+            remember_me:
+              secret: '%kernel.secret%'
+              lifetime: 604800
+              path: /
+              name: _remember_me
+              #always_remember_me: true
 
             # activate different ways to authenticate
             # https://symfony.com/doc/current/security.html#the-firewall

@@ -16,8 +16,18 @@ class TemplsController extends AbstractController
     {
         $data = $meetingsServ->getAllMeetings('templates');
 
+        $user = $this->getUser();
+        if (!$user) {
+            $username = 'You are not logged in.';
+            //throw $this->createAccessDeniedException('You are not logged in.');
+        }
+        else{
+            $username = $user->getUsername();
+        }
+
         return $this->render('templs/index.html.twig', [
             'meetings' => $data,
+            'username' => $username
         ]);
     }
     #[Route('/templs/meeting_{id}', name: 'templs_meeting_details')]

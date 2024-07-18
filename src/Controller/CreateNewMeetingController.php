@@ -26,8 +26,18 @@ class CreateNewMeetingController extends AbstractController
     #[Route('/new_meeting', name: 'create_new_meeting_form', methods: ['GET'])]
     public function GetForm(): Response
     {
+        $user = $this->getUser();
+        if (!$user) {
+            $username = 'You are not logged in.';
+            //throw $this->createAccessDeniedException('You are not logged in.');
+        }
+        else{
+            $username = $user->getUsername();
+        }
+
         return $this->render('create_new_meeting/index.html.twig', [
             'controller_name' => 'CreateNewMeetingController',
+            'username' => $username,
         ]);
     }
     #[Route('/new_meeting', name: 'app_create_new_meeting', methods: ['POST'])]

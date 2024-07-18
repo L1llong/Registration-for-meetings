@@ -22,14 +22,15 @@ class DataBaseController extends AbstractController
     #[Route('/database/{base}', name: 'app_data_base')]
     public function DataBase(SessionInterface $session, $base,AssistanceRepository $assistanceRepository, MeetingRepository $meetingRepository, MeetingWorkGroupRepository $meetingWorkGroupRepository, ParticipantRepository $participantRepository, PersonRepository $personRepository, ReplacementRepository $replacementRepository, StatusRepository $statusRepository, UserRepository $userRepository, WorkGroupRepository $workGroupRepository, \Symfony\Component\HttpFoundation\Request $request): Response
     {
-
-        if ($session->get('userId')){
-            $userId = $session->get('userId');
-            $username = $userRepository->find($userId)->getUsername();
+        $user = $this->getUser();
+        if (!$user) {
+            $username = 'You are not logged in.';
+            //throw $this->createAccessDeniedException('You are not logged in.');
         }
         else{
-            $username = 'Не авторизованы';
+            $username = $user->getUsername();
         }
+
         $dataBase = [];
         switch ($base) {
             case 'assistance':{
