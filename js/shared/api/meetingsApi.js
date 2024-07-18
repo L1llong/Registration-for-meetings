@@ -12,7 +12,12 @@ export default class MeetingsApi extends AxiosWrapper {
     }
 
     static sendBasicInfo(info) {
-        const url = `/new_meeting`;
+        const url = '/new_meeting';
         return this.post(url, info);
+    }
+
+    static saveMeeting(details) {
+        const url = '/new_meeting/add_work_groups';
+        return this.post(url, details);
     }
 }
