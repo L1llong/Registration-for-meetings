@@ -54,6 +54,7 @@ class ParticipantServ
                     'id'=> $participant->getId(),
                     'person_id' => $participant->getPerson()->getId(),
                     'person_name' => $participant->getPerson()->getName(),
+                    'person_post' => $participant->getPerson()->getPost(),
                     'position' => $participant->getPosition(),
                     'isPresent'=> $participant->isPresent(),
                     'isReplaced'=> $participant->isReplaced(),
