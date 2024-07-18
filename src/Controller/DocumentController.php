@@ -82,8 +82,8 @@ class DocumentController extends AbstractController
             'message' => 'Success pdf',
         ]);
     }
-    #[Route('/document/test', name: 'app_document_pdf')]
-    public function generateTest(Request $request): Response
+    #[Route('/document/test/{meeting_id}', name: 'app_document_pdf')]
+    public function generateTest(int $meeting_id,Request $request): Response
     {
         $phpWord = new PhpWord();
 
@@ -110,8 +110,13 @@ class DocumentController extends AbstractController
         $fontStyle->setSize(12);
         $fontStyle->setName('Times New Roman');
 
+        $fontStyleBold = new \PhpOffice\PhpWord\Style\Font();
+        $fontStyleBold->setSize(12);
+        $fontStyleBold->setName('Times New Roman');
+        $fontStyleBold->setBold(true);
+
         // Add table headers
-        $table->addRow(Converter::cmToTwip(1.69));
+        $table->addRow();
         $table->addCell(Converter::cmToTwip(0.92))->addText("№ п/п",$fontStyle);
         $table->addCell(Converter::cmToTwip(4.87))->addText("Фамилия Имя Отчество",$fontStyle);
         $table->addCell(Converter::cmToTwip(8.02))->addText("Должность",$fontStyle);
@@ -119,7 +124,7 @@ class DocumentController extends AbstractController
 
         // Add table data
         for ($i = 0; $i < 10; $i++){
-            $table->addRow(Converter::cmToTwip(1.69));
+            $table->addRow();
             $table->addCell(Converter::cmToTwip(0.92))->addText($i+1,$fontStyle);
             $table->addCell(Converter::cmToTwip(4.87))->addText("СМИРНОВ<w:br/>Фёдор Никитич",$fontStyle);
             $table->addCell(Converter::cmToTwip(8.02))->addText("Управляющий делами Раиса Республики Алтынстан",$fontStyle);
@@ -139,5 +144,7 @@ class DocumentController extends AbstractController
         unlink($tempFile);
 
         return $response;
+//        return $this->json("All okay");
+
     }
 }

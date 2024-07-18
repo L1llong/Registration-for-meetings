@@ -45,7 +45,6 @@ class MeetingRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-
     //    /**
     //     * @return Meeting[] Returns an array of Meeting objects
     //     */
