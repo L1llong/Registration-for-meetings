@@ -37,12 +37,12 @@ const props = defineProps({
     searchQuery: String,
     isHidden: Boolean
 });
-const emit = defineEmits(['updateSearchQuery', 'toggleHidden']);
+const emit = defineEmits(['update-search-query', 'toggleHidden']);
 
 const localSearchQuery = ref(props.searchQuery);
 
 watch(localSearchQuery, (newValue) => {
-    emit('updateSearchQuery', newValue);
+    emit('update-search-query', newValue);
 });
 
 const createNewMeeting = () => {

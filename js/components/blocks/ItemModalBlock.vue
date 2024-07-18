@@ -35,10 +35,10 @@ const props = defineProps({
     }
 });
 
-const emit = defineEmits(['deleteMeeting']);
+const emit = defineEmits(['delete-meeting']);
 
 const deleteMeeting = () => {
-    emit('deleteMeeting');
+    emit('delete-meeting');
 };
 </script>
 

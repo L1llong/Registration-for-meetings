@@ -1,12 +1,12 @@
 <template>
     <div class="meeting-main-page">
         <MainPageLayout
-            :searchQuery="searchQuery"
-            @updateSearchQuery="searchQuery = $event"
+            :search-query="searchQuery"
+            @update-search-query="searchQuery = $event"
         />
         <MeetingList
             :meetings="filteredGuests"
-            @meetingDeleted="$emit('meetingDeleted', $event)"
+            @meeting-deleted="$emit('meeting-deleted', $event)"
         />
     </div>
 </template>
@@ -22,7 +22,7 @@ const props = defineProps({
         required: true,
     }
 });
-const emit = defineEmits(['meetingDeleted']);
+const emit = defineEmits(['meeting-deleted']);
 
 const searchQuery = ref('');
 

@@ -36,22 +36,22 @@
                         :id="meeting.id"
                     />
                     <DeleteButton
-                        @meetingDeleted="deleteMeeting"
+                        @meeting-deleted="deleteMeeting"
                     />
                 </div>
 
                 <div v-if="currentTab==='basket'">
                     <RestoreButton
-                    @meetingRebuild="rebuildMeeting"
+                    @meeting-rebuild="rebuildMeeting"
                     />
                     <DeleteButton
-                        @meetingDeleted="deleteMeeting"
+                        @meeting-deleted="deleteMeeting"
                     />
                 </div>
 
                 <div v-if="currentTab==='completed'">
                     <DeleteButton
-                        @meetingDeleted="deleteMeeting"
+                        @meeting-deleted="deleteMeeting"
                     />
                 </div>
 
@@ -63,16 +63,15 @@
         </td>
 
         <ItemModalBlock
-            :meetingId="meeting.id"
-            :isVisible="isPopupVisible"
-            @deleteMeeting="deleteMeeting"
+            :meeting-id="meeting.id"
+            :is-visible="isPopupVisible"
+            @delete-meeting="deleteMeeting"
         />
     </tr>
 </template>
 
 <script setup>
 import {ref, computed} from 'vue';
-import axios from 'axios';
 import ItemModalBlock from "../blocks/ItemModalBlock.vue";
 import MeetingsApi from "../../shared/api/meetingsApi";
 import RefactorButton from "../../shared/ui/refactorButton/RefactorButton.vue";
@@ -91,7 +90,7 @@ const props = defineProps({
     }
 });
 
-const emit = defineEmits(['toggleSelect', 'meetingDeleted']);
+const emit = defineEmits(['toggleSelect', 'meeting-deleted','meeting-rebuild']);
 
 const isPopupVisible = ref(false);
 
