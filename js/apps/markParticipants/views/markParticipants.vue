@@ -11,17 +11,12 @@
             <span>
                 08:00
             </span>
-            <button
-                :style="{backgroundColor: toggleButtonColor, color: toggleButtonTextColor}"
-                @click="toggleCheckboxes"
-            >
-                {{ toggleButtonText }}
-            </button>
         </div>
         <input
             class="input-search"
             type="search"
             placeholder="Найти по имени"
+            v-model="searchQuery"
         >
         <div class="markParticipants__content">
             <div class="markParticipants__content-header">
@@ -55,13 +50,11 @@
                         {{ participant.name }}
                     </div>
                     <input
-                        v-if="participant.showCheckbox"
                         :checked="participant.checked"
                         :id="`switch-${participant.id}`"
                         @click="markParticipant(participant)" type="checkbox"
                     />
                     <label
-                        v-if="participant.showCheckbox"
                         :for="`switch-${participant.id}`"
                     >
                         Toggle
@@ -87,41 +80,30 @@ let activeTab = ref('all');
 let markedParticipants = ref([]);
 let toggleButtonColor = ref('');
 let toggleButtonTextColor = ref('');
-let toggleButtonText = ref('Начать отметку');
 let isToggled = ref(false);
 const isHiddenModal = ref(false);
 let selectedParticipantName = ref('');
 let selectedParticipantIndex = ref('');
+const searchQuery = ref('');
+// Поиск по имени
 
 const openModal = (participant, index) => {
-    if (isToggled.value) {
         selectedParticipantName.value = participant.name;
         selectedParticipantIndex.value = index + '.';
         isHiddenModal.value = true;
-    }
 }
 
 const toggleCheckboxes = () => {
     participants.value.forEach(participant => {
         participant.showCheckbox = !participant.showCheckbox;
     });
-    if (isToggled.value) {
-        toggleButtonColor.value = '';
-        toggleButtonTextColor.value = '';
-        toggleButtonText.value = 'Начать отметку';
-    } else {
-        toggleButtonColor.value = '#FFF0F1';
-        toggleButtonTextColor.value = '#FF949A';
-        toggleButtonText.value = 'Закончить отметку';
-    }
-    isToggled.value = !isToggled.value;
 }
 
 const displayedParticipants = computed(() => {
     if (activeTab.value === 'all') {
-        return participants.value
+        return participants.value.filter(participant => participant.name.toLowerCase().includes(searchQuery.value.toLowerCase()));
     } else if (activeTab.value === 'marked') {
-        return markedParticipants.value
+        return markedParticipants.value.filter(participant => participant.name.toLowerCase().includes(searchQuery.value.toLowerCase()));
     }
 })
 
