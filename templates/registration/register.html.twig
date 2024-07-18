@@ -1,20 +1,42 @@
-{% extends 'base.html.twig' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register</title>
+</head>
+<body>
+<h1>Registration Form</h1>
+<form id="registrationForm" method="POST" action="/register">
+    <label for="username">Username:</label>
+    <input type="text" id="username" name="username" required><br>
 
-{% block title %}Register{% endblock %}
+    <label for="login">Login:</label>
+    <input type="text" id="login" name="login" required><br>
 
-{% block body %}
-    <h1>Register</h1>
+    <label for="password">Password:</label>
+    <input type="password" id="password" name="password" required><br>
 
-    {{ form_errors(registrationForm) }}
+    <button type="submit">Register</button>
+</form>
 
-    {{ form_start(registrationForm) }}
-        {{ form_row(registrationForm.login) }}
-        {{ form_row(registrationForm.plainPassword, {
-            label: 'Password'
-        }) }}
-    {{ form_row(registrationForm.username, {label: 'Username'})}}
-{#        {{ form_row(registrationForm.agreeTerms) }}#}
+<script>
+    document.getElementById('registrationForm').addEventListener('submit', function(event) {
+        event.preventDefault(); // Предотвращаем стандартную отправку формы
 
-        <button type="submit" class="btn">Register</button>
-    {{ form_end(registrationForm) }}
-{% endblock %}
+        const formData = new FormData(this);
+        const data = Object.fromEntries(formData.entries());
+
+        fetch('/register', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data),
+        })
+            .then(response => response.json())
+            .then(result => console.log(result))
+            .catch(error => console.error('Error:', error));
+    });
+</script>
+</body>
+</html>

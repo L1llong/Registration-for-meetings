@@ -1,9 +1,6 @@
 <template>
-    <div class="meeting-list" >
-        <table
-            v-if="meetings.length > 0"
-            class="meeting-list__table"
-        >
+    <div class="meeting-list">
+        <table v-if="meetings.length > 0" class="meeting-list__table">
             <thead>
             <tr class="meeting-list__table-header">
                 <th class="table-title table-header__input">
@@ -14,45 +11,26 @@
                         :checked="selectedItems.length === meetings.length"
                     >
                 </th>
-                <th
-                    class="table-title"
-                    @click="sortBy('name')"
-                >
+                <th class="table-title" @click="sortBy('name')">
                     <div class="table-title__elem-name">
                         <div>Название</div>
-                        <div>
-                            <img src="/js/assets/img/sort-arrows.svg" alt="">
-                        </div>
+                        <div><img src="/js/assets/img/sort-arrows.svg" alt=""></div>
                     </div>
                 </th>
-                <th
-                    class="table-title"
-                    @click="sortBy('place')"
-                >
+                <th class="table-title" @click="sortBy('place')">
                     <div class="table-title__elem-place">
                         <div>Место</div>
-                        <div>
-                            <img src="/js/assets/img/sort-arrows.svg" alt="">
-                        </div>
+                        <div><img src="/js/assets/img/sort-arrows.svg" alt=""></div>
                     </div>
                 </th>
-                <th
-                    class="table-title"
-                    @click="sortBy('date')"
-                >
+                <th class="table-title" @click="sortBy('date')">
                     <div class="table-title__elem-date">
                         <div>Дата</div>
-                        <div>
-                            <img src="/js/assets/img/sort-arrows.svg" alt="">
-                        </div>
+                        <div><img src="/js/assets/img/sort-arrows.svg" alt=""></div>
                     </div>
                 </th>
-                <th class="table-title">
-                    Начало
-                </th>
-                <th class="table-title">
-                    Гости
-                </th>
+                <th class="table-title">Начало</th>
+                <th class="table-title">Гости</th>
             </tr>
             </thead>
             <tbody>
@@ -61,26 +39,16 @@
                 :key="meeting.id"
                 :meeting="meeting"
                 :isSelected="selectedItems.includes(meeting.id)"
-                @toggleSelect="toggleSelectItem(meeting.id)" />
+                @toggleSelect="toggleSelectItem(meeting.id)"
+                @meetingDeleted="$emit('meetingDeleted', meeting.id)"
+            />
             </tbody>
         </table>
-        <h2
-            v-else
-            class="meeting-list__empty"
-        >
-            Похоже, таких собраний еще нет
-        </h2>
+        <h2 v-else class="meeting-list__empty">Похоже, таких собраний еще нет</h2>
 
-        <div
-            v-if="isPopupVisible"
-            class="popup"
-        >
-            <span
-                class="popup__close"
-                @click="isPopupVisible = !isPopupVisible"
-            >
+        <div v-if="isPopupVisible" class="popup">
+            <span class="popup__close" @click="isPopupVisible = !isPopupVisible">
                 <img src="/js/assets/img/exit.png" alt="">
-
             </span>
             <div class="popup-content">
                 <span>
@@ -106,8 +74,9 @@
 </template>
 
 <script setup>
-import { ref, watchEffect, computed } from 'vue';
+import {ref, watchEffect, computed} from 'vue';
 import MeetingListItem from "../item/MeetingListItem.vue";
+import MeetingsApi from "../../shared/api/meetingsApi";
 
 const props = defineProps({
     meetings: {
@@ -115,11 +84,30 @@ const props = defineProps({
         required: true
     }
 });
+const emit = defineEmits(['meetingDeleted']);
 
 const sortByField = ref('');
 const sortOrder = ref('asc');
 const selectedItems = ref([]);
 const isPopupVisible = ref(false);
+
+const deleteSelected = async () => {
+    try {
+        await MeetingsApi.deleteAllMeetings(selectedItems.value);
+        selectedItems.value = [];
+    } catch (error) {
+        console.error('Ошибка удаления всех:', error)
+    }
+};
+
+const recoverSelected = async () => {
+    try {
+        await MeetingsApi.recoverAllMeetings(selectedItems.value);
+        selectedItems.value = [];
+    } catch (error) {
+        console.error('Ошибка восстановления всех:', error)
+    }
+};
 
 watchEffect(() => {
     if (selectedItems.value.length > 0) {
@@ -145,24 +133,8 @@ const toggleSelectItem = (id) => {
     }
 };
 
-const sortedMeetings = computed(() => {
-    if (!sortByField.value) return props.meetings;
-    return props.meetings.slice().sort((a, b) => {
-        let aValue, bValue;
-        if (sortByField.value === 'date') {
-            aValue = new Date(`${a.date}T${a.startTime}`);
-            bValue = new Date(`${b.date}T${b.startTime}`);
-        } else {
-            aValue = a[sortByField.value];
-            bValue = b[sortByField.value];
-        }
-        if (aValue < bValue) return sortOrder.value === 'asc' ? -1 : 1;
-        if (aValue > bValue) return sortOrder.value === 'asc' ? 1 : -1;
-        return 0;
-    });
-});
 
-const sortBy=(field)=> {
+const sortBy = (field) => {
     if (sortByField.value === field) {
         sortOrder.value = sortOrder.value === 'asc' ? 'desc' : 'asc';
     } else {
@@ -173,7 +145,28 @@ const sortBy=(field)=> {
 
 const currentTab = computed(() => {
     const urlParams = new URLSearchParams(window.location.search);
-    return urlParams.get('tab') ;
+    return urlParams.get('tab');
+});
+const sortedMeetings = computed(() => {
+    if (!sortByField.value) return props.meetings;
+    return props.meetings.slice().sort((a, b) => {
+        let aValue, bValue;
+        if (sortByField.value === 'date') {
+            const [aDay, aMonth, aYear] = a.date.split('-');
+            const aDateString = `20${aYear}-${aMonth}-${aDay}T${a.time}`;
+            aValue = Date.parse(aDateString);
+
+            const [bDay, bMonth, bYear] = b.date.split('-');
+            const bDateString = `20${bYear}-${bMonth}-${bDay}T${b.time}`;
+            bValue = Date.parse(bDateString);
+        } else {
+            aValue = a[sortByField.value];
+            bValue = b[sortByField.value];
+        }
+        if (aValue < bValue) return sortOrder.value === 'asc' ? -1 : 1;
+        if (aValue > bValue) return sortOrder.value === 'asc' ? 1 : -1;
+        return 0;
+    });
 });
 </script>
 
@@ -186,12 +179,14 @@ const currentTab = computed(() => {
 
 .meeting-list__table {
     width: 100%;
+
     thead tr {
         color: #CFCED4;
         display: grid;
         grid-template-columns: 10% 30% 15% 15% 13% 6% 10%;
         margin-bottom: 20px;
     }
+
     tbody tr {
         text-align: left;
         display: grid;
@@ -201,14 +196,17 @@ const currentTab = computed(() => {
         border-top: #CFCED4 solid 1px;
         transition: 0.3s;
         cursor: pointer;
+
         img {
             height: 24px;
             width: 21px;
             cursor: pointer;
         }
     }
+
     tbody tr:hover {
         background-color: #EFEBF4;
+
     }
 }
 
@@ -252,7 +250,8 @@ const currentTab = computed(() => {
     display: flex;
     align-items: center;
     justify-content: space-around;
-    .popup-content__delete-btn{
+
+    .popup-content__delete-btn {
         border: none;
         background-color: #FFF0F1;
         color: #FF949A;
@@ -260,7 +259,8 @@ const currentTab = computed(() => {
         padding: 10px 20px;
         cursor: pointer;
     }
-    .popup-content__recover-btn{
+
+    .popup-content__recover-btn {
         border: none;
         background-color: #D1FEC1;
         color: #04CA3C;

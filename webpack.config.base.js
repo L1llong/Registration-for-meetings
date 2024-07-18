@@ -6,6 +6,7 @@ module.exports = {
     resolve: {
         alias: {
             '@main-page': path.resolve(__dirname, 'js/apps/mainPage'),
+            '@app-api': path.resolve(__dirname, 'js/shared/api'),
         },
         extensions: ['.js', '.vue'],
     },
@@ -76,7 +77,11 @@ module.exports = {
     ],
     entry: {
         mainPage: './js/apps/mainPage/index.js',
+        createMeetingPage: './js/apps/createMeetingPage/index.js',
         templatesPage: './js/apps/templatesPage/index.js',
+        meetingPage: './js/apps/meetingPage/index.js',
+        guestPage: './js/apps/guestPage/index.js',
+
     },
     output: {
         path: path.resolve(__dirname, './js/dist/'),

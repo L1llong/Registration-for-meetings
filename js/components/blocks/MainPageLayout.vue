@@ -16,7 +16,7 @@
             <div class="input-container__btn">
                 <button
                     class="input-container__btn-add"
-                    @click="emitToggleHidden"
+                    @click="createNewMeeting"
                 >
                     <div>
                         +
@@ -45,8 +45,8 @@ watch(localSearchQuery, (newValue) => {
     emit('updateSearchQuery', newValue);
 });
 
-const emitToggleHidden = () => {
-    emit('toggleHidden');
+const createNewMeeting = () => {
+    window.location.href = '/new_meeting';
 };
 </script>
 

@@ -3,14 +3,20 @@
 namespace App\Service;
 
 
+use App\Entity\Meeting;
 use App\Repository\MeetingRepository;
+use Doctrine\ORM\EntityManagerInterface;
 class MeetingsServ
 {
     private $meetingRepository;
+    private $participantServ;
+    private $entityManager;
 
-    public function __construct(MeetingRepository $meetingRepository)
+    public function __construct(MeetingRepository $meetingRepository, ParticipantServ $participantServ, EntityManagerInterface $entityManager)
     {
         $this->meetingRepository = $meetingRepository;
+        $this->participantServ = $participantServ;
+        $this->entityManager = $entityManager;
     }
 
     public function getAllMeetings(string $status){
@@ -29,20 +35,42 @@ class MeetingsServ
                 break;
             default:
                 $num = 1;
+                $meetings = $this->meetingRepository->getPlannedWeekMeeting();
                 break;
         }
-        $meetings = $this->meetingRepository->getMeetings($num);
+        if ($num != 1)
+            $meetings = $this->meetingRepository->getMeetings($num);
         $data = [];
         foreach ($meetings as $meeting) {
+            $datetime = $meeting->getDatetime();
             $data[] = [
                 'id' => $meeting->getId(),
                 'name' => $meeting->getName(),
-                'date' => $meeting->getDatetime()->format('Y-m-d H:i:s'),
+                'date' => $datetime->format('d-m-y'),
+                'time' => $datetime->format('H:i'),
                 'place' => $meeting->getPlace(),
                 'status' => $meeting->getStatus()->getName(),
+                'guest_count' => count($meeting->getParticipants())
             ];
         }
         return $data;
 
+    }
+
+    public function getMeetingInfo($id)
+    {
+        $meeting = $this->entityManager->getRepository(Meeting::class)->find($id);
+        $participants_info = $this->participantServ->getParticipantsFromMeeting($id);
+        $meeting_info = [
+            'id' => $meeting->getId(),
+            'name'=> $meeting->getName(),
+            'date' => $meeting->getDatetime()->format('d-m-y'),
+            'time' => $meeting->getDatetime()->format('H:i'),
+            'place' => $meeting->getPlace(),
+            'status' => $meeting->getStatus()->getName(),
+            'guest_count' => count($meeting->getParticipants()),
+            'participants' => $participants_info,
+        ];
+        return $meeting_info;
     }
 }

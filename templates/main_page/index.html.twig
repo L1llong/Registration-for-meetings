@@ -5,8 +5,19 @@
 {% block body %}
     <div id="app"></div>
     <script>
+        const data = [
+            {% for meeting in meetings %}
+            {
+                {% for key, value in meeting %}
+                "{{ key }}": "{{ value|join('; ') }}",
+                {% endfor %}
+            },
+            {% endfor %}
+        ];
+        console.log(data)
         window.mountMainPage('#app', {
             username: 'Test Name',
+            meetings: data,
         });
     </script>
 {% endblock %}
