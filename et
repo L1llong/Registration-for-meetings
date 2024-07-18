@@ -1,0 +1,497 @@
+[33mcommit 882fb34cac93c4837abeb17a449d6a3264a6ec7a[m[33m ([m[1;36mHEAD -> [m[1;32mdev[m[33m, [m[1;31morigin/dev[m[33m, [m[1;31morigin/T173926-DeleteMeetingController[m[33m, [m[1;32mT173926-DeleteMeetingController[m[33m)[m
+Author: Vadim.Sodomov <Vadim.Sodomov@tatar.ru>
+Date:   Mon Jul 15 16:55:15 2024 +0300
+
+    Update DeleteMeetingController
+
+[33mcommit 01246011b870194c0771d374aad374e14c92a1cf[m
+Merge: 02f911f 761cef2
+Author: Darya Gazkaeva <darya.gazkaeva@shire.local>
+Date:   Mon Jul 15 13:17:55 2024 +0000
+
+    Merge branch 'T173926-create-guest-page' into 'dev'
+    
+    T173926 create guest page
+    
+    See merge request students/winning-project!44
+
+[33mcommit 761cef2d8ac21bc7ce2ab9a5d4556379dac17b1a[m[33m ([m[1;31morigin/T173926-create-guest-page[m[33m)[m
+Merge: 54c966a 02f911f
+Author: Darya Gazkaeva <darya.gazkaeva@shire.local>
+Date:   Mon Jul 15 13:17:44 2024 +0000
+
+    Merge branch 'dev' into 'T173926-create-guest-page'
+    
+    # Conflicts:
+    #   js/apps/mainPage/views/MainPage.vue
+    #   js/components/blocks/MainLayout.vue
+
+[33mcommit 02f911fa350003750685efe0cfad735588b8cb9a[m
+Merge: 23a9758 c225c2a
+Author: Vadim Sodomov <vadim.sodomov@shire.local>
+Date:   Mon Jul 15 12:58:27 2024 +0000
+
+    Merge branch 'T173957-Registration-Authentication' into 'dev'
+    
+    T173957-Registration-Authentication
+    
+    See merge request students/winning-project!47
+
+[33mcommit c225c2aefe7ce69155bf9ecb9684e79e3ab8952f[m
+Merge: ecfb198 23a9758
+Author: elina.biktimirova <elina.biktimirova@tatar.ru>
+Date:   Mon Jul 15 15:52:36 2024 +0300
+
+    resove conf
+
+[33mcommit ecfb19815cd78b832f9b2af1bc2f89ad057714a5[m
+Author: elina.biktimirova <elina.biktimirova@tatar.ru>
+Date:   Mon Jul 15 15:29:53 2024 +0300
+
+    remove form
+
+[33mcommit 23a9758cd9425ba0a2adc5b8cd2a2689360d0f4f[m
+Merge: 2493a50 32a08c9
+Author: Vadim.Sodomov <Vadim.Sodomov@tatar.ru>
+Date:   Mon Jul 15 15:27:06 2024 +0300
+
+    Add DeleteMeetingController
+
+[33mcommit 2493a508e1f784726b7c0b96c7efdd3e73640441[m
+Author: Vadim.Sodomov <Vadim.Sodomov@tatar.ru>
+Date:   Mon Jul 15 15:25:00 2024 +0300
+
+    Add DeleteMeetingController
+    
+    при post запросе об удалении собрания удаляются собрание из таблицы meeting, связи meeting_work_group, participantы
+
+[33mcommit 32a08c97f5d020b1b8b79cb1bfa9a29483913b9c[m
+Merge: d61a0e1 862388a
+Author: Vadim Sodomov <vadim.sodomov@shire.local>
+Date:   Mon Jul 15 11:55:45 2024 +0000
+
+    Merge branch 'T174127-MarkController' into 'dev'
+    
+    T174127 mark controller
+    
+    See merge request students/winning-project!46
+
+[33mcommit 862388a9d67ea1e2fae8942b96c24c9ef482b050[m[33m ([m[1;31morigin/T174127-MarkController[m[33m)[m
+Merge: 94bebdd d61a0e1
+Author: Kamil Bahtiyarov <kamil.bahtiyarov@shire.local>
+Date:   Mon Jul 15 11:50:20 2024 +0000
+
+    Merge branch 'dev' into 'T174127-MarkController'
+    
+    # Conflicts:
+    #   src/Controller/MarkController.php
+
+[33mcommit 94bebdd491d885a38dbc9b3fdd5c692b46d84211[m
+Author: Kamil.Bahtiyarov <Kamil.Bahtiyarov@tatar.ru>
+Date:   Mon Jul 15 14:29:26 2024 +0300
+
+    Changed forms on JsonResponse
+
+[33mcommit d61a0e1a92c3c97ff7f27da00ba0cdf09f68d443[m
+Merge: 1a314fb c76b2a9
+Author: Darya Gazkaeva <darya.gazkaeva@shire.local>
+Date:   Mon Jul 15 10:13:05 2024 +0000
+
+    Merge branch 'T174461-вынести-в-scss-переменные-цвета-и-шрифты' into 'dev'
+    
+    T174461 вынести в scss переменные цвета и шрифты
+    
+    See merge request students/winning-project!43
+
+[33mcommit c76b2a94171a4a890e5a28b6cf542ae555d6a9ec[m[33m ([m[1;31morigin/T174461-вынести-в-scss-переменные-цвета-и-шрифты[m[33m)[m
+Author: Hoang.Chu <Hoang.Chu@tatar.ru>
+Date:   Mon Jul 15 12:09:41 2024 +0300
+
+    вынес в scss переменные, цвета, шрифты
+
+[33mcommit 15b4954f9765dbc618bfd306a3a7666647b7820d[m
+Author: Kamil.Bahtiyarov <Kamil.Bahtiyarov@tatar.ru>
+Date:   Mon Jul 15 11:58:39 2024 +0300
+
+    Changed form
+
+[33mcommit 1a314fb40d7ebdf51c286b97b2f887fa56f1a376[m
+Author: Vadim.Sodomov <Vadim.Sodomov@tatar.ru>
+Date:   Mon Jul 15 11:55:10 2024 +0300
+
+    update data.db
+
+[33mcommit 938a55b3c533e95406f9f8b3bd8961a5d59499cc[m
+Merge: b4b76af 84be5c2
+Author: Hoang.Chu <Hoang.Chu@tatar.ru>
+Date:   Mon Jul 15 11:47:28 2024 +0300
+
+    test3
+
+[33mcommit b4b76afd61abda26ba697f9f99a5db4e25ab5fbe[m
+Author: Hoang.Chu <Hoang.Chu@tatar.ru>
+Date:   Mon Jul 15 11:41:05 2024 +0300
+
+    test2
+
+[33mcommit 84be5c27d80f7d604c8e10a671fc62200a9e3aed[m
+Merge: 1f28d03 38e90b5
+Author: Darya Gazkaeva <darya.gazkaeva@shire.local>
+Date:   Mon Jul 15 08:39:18 2024 +0000
+
+    Merge branch 'T174214-Страница-создания-собрания' into 'dev'
+    
+    T174214 страница создания собрания
+    
+    See merge request students/winning-project!42
+
+[33mcommit 38e90b5dfaaea83f2e405548993d0505490230cc[m
+Merge: 650db78 1f28d03
+Author: Darya Gazkaeva <darya.gazkaeva@shire.local>
+Date:   Mon Jul 15 08:38:58 2024 +0000
+
+    Merge branch 'dev' into 'T174214-Страница-создания-собрания'
+    
+    # Conflicts:
+    #   templates/create_new_meeting/index.html.twig
+
+[33mcommit 650db781eb667ab34e3fde8940b198582468294a[m
+Author: Darya.Gazkaeva <Darya.Gazkaeva@tatar.ru>
+Date:   Mon Jul 15 11:25:51 2024 +0300
+
+    add reset styles to MainLayout
+
+[33mcommit 186664f4edfa1cf42698a69bcd438ee9f13b6f11[m
+Author: Hoang.Chu <Hoang.Chu@tatar.ru>
+Date:   Mon Jul 15 11:23:01 2024 +0300
+
+    test
+
+[33mcommit 1f28d036b935a6eab64ee0d71b2dbc517e5c065f[m
+Author: Vadim.Sodomov <Vadim.Sodomov@tatar.ru>
+Date:   Mon Jul 15 11:10:18 2024 +0300
+
+    fix datetime in CreateNewController and update controller
+
+[33mcommit 5c96a7c23786e62529611dae89479abdbb66b829[m
+Author: Darya.Gazkaeva <Darya.Gazkaeva@tatar.ru>
+Date:   Mon Jul 15 11:06:53 2024 +0300
+
+    add font styles
+
+[33mcommit 5e412da69e70baeee4b407736ca134529c3715a2[m
+Merge: fbfebca 6a09072
+Author: Darya.Gazkaeva <Darya.Gazkaeva@tatar.ru>
+Date:   Mon Jul 15 11:02:26 2024 +0300
+
+    fix conflicts
+
+[33mcommit fbfebcad81fe722fbd94b7629e80b1fc65399449[m
+Merge: af7e93b eaeaed0
+Author: Darya.Gazkaeva <Darya.Gazkaeva@tatar.ru>
+Date:   Mon Jul 15 10:49:34 2024 +0300
+
+    fix conflicts
+
+[33mcommit af7e93be198900c0280e539b2ffbe62c1a72c7b7[m
+Author: Hoang.Chu <Hoang.Chu@tatar.ru>
+Date:   Mon Jul 15 10:34:11 2024 +0300
+
+    route createMeeting
+
+[33mcommit e32a589c63bddee3138af8dc364d47b24aed376e[m
+Author: Hoang.Chu <Hoang.Chu@tatar.ru>
+Date:   Mon Jul 15 10:21:31 2024 +0300
+
+    Create Meeting Page
+
+[33mcommit aeb706cd1ef961abb0714f7b1aa65cf253247e64[m
+Author: L1llong <longma2003@mail.ru>
+Date:   Mon Jul 15 08:32:03 2024 +0300
+
+    добавил aside с шаблонами, изменил чекбоксы
+
+[33mcommit 6a090728f66a48890d4701065008468d74ba0397[m
+Merge: 0f11f00 fefe09d
+Author: Vadim Sodomov <vadim.sodomov@shire.local>
+Date:   Sun Jul 14 20:38:05 2024 +0000
+
+    Merge branch 'T174288-CreateNewMeetingController-resolveConflicts' into 'dev'
+    
+    resolve conflict
+    
+    See merge request students/winning-project!39
+
+[33mcommit fefe09d4af6fcc7c0ff8334f65fdbce4ad06c3b9[m[33m ([m[1;31morigin/T174288-CreateNewMeetingController-resolveConflicts[m[33m, [m[1;32mT174288-CreateNewMeetingController-resolveConflicts[m[33m)[m
+Merge: ad23b2b 0f11f00
+Author: VadimSodomov <vadim.sodomov@yandex.ru>
+Date:   Sun Jul 14 23:34:00 2024 +0300
+
+    resolve conflict
+
+[33mcommit ad23b2b6a614f70ebd500558af5f2f411a08c31a[m[33m ([m[1;31morigin/T174288-CreateNewMeetingController[m[33m, [m[1;32mT174288-CreateNewMeetingController[m[33m)[m
+Author: VadimSodomov <vadim.sodomov@yandex.ru>
+Date:   Sun Jul 14 23:01:33 2024 +0300
+
+    Update controller
+    
+    Доработал функцию добавления в собрание готовых групп + можно переименовать их
+
+[33mcommit 880eeb185b3f56e790401dc26508fbf74d130068[m
+Author: L1llong <longma2003@mail.ru>
+Date:   Sun Jul 14 15:10:15 2024 +0300
+
+    переписал под БЭМ. Тепер участники не могут быть добавлены в одни и те же группы
+
+[33mcommit 82c2618673d2fb6297c557361cd2e628a362d53e[m
+Author: VadimSodomov <vadim.sodomov@yandex.ru>
+Date:   Sun Jul 14 00:03:29 2024 +0300
+
+    Update controller
+    
+    Теперь можно не только добавлять новую группу, но и выбрать существующую
+
+[33mcommit 47410f66868134803b1928dfc6991a4c904bf32f[m
+Author: VadimSodomov <vadim.sodomov@yandex.ru>
+Date:   Sat Jul 13 23:29:35 2024 +0300
+
+    Update route /new_meeting/new_work_group + fix ParticipantRepository
+
+[33mcommit 54c966a5e93c8cb40dfac07af4280fe0b88082e2[m
+Author: Bulat <bulat.galimov.80@mail.ru>
+Date:   Fri Jul 12 22:01:28 2024 +0300
+
+    Доработал скрипты и стили
+
+[33mcommit fcf2f64fc107dd3fbecba21221319c709dfce0ed[m
+Author: elina.biktimirova <elina.biktimirova@tatar.ru>
+Date:   Fri Jul 12 17:10:11 2024 +0300
+
+    redo
+
+[33mcommit ab36af80ff77a8c840ea49e41ae897c57bb8b0ee[m
+Author: Hoang.Chu <Hoang.Chu@tatar.ru>
+Date:   Fri Jul 12 17:04:48 2024 +0300
+
+    переделал добавление участников в группы
+
+[33mcommit 0149546916833300da4109907432f9b122f13af5[m
+Author: Vadim.Sodomov <Vadim.Sodomov@tatar.ru>
+Date:   Fri Jul 12 16:53:57 2024 +0300
+
+    create new meetingcontroller
+
+[33mcommit d533f96581533c395daf7571fd095fd5f74093eb[m
+Author: Vadim.Sodomov <Vadim.Sodomov@tatar.ru>
+Date:   Fri Jul 12 16:53:27 2024 +0300
+
+    create new meetingcontroller
+
+[33mcommit b920a8de1ab9e80572e7bd9405ec01cde26ca645[m
+Author: Kamil.Bahtiyarov <Kamil.Bahtiyarov@tatar.ru>
+Date:   Fri Jul 12 16:02:45 2024 +0300
+
+    Lastes version of MarkController
+
+[33mcommit 2f944ab9c9c5e7e6d8027791debcf197eb198d2c[m
+Author: Kamil.Bahtiyarov <Kamil.Bahtiyarov@tatar.ru>
+Date:   Fri Jul 12 15:46:52 2024 +0300
+
+    Fixed forms unpack
+
+[33mcommit 0f11f00ec00a76956e9f589df24f5d41b29be72b[m
+Merge: f5ffcfc 6e1cc6d
+Author: Vadim Sodomov <vadim.sodomov@shire.local>
+Date:   Fri Jul 12 12:17:52 2024 +0000
+
+    Merge branch 'Kamil.Bahtiyarov-dev-patch-70341' into 'dev'
+    
+    Update DataBaseController.php
+    
+    See merge request students/winning-project!35
+
+[33mcommit 6e1cc6d197811a0d463adfd0e8b527effe1f6a06[m
+Author: Kamil Bahtiyarov <kamil.bahtiyarov@shire.local>
+Date:   Fri Jul 12 12:16:44 2024 +0000
+
+    Update DataBaseController.php
+
+[33mcommit f5ffcfcf26528b68d16e3e130bc2bc19ec4c2175[m
+Merge: eaeaed0 7726b37
+Author: Vadim Sodomov <vadim.sodomov@shire.local>
+Date:   Fri Jul 12 11:53:56 2024 +0000
+
+    Merge branch 'T174398-DataBaseController' into 'dev'
+    
+    T174398 data base controller
+    
+    See merge request students/winning-project!34
+
+[33mcommit 7726b370ac03e0c51582b9f85bc97787b2e8201d[m[33m ([m[1;31morigin/T174398-DataBaseController[m[33m)[m
+Author: Kamil.Bahtiyarov <Kamil.Bahtiyarov@tatar.ru>
+Date:   Fri Jul 12 14:48:22 2024 +0300
+
+    Fixed MarkController
+
+[33mcommit ec9258f7fa3a87dc3ad3b422be83bde9a5091819[m
+Author: Kamil.Bahtiyarov <Kamil.Bahtiyarov@tatar.ru>
+Date:   Fri Jul 12 14:44:59 2024 +0300
+
+    Fixed Controller
+
+[33mcommit 8942221160601a5d2bdde0a84d71b63885133819[m
+Author: Kamil.Bahtiyarov <Kamil.Bahtiyarov@tatar.ru>
+Date:   Fri Jul 12 14:11:22 2024 +0300
+
+    Fixed twig for replacement
+
+[33mcommit 022c329d3197052b31bbbf1ae981a3a85b021765[m
+Author: Kamil.Bahtiyarov <Kamil.Bahtiyarov@tatar.ru>
+Date:   Fri Jul 12 14:06:14 2024 +0300
+
+    Added controller to wath DB online
+
+[33mcommit 95170744040cd822c14e7168ef82dce81189fc15[m
+Author: Bulat.Galimov <Bulat.Galimov@tatar.ru>
+Date:   Fri Jul 12 13:00:04 2024 +0300
+
+      добавил роут
+
+[33mcommit f03f68ca2bfd635b6f218ccdc60dcfefb2bb13c0[m
+Author: Bulat.Galimov <Bulat.Galimov@tatar.ru>
+Date:   Fri Jul 12 12:05:32 2024 +0300
+
+      добавил роут
+
+[33mcommit bcc81c2f675b8a921e84cc2f3ec5ec52d5774e01[m
+Author: Kamil.Bahtiyarov <Kamil.Bahtiyarov@tatar.ru>
+Date:   Fri Jul 12 11:48:22 2024 +0300
+
+    Fixed forms
+
+[33mcommit 461d5ea8f8c26d42b4a94c2ab5399b2e6909660d[m
+Author: Bulat.Galimov <Bulat.Galimov@tatar.ru>
+Date:   Fri Jul 12 11:11:38 2024 +0300
+
+    разделил логику на компоненты и доделал страницу
+
+[33mcommit 0f42f68fae170126a7fb4ac4a1ff1db3b022ecfb[m
+Author: Hoang.Chu <Hoang.Chu@tatar.ru>
+Date:   Thu Jul 11 16:48:51 2024 +0300
+
+    редактирование группы, удаление, добавить пользователя. поменял инпуты
+
+[33mcommit eaeaed028232428715fff9bc8189c25cf66ea26c[m
+Merge: 3d4b464 597bbda
+Author: Darya Gazkaeva <darya.gazkaeva@shire.local>
+Date:   Thu Jul 11 13:35:46 2024 +0000
+
+    Merge branch 'T173926-create-guest-page' into 'dev'
+    
+    T173926 create guest page
+    
+    See merge request students/winning-project!29
+
+[33mcommit 597bbda34fd12ed43d67c058bd826845a83b9dc4[m
+Merge: 63aca80 3d4b464
+Author: Darya Gazkaeva <darya.gazkaeva@shire.local>
+Date:   Thu Jul 11 13:17:34 2024 +0000
+
+    Merge branch 'dev' into 'T173926-create-guest-page'
+    
+    # Conflicts:
+    #   js/apps/mainPage/views/MainPage.vue
+    #   js/components/blocks/MainLayout.vue
+
+[33mcommit 3d4b4648b8abd2f0be275ae6125805fb9f43f6c6[m
+Merge: 0dacb2d c83de61
+Author: Darya Gazkaeva <darya.gazkaeva@shire.local>
+Date:   Thu Jul 11 13:09:04 2024 +0000
+
+    Merge branch 'T174297-Templs-Guestlist-Controllers' into 'dev'
+    
+    guestlist, templs + services
+    
+    See merge request students/winning-project!28
+
+[33mcommit c83de619f84d7ab4b373cbe89e81da3881573aa2[m[33m ([m[1;31morigin/T174297-Templs-Guestlist-Controllers[m[33m)[m
+Merge: 8ae5fec 0dacb2d
+Author: Darya Gazkaeva <darya.gazkaeva@shire.local>
+Date:   Thu Jul 11 13:08:59 2024 +0000
+
+    Merge branch 'dev' into 'T174297-Templs-Guestlist-Controllers'
+    
+    # Conflicts:
+    #   templates/templs/index.html.twig
+
+[33mcommit 63aca80ab1af8496265811e07df08bad45c8ca97[m
+Author: Bulat.Galimov <Bulat.Galimov@tatar.ru>
+Date:   Thu Jul 11 16:08:53 2024 +0300
+
+    разбил на компоненты
+
+[33mcommit 6c0b7fbeaada816b43d6d6d8566486478ba2a720[m
+Author: Bulat.Galimov <Bulat.Galimov@tatar.ru>
+Date:   Thu Jul 11 16:00:33 2024 +0300
+
+    разбил на компоненты
+
+[33mcommit 8ae5fec972b49937da888cc5f2667762806e9576[m
+Author: elina.biktimirova <elina.biktimirova@tatar.ru>
+Date:   Thu Jul 11 15:56:21 2024 +0300
+
+    guestlist, templs + services
+
+[33mcommit bf2269aacf9640e9669119cd441f496a1fbfec39[m
+Author: Kamil.Bahtiyarov <Kamil.Bahtiyarov@tatar.ru>
+Date:   Thu Jul 11 10:45:52 2024 +0300
+
+    Fixed forms
+
+[33mcommit a48acbae8d9e3209a6d1592433645d4b73d42cdc[m
+Author: Bulat <bulat.galimov.80@mail.ru>
+Date:   Thu Jul 11 00:00:32 2024 +0300
+
+    Добавил поиск и всплывающее окно
+
+[33mcommit aeeced62aaae7501f48200c39f9987e8855976ea[m
+Author: Hoang.Chu <Hoang.Chu@tatar.ru>
+Date:   Wed Jul 10 17:20:10 2024 +0300
+
+    Основная ин-фа, добавление группы
+
+[33mcommit b13f1d819dd3295b50e228b66eea2b9d3be50ff6[m
+Author: Bulat.Galimov <Bulat.Galimov@tatar.ru>
+Date:   Wed Jul 10 17:19:49 2024 +0300
+
+    90% выполнено
+
+[33mcommit 0dacb2d8e73cb6ff5ccc0034b7ae667535b33a86[m
+Merge: 15f4e7e f6e8736
+Author: Darya Gazkaeva <darya.gazkaeva@shire.local>
+Date:   Wed Jul 10 14:12:45 2024 +0000
+
+    Merge branch 'T174249-create-templates-list' into 'dev'
+    
+    Templates page: add entry to webpack and mount to twig
+    
+    See merge request students/winning-project!26
+
+[33mcommit f6e87364c1d2568d603a90045f8c14d661089532[m
+Author: Darya.Gazkaeva <Darya.Gazkaeva@tatar.ru>
+Date:   Wed Jul 10 17:09:38 2024 +0300
+
+    Templates page: add entry to webpack and mount to twig
+
+[33mcommit 893a49650dbdcf9a228424d203e486431e5a52f4[m
+Author: Bulat.Galimov <Bulat.Galimov@tatar.ru>
+Date:   Wed Jul 10 16:47:20 2024 +0300
+
+    Почти закончил страницу Списка гостей
+
+[33mcommit 15f4e7e8e2af1b7c0c4a804a0ae678ee9e69e22b[m
+Merge: 0e0cdbf 1f6ea43
+Author: Darya Gazkaeva <darya.gazkaeva@shire.local>
+Date:   Wed Jul 10 13:25:14 2024 +0000
+
+    Merge branch 'T17

@@ -8,9 +8,12 @@ use App\Entity\Participant;
 use App\Entity\Person;
 use App\Entity\Status;
 use App\Entity\WorkGroup;
+use App\Repository\MeetingRepository;
 use App\Repository\MeetingWorkGroupRepository;
 
 use App\Repository\PersonRepository;
+use App\Service\MeetingsServ;
+use App\Service\ParticipantServ;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
@@ -24,11 +27,20 @@ use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 class CreateNewMeetingController extends AbstractController
 {
     #[Route('/new_meeting', name: 'create_new_meeting_form', methods: ['GET'])]
-    public function GetForm(): Response
+    public function GetForm(MeetingRepository $meetingRepository, SerializerInterface $serializer, MeetingsServ $meetingsServ): Response
     {
+        $templs = $meetingsServ->getAllMeetings('templates');
+        //return $this->json($templs);
         return $this->render('create_new_meeting/index.html.twig', [
             'controller_name' => 'CreateNewMeetingController',
+            'templs' => $templs,
         ]);
+    }
+    #[Route('/new_meeting/get_templ_{id}', name: 'get_templ_id', methods: ['GET'])]
+    public function Temple(int $id, MeetingRepository $meetingRepository, SerializerInterface $serializer, MeetingsServ $meetingsServ, ParticipantServ $participantServ): Response
+    {
+        $participants = $participantServ->getParticipantsFromMeeting($id);
+        return $this->json($participants, 200);
     }
     #[Route('/new_meeting', name: 'app_create_new_meeting', methods: ['POST'])]
     public function CreateMeeting(Request $request, EntityManagerInterface $entityManager, SerializerInterface $serializer, PersonRepository $personRepository): JsonResponse
@@ -82,7 +94,7 @@ class CreateNewMeetingController extends AbstractController
     }
 
     #[Route('/new_meeting/get_variations_work_group_{id}', name: 'get_variations_work_group', methods: ['GET'])]
-    public function GetVariationsWorkGroup(int $id, MeetingWorkGroupRepository $meetingWorkGroupRepository): JsonResponse
+    public function GetVariationsWorkGroup(int $id, MeetingWorkGroupRepository $meetingWorkGroupRepository, ParticipantServ $participantServ): JsonResponse
     {
         $meetingsWithGroup = $meetingWorkGroupRepository->getMeetingsWithGroup($id);
 
@@ -91,17 +103,21 @@ class CreateNewMeetingController extends AbstractController
         foreach ($meetingsWithGroup as $meetingWithGroup){
             $meeting = $meetingWithGroup->getMeeting();
             $participants = [];
-            foreach ($meeting->getParticipants() as $participant){
-                if ($participant->getWorkGroup()->getId() == $id){
-                    $participants[] = [
-                        'id' => $participant->getId(),
-                        'name' => $participant->getPerson()->getName(),
-                        'post' => $participant->getPerson()->getPost(),
-                        'person_id' => $participant->getPerson()->getId(),
-                        'work_group_id' => $participant->getWorkGroup()->getId(),
-                        'meeting_id' => $participant->getMeeting()->getId(),
-                        'position_in_group' => $participant->getPosition(),
-                    ];
+            foreach ($participantServ->getParticipantsFromMeeting($meeting->getId()) as $workGroup){
+                if ($workGroup['group_id'] == $id){
+                    foreach ($workGroup['participants'] as $participant)
+                    {
+                        $participants[] = $participant;
+                    }
+//                    $participants[] = [
+//                        'id' => $participant->getId(),
+//                        'name' => $participant->getPerson()->getName(),
+//                        'post' => $participant->getPerson()->getPost(),
+//                        'person_id' => $participant->getPerson()->getId(),
+//                        'work_group_id' => $participant->getWorkGroup()->getId(),
+//                        'meeting_id' => $participant->getMeeting()->getId(),
+//                        'position_in_group' => $participant->getPosition(),
+//                    ];
                 }
 
             }
@@ -225,7 +241,7 @@ class CreateNewMeetingController extends AbstractController
         $status = $entityManager->getRepository(Status::class)->find($status_id);
         $meeting->setStatus($status);
 
-        $responseData = [];
+        //$responseData = [];
         foreach ($data['details'] as $group)
         {
             if (isset($group['work_group_id'])){
@@ -263,13 +279,14 @@ class CreateNewMeetingController extends AbstractController
                 $entityManager->persist($participant);
                 $entityManager->flush();
 
-                $responseData[] = $participant;
+                //$responseData[] = $participant;
             }
         }
 
-        $json = $serializer->serialize($responseData, 'json', [
-            AbstractNormalizer::IGNORED_ATTRIBUTES => ['person', 'workGroup', 'meeting']
-        ]);
-        return new JsonResponse($json, 201, [], true);
+//        $json = $serializer->serialize($responseData, 'json', [
+//            AbstractNormalizer::IGNORED_ATTRIBUTES => ['person', 'workGroup', 'meeting']
+//        ]);
+        //return new JsonResponse($json, 201, [], true);
+        return new JsonResponse(['message' => 'Operation completed successfully'], 201);
     }
 }
