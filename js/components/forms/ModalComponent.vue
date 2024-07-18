@@ -55,10 +55,10 @@
                             >
                         </td>
                         <td>
-                            {{ participant.name }}
+                            {{ participant.person_name }}
                         </td>
                         <td>
-                            {{ participant.post }}
+                            {{ participant.person_post }}
                         </td>
                     </tr>
                     </tbody>
@@ -90,17 +90,10 @@ defineProps({
 const searchQuery = ref('');
 const selectedParticipants = ref([]);
 const participants = ref([
-    {id: 1, name: 'Иван Иванов', post: 'Руководитель', isSelected: false},
-    {id: 2, name: 'Петр Петров', post: 'Инженер', isSelected: false},
-    {id: 3, name: 'Сидор Сидоров', post: 'Маркетолог', isSelected: false},
-    {id: 4, name: 'Алексей Алексеев', post: 'Программист', isSelected: false},
-    {id: 5, name: 'Антон Антонов', post: 'Менеджер', isSelected: false},
-    {id: 6, name: 'Андрей Андрёев', post: 'Руководитель', isSelected: false},
-    {id: 7, name: 'Алексей Алексеев', post: 'Программист', isSelected: false},
-    {id: 8, name: 'Антон Антонов', post: 'Менеджер', isSelected: false},
-    {id: 9, name: 'Алексей Алексеев', post: 'Руководитель', isSelected: false},
-    {id: 10, name: 'Антон Антонов', post: 'Менеджер', isSelected: false},
-    {id: 11, name: 'Алексей Алексеев', post: 'Программист', isSelected: false},
+    {id: 1, person_name: 'Иван Иванов', person_post: 'Руководитель', isSelected: false},
+    {id: 2, person_name: 'Петр Петров', person_post: 'Инженер', isSelected: false},
+    {id: 3, person_name: 'Сидор Сидоров', person_post: 'Маркетолог', isSelected: false},
+    {id: 4, person_name: 'Алексей Алексеев', person_post: 'Программист', isSelected: false},
 ]);
 
 // обработчик для события update-participants
@@ -108,7 +101,7 @@ const participants = ref([
 // Поиск по имени
 const filteredParticipants = computed(() => {
     return participants.value.filter(participant => {
-        return participant.name.toLowerCase().includes(searchQuery.value.toLowerCase());
+        return participant.person_name.toLowerCase().includes(searchQuery.value.toLowerCase());
     });
 });
 

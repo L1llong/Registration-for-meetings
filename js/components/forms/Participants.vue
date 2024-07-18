@@ -76,12 +76,12 @@
                             </thead>
                             <tbody>
                             <tr
-                                v-for="(template,index) in group.participants"
-                                :key="template.id"
+                                v-for="(participant,index) in group.participants"
+                                :key="participant.id"
                             >
-                                <td>{{ index +1 }}</td>
-                                <td>{{ template.person_name }}</td>
-                                <td>{{ template.person_post }}</td>
+                                <td>{{ index + 1 }}</td>
+                                <td>{{ participant.person_name }}</td>
+                                <td>{{ participant.person_post }}</td>
                                 <td>
                                     <img
                                         src="/js/assets/img/delete.svg"
@@ -152,13 +152,13 @@ const deleteParticipant = (index) => {
 
 // Добавление участников в группу
 const addParticipants = (participants) => {
-    const selectedGroup = groups[selectedGroupId.value];
+    const selectedGroup = groups.value[selectedGroupId.value];
     participants.forEach((participant) => {
-        const existingParticipant = groups.find((group) => {
-            return group.value.participants.some((tableParticipant) => tableParticipant.id === participant.id);
+        const existingParticipant = groups.value.find((group) => {
+            return group.participants.some((tableParticipant) => tableParticipant.id === participant.id);
         });
         if (!existingParticipant) {
-            selectedGroup.value.participants.push(participant);
+            selectedGroup.participants.push(participant);
         }
     });
 };
@@ -172,9 +172,9 @@ const toggleParticipants = () => {
 const addNewGroup = () => {
     showGroupBlock.value = true;
     const newGroup = { name: `Группа ${groups.value.length + 1}`, participants: [] };
-    groups.push(newGroup);
-    isVisibleData.push(false);
-    isEditingData.push(false);
+    groups.value.push(newGroup);
+    isVisibleData.value.push(false);
+    isEditingData.value.push(false);
     countGroup.value++;
 };
 
