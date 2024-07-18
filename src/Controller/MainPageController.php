@@ -37,22 +37,11 @@ class MainPageController extends AbstractController
         ]);
     }
     #[Route('/main_page/meeting_{id}', name: 'meeting_details')]
-    public function meetingDetails(int $id, ParticipantServ $participantServ): Response
+    public function meetingDetails(int $id, MeetingsServ $meetingsServ): Response
     {
-        $data = $participantServ->getParticipantsFromMeeting($id);
-/*        $participants = $participantRepository->getParticipantFromMeeting($id);
-        $data = [];
-        foreach ($participants as $participant) {
-            $data[] = [
-                'id' => $participant->getId(),
-                'name' => $participant->getPerson()->getName(),
-                'post' => $participant->getPerson()->getPost(),
-                'workGroup' => $participant->getWorkGroup()->getName(),
-            ];
-        }*/
+        $data = $meetingsServ->getMeetingInfo($id);
         return $this->render('main_page/meeting_details.html.twig', [
-            'meeting_id' => $id,
-            'participants' => $data,
+            'data' => $data,
         ]);
     }
 }

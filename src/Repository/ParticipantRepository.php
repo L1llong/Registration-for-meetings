@@ -2,7 +2,9 @@
 
 namespace App\Repository;
 
+use App\Entity\Meeting;
 use App\Entity\Participant;
+use App\Entity\WorkGroup;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
@@ -38,6 +40,18 @@ class ParticipantRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('par')
             ->andWhere('par.'.$column.' = :value')
             ->setParameter('value', $value)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function getParticipants(Meeting $meeting, WorkGroup $workGroup)
+    {
+        return $this->createQueryBuilder('p')
+            ->where('p.meeting = :meeting')
+            ->andWhere('p.workGroup = :workGroup')
+            ->setParameter('meeting', $meeting)
+            ->setParameter('workGroup', $workGroup)
+            ->orderBy('p.position', 'ASC')
             ->getQuery()
             ->getResult();
     }
