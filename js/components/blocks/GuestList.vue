@@ -2,19 +2,21 @@
     <div class="guest-list">
         <table class="guest-list__table">
             <thead>
-            <tr>
-                <th>№</th>
-                <th>ФИО</th>
-                <th>Должность</th>
-                <th>Заместители</th>
-            </tr>
+                <tr>
+                    <th
+                        v-for="header in headers"
+                    >
+                        {{ header }}
+                    </th>
+                </tr>
             </thead>
             <tbody class="guest-list__table-body">
-            <GuestListItem
-                v-for="guest in guests"
-                :key="guest.id"
-                :item="guest"
-                @deleteGuest="$emit('deleteGuest', $event)"/>
+                <GuestListItem
+                    v-for="guest in guests"
+                    :key="guest.id"
+                    :item="guest"
+                    @deleteGuest="$emit('deleteGuest', $event)"
+                />
             </tbody>
         </table>
     </div>
@@ -29,27 +31,27 @@ const props = defineProps({
         required: true
     }
 });
+const headers= ["№", "ФИО", "Должность", "Заместители"];
 
 const emit = defineEmits(['deleteGuest']);
 </script>
 
 <style lang="scss">
-.guest-list__table-body {
-    color: black;
-    font-size: 16px;
-    font-weight: 600;
-}
-
 .guest-list {
-    width: 80%;
-    margin: 0 auto;
+    width: 100%;
 }
 
 .guest-list__table {
     width: 100%;
-    margin: 0 auto;
-    border-collapse: separate;
-    border-spacing: 0 10px;
+    border-collapse: collapse;
+    tbody tr{
+        border-top: #CFCED4 solid 1px;
+    }
+    tbody tr:hover {
+        background-color: #EFEBF4;
+
+    }
+
 }
 
 .guest-list__table th {
@@ -57,6 +59,10 @@ const emit = defineEmits(['deleteGuest']);
     text-align: left;
 }
 
-/* Используем deep селектор для применения стилей к дочерним компонентам */
-
+.guest-list__table-body {
+    color: black;
+    font-size: 16px;
+    font-weight: 600;
+}
 </style>
+

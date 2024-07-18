@@ -37,6 +37,7 @@ import GuestList from "../../../components/blocks/GuestList.vue";
 import ModalGuestList from "../../../components/blocks/ModalGuestPage.vue";
 import GuestLayout from "../../../components/blocks/GuestLayout.vue";
 import MainLayout from "../../../components/blocks/MainLayout.vue";
+import GuestsApi from "../../../shared/api/guestsApi";
 
 const isHidden = ref(false);
 const isCheckboxOn = ref(false);
@@ -116,9 +117,16 @@ const createGuest = () => {
         newGuestData.value.position = '';
         newGuestData.value.assistance = [];
         isHidden.value = false;
+        createGuestAjax(newGuestDataObject)
     }
 };
 
+const createGuestAjax = (newGuest) => {
+    GuestsApi.createGuest(newGuest)
+        .catch(error => {
+            alert("Извините! Ошибка создания"+error);
+        });
+}
 const filteredGuests = computed(() => {
     if (searchQuery.value === '') {
         return guestsData.value;

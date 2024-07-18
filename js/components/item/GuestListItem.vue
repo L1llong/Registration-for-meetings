@@ -51,8 +51,13 @@ const emit = defineEmits(['deleteGuest']);
 
 .action-icon {
     margin-right: 10px;
+    cursor: pointer;
 }
 .guest-list-item {
-    border-bottom: 1px solid #ddd !important;
+
 }
+.guest-list-item:hover{
+    border-top: #EFEBF4 solid 1px;
+}
+
 </style>

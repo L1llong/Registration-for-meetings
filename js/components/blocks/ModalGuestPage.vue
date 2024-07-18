@@ -32,12 +32,16 @@
                 <input
                     @click="$emit('toggleCheckbox')"
                     type="checkbox"
-                    class="checkbox">
+                    class="checkbox"
+                >
                 <span class="checkbox__title">
                     Добавить заместителя
                 </span>
             </div>
-            <div class="assistance__block" v-if="checkboxOn">
+            <div
+                class="assistance__block"
+                v-if="checkboxOn"
+            >
                 <h2 class="assistance__block-h2">
                     Заместители
                 </h2>
@@ -55,20 +59,46 @@
                     </div>
                 </div>
                 <div class="assistance__list">
-                    <div class="assistance__list-item" v-for="assistant in newGuest.assistance" :key="assistant.id">
-                        {{ assistant.fullName }} - {{ assistant.position }}
+                    <div
+                        v-for="assistant in newGuest.assistance"
+                        :key="assistant.id"
+                        class="assistance__list-item"
+                    >
+                        <div>
+                            {{assistant.id}}.
+                        </div>
+                        <div class="assistance__list-item-name">
+                            {{ assistant.fullName }}
+                        </div>
+                         <div>
+                             -
+                         </div>
+                        <div class="assistance__list-item-position">
+                            {{ assistant.position }}
+                        </div>
                     </div>
                 </div>
             </div>
+
             <div class="content__btn">
-                <button @click="$emit('createGuest', newGuest)">Создать</button>
+                <button
+                    @click="$emit('createGuest', newGuest)"
+                >
+                    Создать
+                </button>
             </div>
         </div>
-        <div class="modal-guest-page__bg" @click="$emit('toggleHidden')"></div>
+        <div
+            class="modal-guest-page__bg"
+            @click="$emit('toggleHidden')"
+        >
+        </div>
     </div>
 </template>
 
 <script setup>
+import GuestsApi from "../../shared/api/guestsApi";
+
 const props = defineProps({
     hidden: Boolean,
     newGuest: Object,
@@ -88,6 +118,7 @@ const addAssistance = () => {
     props.assistance.position = '';
 
 }
+
 </script>
 
 
@@ -134,36 +165,33 @@ const addAssistance = () => {
     }
 
 }
+
 .modal-content__input {
     width: 75%;
-    margin: 0 auto 30px auto;
+    margin: 0 auto 15px auto;
+}
+.modal-content__input-position, .modal-content__input-name {
+    width: 100%;
+    height: 40px;
+    border: none;
+    background-color: #F8F1FF;
+    border-radius: 5px;
 
+    &::placeholder {
+        padding-left: 16px;
+    }
 
-    .modal-content__input-position, .modal-content__input-name {
-        width: 100%;
-        height: 40px;
-        border: none;
-        background-color: #F8F1FF;
-        border-radius: 5px;
-
-        &::placeholder {
-            padding-left: 16px;
-        }
-
-        &:focus {
-            border: 1px solid #666;
-            box-shadow: none;
-        }
+    &:focus {
+        box-shadow: none;
+        border: 1px solid #9A41FE;
     }
 }
-
-/*ИСПРАВИТЬ |
-          *   */
 .modal-content__checkbox {
-    width: 70%;
+    width: 75%;
     margin: 0 auto 20px auto;
     display: flex;
     align-items: center;
+    justify-content: flex-start;
 
     .checkbox__title {
         margin-left: 10px;
@@ -176,11 +204,11 @@ const addAssistance = () => {
     }
 }
 
-
-
 .content__btn {
     width: 30%;
     margin: 0 auto;
+    display: flex;
+    justify-content: flex-end;
 
     & button {
         width: 100%;
@@ -195,30 +223,27 @@ const addAssistance = () => {
 
 .assistance__block {
     margin-top: 20px;
-
-    &-h2 {
-        text-align: center;
-    }
-
     .assistance__block-input {
         width: 80%;
-        height: 80%;
+        display: flex;
+        flex-direction: column;
+        row-gap: 15px;
     }
 
-    & .assistance__block-h2 {
+     .assistance__block-h2 {
         text-align: center;
     }
 
-    & .assistance__block-form {
+     .assistance__block-form {
         display: flex;
         align-items: center;
-        width: 90%;
+        justify-content: space-between;
+        width: 80%;
         margin: 0 auto;
     }
 
     .assistance__block-btn {
         & > button {
-
             background-color: #9A41FE;
             color: white;
             border: none;
@@ -231,18 +256,30 @@ const addAssistance = () => {
 }
 
 .assistance__list {
-    width: 80%;
-    margin: 0 auto;
+    font-size: 14px;
+    width: 100%;
+    margin: 20px auto;
     padding: 0;
     list-style: none;
 
+
     .assistance__list-item {
-        text-align: center;
-        width: 60%;
+        width: 95%;
+        margin: 5px auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+
 
         &:last-child {
             margin-bottom: 20px;
         }
     }
+}
+.assistance__list-item-position{
+    text-align: center;
+}
+.assistance__list-item-name{
+    text-align: left;
 }
 </style>
