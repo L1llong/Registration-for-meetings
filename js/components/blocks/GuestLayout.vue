@@ -1,14 +1,29 @@
 <template>
     <div class="guest-layout">
-        <h1 class="guest-layout__title">Список гостей</h1>
+        <h1 class="guest-layout__title">
+            Список гостей
+        </h1>
         <div class="guest-layout__input-container input-container">
             <div class="input-container__search">
-                <input v-model="localSearchQuery" class="input-container__search-input" type="text"
-                       placeholder="Найти по ФИО">
-                <img class="input-container__search-input__img" src="/js/assets/img/search.png" alt="">
+                <input
+                    v-model="localSearchQuery"
+                    class="input-container__search-input"
+                    type="text"
+                    placeholder="Найти по ФИО"
+                >
+                <img
+                    class="input-container__search-input__img"
+                    src="/js/assets/img/search.png"
+                    alt=""
+                >
             </div>
             <div class="input-container__btn">
-                <button class="input-container__btn-add" @click="emitToggleHidden">Добавить нового гостя</button>
+                <button
+                    class="input-container__btn-add"
+                    @click="emitToggleHidden"
+                >
+                    Добавить нового гостя
+                </button>
             </div>
         </div>
     </div>
