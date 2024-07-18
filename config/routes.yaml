@@ -9,3 +9,6 @@ ParticipantList:
 DataBaseController:
   path: /database/{base}
   controller: AppControllerDataBaseController::DataBase
+DocumentController:
+  path: /document/test
+  controller: AppControllerDocumentController::generateTest
