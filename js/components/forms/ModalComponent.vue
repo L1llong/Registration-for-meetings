@@ -3,47 +3,70 @@
         <div class="modal__container">
             <div class="modal__content">
                 <div style="display: flex; justify-content: space-between">
-                    <h2>Добавление участников</h2>
-                    <img src="/js/assets/img/cancel.svg"
-                         alt=""
-                         @click="$emit('close-modal')"
+                    <h2>
+                        Добавление участников
+                    </h2>
+                    <img
+                        src="/js/assets/img/cancel.svg"
+                        alt=""
+                        @click="$emit('close-modal')"
                     >
                 </div>
-                <input class="search"
-                       type="search"
-                       v-model="searchQuery"
-                       placeholder="Найти по имени"
+                <input
+                    class="search"
+                    type="search"
+                    v-model="searchQuery"
+                    placeholder="Найти по имени"
                 >
                 <table>
                     <thead>
                     <tr>
                         <th>
-                            <input type="checkbox"
-                                   @click="selectAllCheckboxes"
+                            <input
+                                type="checkbox"
+                                @click="selectAllCheckboxes"
                             >
                         </th>
-                        <th>Имя</th>
-                        <th>Должность</th>
+                        <th>
+                            Имя
+                        </th>
+                        <th>
+                            Должность
+                        </th>
                     </tr>
                     </thead>
                     <tbody>
-                    <tr v-for="participant in filteredParticipants"
+                    <tr
+                        v-for="participant in filteredParticipants"
                         :key="participant.id"
                         @click="toggleParticipantSelection(participant)"
                     >
                         <td>
-                            <div class="custom-checkbox" v-if="participant.isSelected">
+                            <div
+                                v-if="participant.isSelected"
+                                class="custom-checkbox"
+                            >
                                 {{ selectionOrder.indexOf(participant.id) + 1 }}
                             </div>
-                            <input type="checkbox" v-model="participant.isSelected" v-else>
+                            <input
+                                v-else
+                                type="checkbox"
+                                v-model="participant.isSelected"
+                            >
                         </td>
-                        <td>{{ participant.name }}</td>
-                        <td>{{ participant.post }}</td>
+                        <td>
+                            {{ participant.name }}
+                        </td>
+                        <td>
+                            {{ participant.post }}
+                        </td>
                     </tr>
                     </tbody>
                 </table>
                 <div class="modal__footer">
-                    <span>Выбрано участников: {{ selectedParticipants.length }}</span>
+                    <span>
+                        Выбрано участников: {{ selectedParticipants.length }}
+                    </span>
                     <button
                         @click="$emit('add-participants', selectedParticipants);
                         $emit('close-modal')">Добавить
@@ -127,6 +150,7 @@ const selectAllCheckboxes = (e) => {
 </script>
 
 <style scoped>
+@import "../../assets/styles/scss/_mixins.scss";
 
 .modal {
     position: fixed;
@@ -187,38 +211,14 @@ const selectAllCheckboxes = (e) => {
 }
 
 table {
-    width: 100%;
+    @include table-style;
 
     thead tr {
-        color: #CFCED4;
-        display: grid;
         grid-template-columns: 10% 45% 45%;
-        margin-bottom: 20px;
     }
 
     tbody tr {
-        text-align: center;
-        display: grid;
         grid-template-columns: 10% 45% 45%;
-        padding-bottom: 20px;
-        padding-top: 20px;
-        border-top: #CFCED4 solid 1px;
-        transition: 0.3s;
-        cursor: pointer;
-
-        img {
-            height: 24px;
-            width: 21px;
-            cursor: pointer;
-        }
-    }
-
-    tbody tr:hover {
-        background-color: #EFEBF4;
-    }
-
-    th, td {
-        text-align: left;
     }
 }
 
