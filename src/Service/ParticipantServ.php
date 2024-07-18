@@ -53,8 +53,8 @@ class ParticipantServ
                 $data[$index]['participants'][] = [
                     'id'=> $participant->getId(),
                     'person_id' => $participant->getPerson()->getId(),
-                    'person_name' => $participant->getPerson()->getName(),
-                    'person_post' => $participant->getPerson()->getPost(),
+                    'name' => $participant->getPerson()->getName(),
+                    'post' => $participant->getPerson()->getPost(),
                     'position' => $participant->getPosition(),
                     'isPresent'=> $participant->isPresent(),
                     'isReplaced'=> $participant->isReplaced(),
