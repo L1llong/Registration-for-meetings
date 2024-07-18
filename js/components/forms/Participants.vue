@@ -77,17 +77,17 @@
                             </thead>
                             <tbody>
                             <tr
-                                v-for="(participant,index) in group.participants"
+                                v-for="(participant, id) in group.participants"
                                 :key="participant.id"
                             >
-                                <td>{{ index + 1 }}</td>
+                                <td>{{ id + 1 }}</td>
                                 <td>{{ participant.name }}</td>
                                 <td>{{ participant.post }}</td>
                                 <td>
                                     <img
                                         src="/js/assets/img/delete.svg"
                                         alt=""
-                                        @click="deleteParticipant(index)"
+                                        @click="deleteParticipant(id, index)"
                                     >
                                 </td>
                             </tr>
@@ -154,8 +154,8 @@ const openModal = (groupId) => {
 };
 
 // Удаление участника из группы
-const deleteParticipant = (index) => {
-    groups[selectedGroupId.value].value.participants.splice(index, 1);
+const deleteParticipant = (participantId, groupId) => {
+    groups.value[groupId].participants.splice(participantId, 1);
 }
 
 // Добавление участников в группу
