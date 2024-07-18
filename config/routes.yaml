@@ -7,5 +7,8 @@ ParticipantList:
   path: /bulat
   controller: AppControllerMarkController::ParticipantList
 EditParticipant:
-  path: /mark/{partisipant_id}
+  path: /mark
   controller: AppControllerMarkController::EditParticipant
+DataBaseController:
+  path: /database/{base}
+  controller: AppControllerDataBaseController::DataBase

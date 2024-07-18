@@ -16,6 +16,17 @@ class MeetingWorkGroupRepository extends ServiceEntityRepository
         parent::__construct($registry, MeetingWorkGroup::class);
     }
 
+    public function getMeetingsWithGroup($id)
+    {
+        return $this->createQueryBuilder('mg')
+            ->innerJoin('mg.workGroup', 'wg')
+            ->where('wg.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getResult();
+    }
+
+
     //    /**
     //     * @return MeetingWorkGroup[] Returns an array of MeetingWorkGroup objects
     //     */
