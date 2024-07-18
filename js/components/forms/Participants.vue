@@ -37,7 +37,7 @@
                                 alt=""
                             >
                             <h3 v-if="!group.isEditing">
-                                {{ group.group_name }}
+                                {{ group.name }}
                             </h3>
                             <input v-else
                                    type="text"
@@ -118,7 +118,6 @@ const props = defineProps({
     },
 });
 
-const countGroup = ref(0);
 const showGroupBlock = ref(false);
 const groups = computed(() => {
     return props.data.map(item => {
@@ -139,6 +138,10 @@ const countParticipants = computed(() => {
         count += group.participants.length;
     });
     return count;
+})
+
+const countGroup = computed(() => {
+    return groups.value.length;
 })
 
 // Открытие модального окна
