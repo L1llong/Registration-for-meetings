@@ -81,8 +81,8 @@
                                 :key="participant.id"
                             >
                                 <td>{{ index + 1 }}</td>
-                                <td>{{ participant.person_name }}</td>
-                                <td>{{ participant.person_post }}</td>
+                                <td>{{ participant.name }}</td>
+                                <td>{{ participant.post }}</td>
                                 <td>
                                     <img
                                         src="/js/assets/img/delete.svg"
