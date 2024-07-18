@@ -10,6 +10,7 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 class SecurityController extends AbstractController
 {
+
     #[Route('/login', name: 'app_login_form', methods: ['GET'])]
     public function GetForm(): Response
     {
