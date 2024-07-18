@@ -2,20 +2,23 @@
     <div class="participants">
         <div class="basic-info__header"
              @click="toggleParticipants"
-             style="cursor: pointer"
         >
             <h2>Участники</h2>
-            <img :class="{ rotated: isParticipantsVisible }"
-                 src="/js/assets/img/Vector.svg" alt=""
-                 style="margin-left: 10px"
+            <img
+                src="/js/assets/img/Vector.svg"
+                alt=""
+                style="margin-left: 10px"
+                :class="{ rotated: isParticipantsVisible }"
             >
         </div>
         <div v-if="isParticipantsVisible">
-            <label>Количество участников: {{ countParticipants }}</label>
-            <label>Количество групп: {{ countGroup }}</label>
-            <button
-                @click="addNewGroup"
-            >
+            <label>
+                Количество участников: {{ countParticipants }}
+            </label>
+            <label>
+                Количество групп: {{ countGroup }}
+            </label>
+            <button @click="addNewGroup">
                 Добавить группу
             </button>
             <template
@@ -24,25 +27,41 @@
             >
                 <div class="item-participants">
                     <div style="display: flex;justify-content: space-between;align-items: center;">
-                        <div class="item-participants__group"
-                             @click="toggleGroup(index)"
+                        <div
+                            class="item-participants__group"
+                            @click="toggleGroup(index)"
                         >
-                            <img :class="{ rotated: group.isVisible }"
-                                 src="/js/assets/img/Vector.svg"
-                                 alt=""
+                            <img
+                                :class="{ rotated: group.isVisible }"
+                                src="/js/assets/img/Vector.svg"
+                                alt=""
                             >
-                            <h3 v-if="!group.isEditing">{{ group.group_name }}</h3>
+                            <h3 v-if="!group.isEditing">
+                                {{ group.group_name }}
+                            </h3>
                             <input v-else
                                    type="text"
                                    v-model="group.name"
-                                   @blur="group.isEditing = false"
                                    style="font-size: 16px; font-weight: bold; margin-left: 20px; width: 500px; height: 30px; padding: 10px;"
+                                   @blur="group.isEditing = false"
                             >
                         </div>
                         <div class="item-participants__icon">
-                            <img src="/js/assets/img/plus.svg" alt="" @click="openModal(index)">
-                            <img src="/js/assets/img/edit.svg" alt="" @click="group.isEditing = true">
-                            <img src="/js/assets/img/delete.svg" alt="" @click="deleteGroup(index)">
+                            <img
+                                src="/js/assets/img/plus.svg"
+                                alt=""
+                                @click="openModal(index)"
+                            >
+                            <img
+                                src="/js/assets/img/edit.svg"
+                                alt=""
+                                @click="group.isEditing = true"
+                            >
+                            <img
+                                src="/js/assets/img/delete.svg"
+                                alt=""
+                                @click="deleteGroup(index)"
+                            >
                         </div>
                     </div>
                     <div v-if="group.isVisible" class="item-participants__table">
@@ -56,12 +75,19 @@
                             </tr>
                             </thead>
                             <tbody>
-                            <tr v-for="(template,index) in group.participants" :key="template.id">
+                            <tr
+                                v-for="(template,index) in group.participants"
+                                :key="template.id"
+                            >
                                 <td>{{ index +1 }}</td>
                                 <td>{{ template.name }}</td>
                                 <td>{{ template.post }}</td>
                                 <td>
-                                    <img src="/js/assets/img/delete.svg" alt="" @click="deleteParticipant(index)">
+                                    <img
+                                        src="/js/assets/img/delete.svg"
+                                        alt=""
+                                        @click="deleteParticipant(index)"
+                                    >
                                 </td>
                             </tr>
                             </tbody>
@@ -168,6 +194,8 @@ const toggleGroup = (index) => {
 </script>
 
 <style lang="scss">
+@import "../../assets/styles/scss/mixins.scss";
+
 .participants {
     padding-left: 20px;
 
@@ -209,7 +237,7 @@ const toggleGroup = (index) => {
 }
 
 .item-participants__table {
-    width:100%;
+    width: 100%;
     margin-top: 40px;
 
     th:last-child, td:last-child {
@@ -218,38 +246,14 @@ const toggleGroup = (index) => {
 }
 
 table {
-    width: 100%;
+    @include table-style;
 
     thead tr {
-        color: #CFCED4;
-        display: grid;
         grid-template-columns: 5% 45% 45% 5%;
-        margin-bottom: 20px;
     }
 
     tbody tr {
-        text-align: center;
-        display: grid;
         grid-template-columns: 5% 45% 45% 5%;
-        padding-bottom: 20px;
-        padding-top: 20px;
-        border-top: #CFCED4 solid 1px;
-        transition: 0.3s;
-        cursor: pointer;
-
-        img {
-            height: 24px;
-            width: 21px;
-            cursor: pointer;
-        }
-    }
-
-    tbody tr:hover {
-        background-color: #EFEBF4;
-    }
-
-    th, td {
-        text-align: left;
     }
 }
 

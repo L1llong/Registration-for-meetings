@@ -8,7 +8,9 @@
             @click="emit('open', template.id)"
         >
             <img src="/js/assets/img/eyes.svg" alt="">
-            <span class="templates__name">{{ template.name }}</span>
+            <span class="templates__name">
+                {{ template.name }}
+            </span>
         </div>
     </aside>
 </template>

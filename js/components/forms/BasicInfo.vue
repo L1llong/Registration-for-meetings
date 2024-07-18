@@ -2,12 +2,22 @@
     <div class="basic-info">
         <div class="basic-info__header" @click="toggleForm" style="cursor: pointer">
             <h2>Основная информация</h2>
-            <img :class="{ rotated: isFormVisible }" src="/js/assets/img/Vector.svg" alt="" style="margin-left: 10px">
+            <img
+                :class="{ rotated: isFormVisible }"
+                src="/js/assets/img/Vector.svg"
+                alt=""
+                style="margin-left: 10px"
+            >
         </div>
 
         <form v-if="isFormVisible">
-            <div v-for="(input, index) in inputs" :key="index">
-                <label :for="input.id">{{ input.label }}</label>
+            <div
+                v-for="(input, index) in inputs"
+                :key="index"
+            >
+                <label :for="input.id">
+                    {{ input.label }}
+                </label>
                 <input
                     :type="input.type"
                     :id="input.id"
@@ -16,7 +26,12 @@
                     v-model="input.value"
                     @keydown.enter="hideInputAndShowText(input)"
                 >
-                <span v-if="!input.isVisible" @dblclick="showInputAgain(input)">{{ input.value }}</span>
+                <span
+                    v-if="!input.isVisible"
+                    @dblclick="showInputAgain(input)"
+                >
+                    {{ input.value }}
+                </span>
                 <br>
             </div>
         </form>
@@ -71,5 +86,6 @@ const showInputAgain = (input) => {
 .basic-info__header {
     display: flex;
     width: fit-content;
+    cursor: pointer
 }
 </style>
