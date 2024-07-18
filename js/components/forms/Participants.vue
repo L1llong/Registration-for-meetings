@@ -32,18 +32,18 @@
                             @click="toggleGroup(index)"
                         >
                             <img
-                                :class="{ rotated: group.isVisible }"
+                                :class="{ rotated: isVisibleData[index] }"
                                 src="/js/assets/img/Vector.svg"
                                 alt=""
                             >
-                            <h3 v-if="!group.isEditing">
+                            <h3 v-if="!isEditingData[index]">
                                 {{ group.name }}
                             </h3>
                             <input v-else
                                    type="text"
                                    v-model="group.name"
                                    style="font-size: 16px; font-weight: bold; margin-left: 20px; width: 500px; height: 30px; padding: 10px;"
-                                   @blur="group.isEditing = false"
+                                   @blur="isEditingData[index] = false"
                             >
                         </div>
                         <div class="item-participants__icon">
@@ -55,7 +55,7 @@
                             <img
                                 src="/js/assets/img/edit.svg"
                                 alt=""
-                                @click="group.isEditing = true"
+                                @click="isEditingData[index] = true"
                             >
                             <img
                                 src="/js/assets/img/delete.svg"
@@ -64,7 +64,7 @@
                             >
                         </div>
                     </div>
-                    <div v-if="group.isVisible" class="item-participants__table">
+                    <div v-if="isVisibleData[index]" class="item-participants__table">
                         <table>
                             <thead>
                             <tr>
@@ -108,7 +108,7 @@
 </template>
 
 <script setup>
-import {ref, reactive, computed, defineProps} from 'vue';
+import {ref, computed, defineProps } from 'vue';
 import ModalComponent from "./ModalComponent.vue";
 
 const props = defineProps({
@@ -119,18 +119,13 @@ const props = defineProps({
 });
 
 const showGroupBlock = ref(false);
-const groups = computed(() => {
-    return props.data.map(item => {
-        return {
-            ...item,
-            isVisible: false,
-            isEditing: false
-        };
-    });
-});
 const hidden = ref(false);
 const isParticipantsVisible = ref(false)
 const selectedGroupId = ref(0);
+const groups = computed(() => props.data);
+
+const isVisibleData = ref(groups.value.map(el => false));
+const isEditingData = ref(groups.value.map(el => false));
 
 const countParticipants = computed(() => {
     let count = 0;
@@ -176,8 +171,10 @@ const toggleParticipants = () => {
 // Добавление новой группы
 const addNewGroup = () => {
     showGroupBlock.value = true;
-    const newGroup = { name: `Группа ${groups.value.length + 1}`, isVisible: false, isEditing: false, participants: [] };
+    const newGroup = { name: `Группа ${groups.value.length + 1}`, participants: [] };
     groups.push(newGroup);
+    isVisibleData.push(false);
+    isEditingData.push(false);
     countGroup.value++;
 };
 
@@ -189,8 +186,8 @@ const deleteGroup = (index) => {
 
 // Переключение видимости групп
 const toggleGroup = (index) => {
-    if (!groups.value[index].isEditing) {
-        groups.value[index].isVisible = !groups.value[index].isVisible;
+    if (!isEditingData.value[index]) {
+        isVisibleData.value[index] = !isVisibleData.value[index];
     }
 };
 
