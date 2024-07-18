@@ -41,7 +41,7 @@ class ParticipantServ
             $data[] = [
                 'meeting_group_id' => $meetingWorkGroup->getId(),
                 'group_id' => $meetingWorkGroup->getWorkGroup()->getId(),
-                'group_name' => $meetingWorkGroup->getWorkGroup()->getName(),
+                'name' => $meetingWorkGroup->getWorkGroup()->getName(),
                 'group_position' => $meetingWorkGroup->getPosition(),
                 'participants' => [],
             ];
