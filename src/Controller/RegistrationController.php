@@ -3,7 +3,6 @@
 namespace App\Controller;
 
 use App\Entity\User;
-use App\Form\RegistrationFormType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -45,6 +44,6 @@ class RegistrationController extends AbstractController
         return new JsonResponse([
             'status' => 'success',
             'message' => 'Data received successfully'
-        ]);
+        ], 201);
     }
 }

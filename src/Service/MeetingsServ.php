@@ -59,7 +59,6 @@ class MeetingsServ
             ];
         }
         return $data;
-
     }
 
     public function getMeetingInfo($id)
