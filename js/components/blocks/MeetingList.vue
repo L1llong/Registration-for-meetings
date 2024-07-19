@@ -98,7 +98,8 @@ const props = defineProps({
         required: true
     },
 });
-const emit = defineEmits(['meeting-deleted']);
+const emit = defineEmits(['meetings-deleted','meetings-rebuild']);
+/*const currentTab = ref('basket');*/
 
 const sortByField = ref('');
 const sortOrder = ref('asc');

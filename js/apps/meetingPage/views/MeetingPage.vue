@@ -9,8 +9,12 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import {defineProps, ref} from 'vue';
 import MainLayout from "../../../components/blocks/MainLayout.vue";
+
+const props = defineProps({
+    username: String,
+});
 
 const text = ref('');
 
