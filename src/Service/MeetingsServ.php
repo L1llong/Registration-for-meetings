@@ -182,7 +182,7 @@ class MeetingsServ
         $active_type = $data['meeting_type'];
         switch ($active_type)
         {
-            case 'templ':
+            case 'template':
                 $status_id = 5;
                 break;
             case 'draft':

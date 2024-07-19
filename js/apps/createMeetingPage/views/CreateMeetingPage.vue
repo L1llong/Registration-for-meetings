@@ -23,36 +23,23 @@
                     </div>
                     <div class="createMeeting__footer">
                         <div class="footer__checkboxes">
-                            <div>
+                            <div v-for="(checkbox, index) in checkboxes" :key="index">
                                 <label>
                                     <input
-                                        type="checkbox"
-                                        name="шаблон"
-                                        id="template"
+                                        type="radio"
+                                        :name="checkbox.name"
+                                        :id="checkbox.id"
+                                        v-model="selectedCheckbox"
+                                        :value="checkbox.id"
                                     >
-                                    Шаблон
-                                </label>
-                            </div>
-                            <div>
-                                <label>
-                                    <input
-                                        type="checkbox"
-                                        name="Черновик"
-                                        id="draft">
-                                    Черновик
-                                </label>
-                            </div>
-                            <div>
-                                <label>
-                                    <input
-                                        type="checkbox"
-                                        name="Запланированные"
-                                        id="planned">
-                                    Создать собрание
+                                    {{ checkbox.label }}
                                 </label>
                             </div>
                         </div>
-                        <button @click="save">
+                        <button
+                            @click="save"
+                            :disabled="!selectedCheckbox"
+                        >
                             Сохранить
                         </button>
                     </div>
@@ -92,6 +79,14 @@ const participants = ref([]);
 const persons = ref([]);
 const meetingId = ref(0);
 
+const checkboxes = [
+    { id: 'template', name: 'template', label: 'Шаблон' },
+    { id: 'draft', name: 'draft', label: 'Черновик' },
+    { id: 'planned', name: 'planned', label: 'Создать собрание' },
+];
+
+const selectedCheckbox = ref();
+
 const useTemplate = (id) => {
     const index = props.templates.findIndex((item) => item.id === id);
     info.value = [props.templates[index]];
@@ -105,22 +100,16 @@ const useTemplate = (id) => {
 }
 
 const sendBasicInfo = () => {
-    console.log({
-                name: info.value[0].name,
-                place: info.value[0].place,
-                time: info.value[0].time,
-                date: info.value[0].date,
-            });
-    // MeetingsApi.sendBasicInfo({
-    //         name: info.value[0].name,
-    //         place: info.value[0].place,
-    //         time: info.value[0].time,
-    //         date: info.value[0].date,
-    //     }
-    // ).then(response => {
-    //     persons.value = response.data.persons;
-    //     meetingId.value = response.data.meeting.id;
-    // });
+    MeetingsApi.sendBasicInfo({
+            name: info.value[0].name,
+            place: info.value[0].place,
+            time: info.value[0].time,
+            date: info.value[0].date,
+        }
+    ).then(response => {
+        persons.value = response.data.persons;
+        meetingId.value = response.data.meeting.id;
+    });
 }
 
 const save = () => {
@@ -143,18 +132,18 @@ const save = () => {
         place: info.value[0].place,
         time: info.value[0].time,
         date: info.value[0].date,
-        meeting_type: 'draft',
+        meeting_type: selectedCheckbox.value,
         details: details,
     };
 
     console.log(data);
 
-    // MeetingsApi.saveMeeting(data)
-    //     .then(response => {
-    //         console.log(response);
-    //     }).catch(error => {
-    //         console.log('Error:', error);
-    // })
+    MeetingsApi.saveMeeting(data)
+        .then(response => {
+            console.log(response);
+        }).catch(error => {
+            console.log('Error:', error);
+    })
 }
 
 const updateInfo = (updatedInfo) => {
