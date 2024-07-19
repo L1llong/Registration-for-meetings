@@ -57,7 +57,23 @@
                             </div>
                         </div>
                     </div>
-                    <BottomBlock/>
+                    <div class="comment">
+                        <span>
+                            Комментарий:
+                        </span>
+                        <input
+                            type="text"
+                            placeholder="Введите комментарий"
+                            class="input input-comment"
+                        >
+                    </div>
+                    <br>
+                    <button
+                        class="mark-btn"
+                        @click="$emit('close-markModal')"
+                    >
+                        Отметить
+                    </button>
                 </div>
                 <div
                     v-if="nav_active === 'trip'"
@@ -126,7 +142,23 @@
                             </div>
                         </div>
                     </div>
-                    <BottomBlock/>
+                    <div class="comment">
+                        <span>
+                            Комментарий:
+                        </span>
+                        <input
+                            type="text"
+                            placeholder="Введите комментарий"
+                            class="input input-comment"
+                        >
+                    </div>
+                    <br>
+                    <button
+                        class="mark-btn"
+                        @click="$emit('close-markModal')"
+                    >
+                        Отметить
+                    </button>
                 </div>
                 <div
                     v-if="nav_active === 'illness'"
@@ -160,14 +192,29 @@
                             </div>
                         </div>
                     </div>
-                    <BottomBlock/>
+                    <div class="comment">
+                        <span>
+                            Комментарий:
+                        </span>
+                        <input
+                            type="text"
+                            placeholder="Введите комментарий"
+                            class="input input-comment"
+                        >
+                    </div>
+                    <br>
+                    <button
+                        class="mark-btn"
+                        @click="$emit('mark-participant', participantName) ;$emit('close-markModal')"
+                    >
+                        Отметить
+                    </button>
                 </div>
                 <div
                     v-if="nav_active === 'other'"
                     class="markModal__body-other"
                     :key="'other'"
                 >
-
                     <div class="comment">
                         <span>
                             Согласовано с...
@@ -209,6 +256,7 @@ const toggleAssistant = () => {
 const props = defineProps({
     participantIndex: String,
     participantName: String,
+    participants: Array
 });
 
 let nav_active = ref('holiday');
