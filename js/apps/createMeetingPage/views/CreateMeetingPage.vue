@@ -36,10 +36,7 @@
                                 </label>
                             </div>
                         </div>
-                        <button
-                            @click="save"
-                            :disabled="!selectedCheckbox"
-                        >
+                        <button @click="save">
                             Сохранить
                         </button>
                     </div>
@@ -82,10 +79,10 @@ const meetingId = ref(0);
 const checkboxes = [
     { id: 'template', name: 'template', label: 'Шаблон' },
     { id: 'draft', name: 'draft', label: 'Черновик' },
-    { id: 'planned', name: 'planned', label: 'Создать собрание' },
+    { id: 'planned', name: 'planned', label: 'В запланированные' },
 ];
 
-const selectedCheckbox = ref();
+const selectedCheckbox = ref('planned');
 
 const useTemplate = (id) => {
     const index = props.templates.findIndex((item) => item.id === id);
