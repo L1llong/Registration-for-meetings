@@ -5,13 +5,19 @@
 {% block body %}
     <div id="app"></div>
     <script>
+        const arrayTemplates = [
+            {% for meeting in meetings %}
+            {
+                {% for key, value in meeting %}
+                "{{ key }}": "{{ value|join('; ') }}",
+                {% endfor %}
+            },
+            {% endfor %}
+        ];
+
         window.mountTemplatesPage('#app', {
             username: 'Test Name',
-            templates:
-                [
-                    {id:1, name: 'Совещание', place: 'Кабмин', date: '01.07.2024', start: '12:00', guest_count: '45'},
-                    {id:2, name: 'Собрание', place: 'Коридор', date: '02.07.2024', start: '12:00', guest_count: '3'}
-                ]
+            templates: arrayTemplates,
         });
     </script>
 {% endblock %}

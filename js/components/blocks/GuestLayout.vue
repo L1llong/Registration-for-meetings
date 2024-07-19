@@ -9,7 +9,7 @@
                     v-model="localSearchQuery"
                     class="input-container__search-input"
                     type="text"
-                    placeholder="Найти по ФИО"
+                    placeholder="Найти по ФИО или должности"
                 >
                 <img
                     src="/js/assets/img/search.png"
@@ -50,7 +50,7 @@ const emitToggleHidden = () => {
 
 <style scoped lang="scss">
 .guest-layout {
-    margin-bottom: 20px;
+    margin: 20px 0;
     display: flex;
     flex-direction: column;
     justify-content: center;

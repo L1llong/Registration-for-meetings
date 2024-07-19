@@ -1,21 +1,53 @@
 <template>
-    <tr class="guest-list-item">
-        <td class="guest-list-item__cell">{{ item.id }}</td>
-        <td class="guest-list-item__cell">{{ item.fullName }}</td>
-        <td class="guest-list-item__cell">{{ item.position }}</td>
+    <tr
+        class="guest-list-item"
+        :id="item.id"
+    >
+        <td class="guest-list-item__cell list-item__id">
+            {{ item.id }}
+        </td>
+        <td class="guest-list-item__cell">
+            {{ item.fullname }}
+        </td>
+        <td class="guest-list-item__cell">
+            {{ item.post }}
+        </td>
         <td class="guest-list-item__assistance assistance">
-            <ul class="assistance__ul">
-                <li class="assistance__ul-item" v-for="assistant in item.assistance" :key="assistant.id">
-                    {{ assistant.fullName }} - {{ assistant.position }}
+            <ul
+                v-if="item.assistance.length>0"
+                class="assistance__ul"
+            >
+                <li
+                    v-for="assistant in item.assistance"
+                    :key="assistant.id"
+                    class="assistance__ul-item"
+                >
+                    <a :href="`#${assistant.id}`">
+                        {{ assistant.fullname }} - {{ assistant.post }}
+                    </a>
                 </li>
             </ul>
+            <div v-else>
+                Пока нет заместителей
+            </div>
         </td>
-        <td class="guest-list-item__cell">
-            <img src="/js/assets/img/refactor.png" class="action-icon" alt="">
+        <td class="guest-list-item__cell refactor-icon" >
+            <img
+                src="/js/assets/img/refactor.png"
+                class="action-icon"
+                alt=""
+                @click="$emit('refactorGuest', item.id)"
+            >
         </td>
-        <td class="guest-list-item__cell">
-            <img src="/js/assets/img/delete.png" alt="" @click="$emit('deleteGuest', item.id)">
-        </td>
+
+
+<!--        <td class="guest-list-item__cell">
+            <img
+                src="/js/assets/img/delete.png"
+                alt=""
+                @click="$emit('deleteGuest', item.id)"
+            >
+        </td>-->
     </tr>
 </template>
 
@@ -26,14 +58,21 @@ const props = defineProps({
         required: true
     }
 });
-const emit = defineEmits(['deleteGuest']);
+const emit = defineEmits(['deleteGuest','refactorGuest']);
 </script>
 
 <style lang="scss">
 .guest-list-item__cell {
-    padding: 0;
+    padding: 10px 0;
     text-align: left;
 }
+
+.refactor-icon{
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
 .assistance {
     color: black;
     font-size: 16px;
@@ -45,6 +84,13 @@ const emit = defineEmits(['deleteGuest']);
 
         .assistance__ul-item {
             list-style-type: none;
+            a{
+                text-decoration: none;
+                color: black;
+            }
+            a:hover{
+                color: blue;
+            }
         }
     }
 }
@@ -53,11 +99,12 @@ const emit = defineEmits(['deleteGuest']);
     margin-right: 10px;
     cursor: pointer;
 }
-.guest-list-item {
 
+.list-item__id{
+    width: 5%;
 }
+
 .guest-list-item:hover{
     border-top: #EFEBF4 solid 1px;
 }
-
 </style>

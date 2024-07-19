@@ -4,7 +4,9 @@
             <div class="createMeeting__container">
                 <Templates/>
                 <div class="createMeeting__content">
-                    <h1>Создание собрания</h1>
+                    <h1>
+                        Создание собрания
+                    </h1>
                     <div>
                         <BasicInfo/>
                         <Participants/>
@@ -13,19 +15,29 @@
                         <div class="footer__checkboxes">
                             <div>
                                 <label>
-                                    <input type="checkbox" name="шаблон" id="template">
+                                    <input
+                                        type="checkbox"
+                                        name="шаблон"
+                                        id="template"
+                                    >
                                     Шаблон
                                 </label>
                             </div>
                             <div>
                                 <label>
-                                    <input type="checkbox" name="Черновик" id="draft">
+                                    <input
+                                        type="checkbox"
+                                        name="Черновик"
+                                        id="draft">
                                     Черновик
                                 </label>
                             </div>
                             <div>
                                 <label>
-                                    <input type="checkbox" name="Запланированные" id="planned">
+                                    <input
+                                        type="checkbox"
+                                        name="Запланированные"
+                                        id="planned">
                                     Создать собрание
                                 </label>
                             </div>
@@ -71,7 +83,6 @@ input[type="checkbox"]:checked {
     border: solid 1px #dddddd;
     border-radius: 5px;
     position: relative;
-    min-height: 80vh;
     overflow-y: auto;
     display: flex;
     flex-direction: column;

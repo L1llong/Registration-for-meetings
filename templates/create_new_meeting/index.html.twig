@@ -1,69 +1,13 @@
 {% extends 'base.html.twig' %}
-<<<<<<< HEAD
-
-{% block title %}Hello CreateNewMeetingController!{% endblock %}
-
-{% block body %}
-{#<style>#}
-{#    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }#}
-{#    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }#}
-{#</style>#}
-
-{#<div class="example-wrapper">#}
-{#    <h1>Hello {{ controller_name }}! ✅</h1>#}
-
-{#    This friendly message is coming from:#}
-{#    <ul>#}
-{#        <li>Your controller at <code>/var/www/sodomov/src/Controller/CreateNewMeetingController.php</code></li>#}
-{#        <li>Your template at <code>/var/www/sodomov/templates/create_new_meeting/index.html.twig</code></li>#}
-{#    </ul>#}
-{#</div>#}
-
-    <form id="userForm">
-        <label for="name">Наименование:</label>
-        <input type="text" id="name" name="name"><br><br>
-        <label for="place">Место:</label>
-        <input type="text" id="place" name="place"><br><br>
-        <label for="datetime">Дата и время:</label>
-        <input type="datetime-local" id="datetime" name="datetime"><br><br>
-        <button type="button" onclick="submitForm()">Участники</button>
-    </form>
-
-    <script>
-        function submitForm() {
-            const formData = {
-                name: document.getElementById('name').value,
-                place: document.getElementById('place').value,
-                datetime: document.getElementById('datetime').value
-            };
-
-            fetch('/new_meeting', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(formData)
-            })
-                .then(response => response.json())
-                .then(data => {
-                    console.log('Success:', data);
-                })
-                .catch((error) => {
-                    console.error('Error:', error);
-                });
-        }
-    </script>
-
-=======
 {% block javascripts %}
     <script type="text/javascript" src="{{ asset('createMeetingPage.bundle.js') }}"></script>
 {% endblock %}
 {% block body %}
     <div id="app"></div>
+    <p>{{ username }}</p>
     <script>
         window.mountCreateMeetingPage('#app', {
             username: 'Test Name',
         });
     </script>
->>>>>>> dev
 {% endblock %}

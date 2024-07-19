@@ -3,14 +3,25 @@
 namespace App\Service;
 
 
+use App\Entity\Meeting;
+use App\Entity\MeetingWorkGroup;
+use App\Entity\Participant;
+use App\Entity\Person;
+use App\Entity\Status;
+use App\Entity\WorkGroup;
 use App\Repository\MeetingRepository;
+use Doctrine\ORM\EntityManagerInterface;
 class MeetingsServ
 {
     private $meetingRepository;
+    private $participantServ;
+    private $entityManager;
 
-    public function __construct(MeetingRepository $meetingRepository)
+    public function __construct(MeetingRepository $meetingRepository, ParticipantServ $participantServ, EntityManagerInterface $entityManager)
     {
         $this->meetingRepository = $meetingRepository;
+        $this->participantServ = $participantServ;
+        $this->entityManager = $entityManager;
     }
 
     public function getAllMeetings(string $status){
@@ -29,20 +40,201 @@ class MeetingsServ
                 break;
             default:
                 $num = 1;
+                $meetings = $this->meetingRepository->getPlannedWeekMeeting();
                 break;
         }
-        $meetings = $this->meetingRepository->getMeetings($num);
+        if ($num != 1)
+            $meetings = $this->meetingRepository->getMeetings($num);
         $data = [];
         foreach ($meetings as $meeting) {
+            $datetime = $meeting->getDatetime();
             $data[] = [
                 'id' => $meeting->getId(),
                 'name' => $meeting->getName(),
-                'date' => $meeting->getDatetime()->format('Y-m-d H:i:s'),
+                'date' => $datetime->format('d-m-y'),
+                'time' => $datetime->format('H:i'),
                 'place' => $meeting->getPlace(),
                 'status' => $meeting->getStatus()->getName(),
+                'guest_count' => count($meeting->getParticipants())
             ];
         }
         return $data;
-
     }
+
+    public function getMeetingInfo($id)
+    {
+        $meeting = $this->entityManager->getRepository(Meeting::class)->find($id);
+        $participants_info = $this->participantServ->getParticipantsFromMeeting($id);
+        $meeting_info = [
+            'id' => $meeting->getId(),
+            'name'=> $meeting->getName(),
+            'date' => $meeting->getDatetime()->format('d-m-y'),
+            'time' => $meeting->getDatetime()->format('H:i'),
+            'place' => $meeting->getPlace(),
+            'status' => $meeting->getStatus()->getName(),
+            'status_id' => $meeting->getStatus()->getId(),
+            'guest_count' => count($meeting->getParticipants()),
+            'participants' => $participants_info,
+        ];
+        return $meeting_info;
+    }
+
+    public function updateMeeting($data)
+    {
+        //        $data = [
+//            'meeting_id' => 61,
+//            'name' => 'Name',
+//            'place' => 'Place',
+//            'date' => 'Date',
+//            'time' => 'Time',
+//            'meeting_type' => 'templ',
+//            'details' => [
+//                [
+//                    'name' => 'Президенты государств',
+//                    'work_group_id' => 1,
+//                    'position' => 1,
+//                    'participants' => [
+//                        [
+//                            'person_id' => 11,
+//                            'position' => 2,
+//                        ],
+//                        [
+//                            'person_id' => 10,
+//                            'position' => 4,
+//                        ],
+//                        [
+//                            'person_id' => 8,
+//                            'position' => 1,
+//                        ],
+//                        [
+//                            'person_id' => 9,
+//                            'position' => 3,
+//                        ]
+//                    ]
+//                ],
+//                [
+//                    'name' => 'Члены правительства',
+//                    'position' => 4,
+//                    'participants' => [
+//                        [
+//                            'person_id' => 12,
+//                            'position' => 2,
+//                        ],
+//                        [
+//                            'person_id' => 13,
+//                            'position' => 1,
+//                        ],
+//                        [
+//                            'person_id' => 14,
+//                            'position' => 3,
+//                        ]
+//                    ]
+//                ],
+//                [
+//                    'name' => 'Министры иностранных дел',
+//                    'position' => 3,
+//                    'participants' => [
+//                        [
+//                            'person_id' => 16,
+//                            'position' => 3,
+//                        ],
+//                        [
+//                            'person_id' => 17,
+//                            'position' => 2,
+//                        ],
+//                        [
+//                            'person_id' => 15,
+//                            'position' => 1,
+//                        ]
+//                    ]
+//                ],
+//                [
+//                    'name' => 'Министры',
+//                    'work_group_id' => 1,
+//                    'position' => 2,
+//                    'participants' => [
+//                        [
+//                            'person_id' => 5,
+//                            'position' => 2,
+//                        ],
+//                        [
+//                            'person_id' => 4,
+//                            'position' => 1,
+//                        ],
+//                        [
+//                            'person_id' => 2,
+//                            'position' => 3,
+//                        ]
+//                    ]
+//                ]
+//            ]
+//
+//        ];
+
+        $meeting = $this->entityManager->getRepository(Meeting::class)->find($data['meeting_id']);
+        $active_type = $data['meeting_type'];
+        switch ($active_type)
+        {
+            case 'templ':
+                $status_id = 5;
+                break;
+            case 'draft':
+                $status_id = 2;
+                break;
+            default:
+                $status_id = 1;
+                break;
+        }
+        $meeting->setName($data['name']);
+        $meeting->setPlace($data['place']);
+        $status = $this->entityManager->getRepository(Status::class)->find($status_id);
+        $meeting->setStatus($status);
+        $dateTime = new \DateTime($data['date'] . ' ' . $data['time']);
+        $meeting->setDatetime($dateTime);
+        $this->entityManager->persist($meeting);
+        $this->entityManager->flush();
+
+        //$responseData = [];
+        foreach ($data['details'] as $group)
+        {
+            if (isset($group['work_group_id'])){
+                $workGroup = $this->entityManager->getRepository(WorkGroup::class)->find($group['work_group_id']);
+                if ($group['name'] != $workGroup->getName())
+                {
+                    $workGroup = new WorkGroup();
+                    $workGroup->setName($group['name']);
+                    $this->entityManager->persist($workGroup);
+                    $this->entityManager->flush();
+                }
+            }
+            else {
+                $workGroup = new WorkGroup();
+                $workGroup->setName($group['name']);
+                $this->entityManager->persist($workGroup);
+                $this->entityManager->flush();
+            }
+
+            $meetingWorkGroup = new MeetingWorkGroup();
+            $meetingWorkGroup->setWorkGroup($workGroup);
+            $meetingWorkGroup->setMeeting($meeting);
+            $meetingWorkGroup->setPosition($group['position']);
+            $this->entityManager->persist($meetingWorkGroup);
+            $this->entityManager->flush();
+
+            foreach ($group['participants'] as $participantInGroup)
+            {
+                $participant = new Participant();
+                $person = $this->entityManager->getRepository(Person::class)->find($participantInGroup['person_id']);
+                $participant->setPerson($person);
+                $participant->setWorkGroup($workGroup);
+                $participant->setMeeting($meeting);
+                $participant->setPosition($participantInGroup['position']);
+                $this->entityManager->persist($participant);
+                $this->entityManager->flush();
+
+                //$responseData[] = $participant;
+            }
+        }
+    }
+
 }

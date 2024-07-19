@@ -33,6 +33,24 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         $this->getEntityManager()->flush();
     }
 
+    public function isExistUserByLogin($login){
+        $qb = $this->createQueryBuilder('u')
+            ->andWhere('u.login = :val')
+            ->setParameter('val', $login)
+            ->getQuery()
+            ->getResult();
+        return count($qb) > 0;
+    }
+
+    public function getIdByLogin($login){
+        $qb = $this->createQueryBuilder('u')
+            ->andWhere('u.login = :val')
+            ->setParameter('val', $login)
+            ->getQuery()
+            ->getResult();
+        return $qb[0]->getId();
+    }
+
     //    /**
     //     * @return User[] Returns an array of User objects
     //     */

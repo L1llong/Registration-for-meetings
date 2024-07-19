@@ -1,6 +1,6 @@
 <template>
-    <div class="guest-list">
-        <table class="guest-list__table">
+    <div class="guest-list" >
+        <table  v-if="guests.length>0" class="guest-list__table">
             <thead>
                 <tr>
                     <th
@@ -16,10 +16,17 @@
                     :key="guest.id"
                     :item="guest"
                     @deleteGuest="$emit('deleteGuest', $event)"
+                    @refactor-guest="$emit('refactorGuest', $event)"
                 />
             </tbody>
         </table>
+        <div v-else class="guest-page__empty">
+            <h2 class="empty-info">
+                Похоже, таких гостей нет
+            </h2>
+        </div>
     </div>
+
 </template>
 
 <script setup>
@@ -33,7 +40,7 @@ const props = defineProps({
 });
 const headers= ["№", "ФИО", "Должность", "Заместители"];
 
-const emit = defineEmits(['deleteGuest']);
+const emit = defineEmits(['deleteGuest','refactorGuest']);
 </script>
 
 <style lang="scss">
@@ -63,6 +70,11 @@ const emit = defineEmits(['deleteGuest']);
     color: black;
     font-size: 16px;
     font-weight: 600;
+}
+.guest-page__empty {
+    text-align: center;
+    margin: 20px 0;
+    font-style: italic;
 }
 </style>
 

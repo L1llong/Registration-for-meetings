@@ -1,13 +1,14 @@
 import AxiosWrapper from "./AxiosWrapper";
 
 export default class GuestsApi extends AxiosWrapper {
-    static createGuest(guestObject) {
-        const url = `/new_guest`;
-        return this.post(url, {guestObject});
+    static createGuest(data) {
+        const url = `/guestlist/newguest`;
+        console.log(data)
+        return this.post(url, data);
     }
 
-    static fetchTemplates() {
-        const url = '<url>';
+    static getRefactorGuest(id) {
+        const url = `/guestlist/edit_${id}`;
         return this.get(url, {});
     }
 }

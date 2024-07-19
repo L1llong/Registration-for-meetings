@@ -2,30 +2,25 @@
     <MainLayout>
         <div class="guest-page">
             <GuestLayout
-                :searchQuery="searchQuery"
-                :isHidden="isHidden"
-                @updateSearchQuery="searchQuery = $event"
-                @toggleHidden="isHidden = !isHidden"
+                :search-query="searchQuery"
+                :is-hidden="isHidden"
+                @update-search-query="searchQuery = $event"
+                @toggle-hidden="isHidden = !isHidden"
             />
             <GuestList
-                v-if="filteredGuests.length > 0"
                 :guests="filteredGuests"
-                @deleteGuest="deleteGuest"
+                @delete-guest="deleteGuest"
+                @refactor-guest="getInfoAboutGuestAjax($event)"
             />
-            <div v-else class="guest-page__empty">
-                <h2 class="empty-info">
-                    Похоже, таких гостей нет
-                </h2>
-            </div>
             <ModalGuestList
                 :hidden="isHidden"
                 :newGuest="newGuestData"
                 :assistance="assistanceData"
-                :checkboxOn="isCheckboxOn"
-                :guests="guestsData"
-                @createGuest="createGuest"
-                @toggleHidden="isHidden = !isHidden"
-                @toggleCheckbox="isCheckboxOn = !isCheckboxOn"
+                :checkbox-on="isCheckboxOn"
+                :guests="guest_list"
+                @create-guest="createGuest"
+                @toggle-hidden="isHidden = !isHidden"
+                @toggle-checkbox="isCheckboxOn = !isCheckboxOn"
             />
         </div>
     </MainLayout>
@@ -34,10 +29,17 @@
 <script setup>
 import {computed, ref} from "vue";
 import GuestList from "../../../components/blocks/GuestList.vue";
-import ModalGuestList from "../../../components/blocks/ModalGuestPage.vue";
+import ModalGuestList from "../../../components/blocks/ModalGuestList.vue";
 import GuestLayout from "../../../components/blocks/GuestLayout.vue";
 import MainLayout from "../../../components/blocks/MainLayout.vue";
 import GuestsApi from "../../../shared/api/guestsApi";
+
+const props = defineProps({
+    guest_list: {
+        type: Array,
+        default: () => []
+    }
+});
 
 const isHidden = ref(false);
 const isCheckboxOn = ref(false);
@@ -47,104 +49,72 @@ const newGuestData = ref({
     position: '',
     assistance: []
 });
+
 const assistanceData = ref({
     fullName: '',
     position: '',
 });
-const guestsData = ref([
-    {
-        id: 1, fullName: 'Иванов Иван Алексеевич', position: 'Управляющая компания', assistance: [
-            {id: 1, fullName: 'Петрова Анна Сергеевна', position: '1-й зам'},
-            {id: 2, fullName: 'Петров Алексей Иванович', position: '2-й зам'},
-            {id: 3, fullName: 'Иванова Регина Алексеевна', position: '3-й зам'},
-        ]
-    },
-    {
-        id: 2, fullName: 'Иванов Иван Алексеевич', position: 'Управляющая компания', assistance: [
-            {id: 1, fullName: 'Петрова Анна Сергеевна', position: '1-й зам'},
-            {id: 2, fullName: 'Петров Алексей Иванович', position: '2-й зам'},
-            {id: 3, fullName: 'Иванова Регина Алексеевна', position: '3-й зам'},
-        ]
-    },
-    {
-        id: 3, fullName: 'Иванов Иван Алексеевич', position: 'Управляющая компания', assistance: [
-            {id: 1, fullName: 'Петрова Анна Сергеевна', position: '1-й зам'},
-            {id: 2, fullName: 'Петров Алексей Иванович', position: '2-й зам'},
-            {id: 3, fullName: 'Иванова Регина Алексеевна', position: '3-й зам'},
-        ]
-    },
-    {
-        id: 4, fullName: 'Иванов Иван Алексеевич', position: 'Управляющая компания', assistance: [
-            {id: 1, fullName: 'Петрова Анна Сергеевна', position: '1-й зам'},
-            {id: 2, fullName: 'Петров Алексей Иванович', position: '2-й зам'},
-            {id: 3, fullName: 'Иванова Регина Алексеевна', position: '3-й зам'},
-        ]
-    },
-    {
-        id: 5, fullName: 'Иванов Иван Алексеевич', position: 'Управляющая компания', assistance: [
-            {id: 1, fullName: 'Петрова Анна Сергеевна', position: '1-й зам'},
-            {id: 2, fullName: 'Петров Алексей Иванович', position: '2-й зам'},
-            {id: 3, fullName: 'Иванова Регина Алексеевна', position: '3-й зам'},
-        ]
-    },
-    {
-        id: 6, fullName: 'Хитрый Иван Алексеевич', position: 'Управляющая компания', assistance: [
-            {id: 1, fullName: 'Петрова Анна Сергеевна', position: '1-й зам'},
-            {id: 2, fullName: 'Петров Алексей Иванович', position: '2-й зам'},
-            {id: 3, fullName: 'Иванова Регина Алексеевна', position: '3-й зам'},
-        ]
-    }
-]);
+
 
 const deleteGuest = (id) => {
-    const index = guestsData.value.findIndex(item => item.id === id);
-    console.log(guestsData.value.length)
-    console.log(index)
+    const index = props.guest_list.findIndex(item => item.id === id);
     if (index !== -1) {
-        guestsData.value.splice(index, 1);
+        props.guest_list.splice(index, 1);
     }
 };
+
 const createGuest = () => {
     if (newGuestData.value.fullName && newGuestData.value.position) {
         const newGuestDataObject = {
-            id: guestsData.value.length + 1,
-            fullName: newGuestData.value.fullName,
-            position: newGuestData.value.position,
-            assistance: newGuestData.value.assistance
+            id: 0,
+            fullname: newGuestData.value.fullName,
+            post: newGuestData.value.position,
+            assistance: newGuestData.value.assistance.map(assistant => ({
+                id: 0,
+                fullname: assistant.fullname,
+                post: assistant.post
+            }))
         };
-        guestsData.value.push(newGuestDataObject);
+        createGuestAjax(newGuestDataObject);
         newGuestData.value.fullName = '';
         newGuestData.value.position = '';
         newGuestData.value.assistance = [];
         isHidden.value = false;
-        createGuestAjax(newGuestDataObject)
     }
 };
 
 const createGuestAjax = (newGuest) => {
     GuestsApi.createGuest(newGuest)
         .catch(error => {
-            alert("Извините! Ошибка создания"+error);
+            alert("Извините! Ошибка создания" + error);
         });
-}
+};
+
+const getInfoAboutGuestAjax = async (id) => {
+    try {
+        const response = await GuestsApi.getRefactorGuest(id);
+        console.log('Данные:', response);
+        return response;
+    } catch (error) {
+        console.error('Ошибка при получении данных о госте:', error);
+        throw error;
+    }
+};
+
 const filteredGuests = computed(() => {
     if (searchQuery.value === '') {
-        return guestsData.value;
-    } else {
-        return guestsData.value.filter(item => item.fullName.toLowerCase().includes(searchQuery.value.toLowerCase()));
+        return props.guest_list.sort((a, b) => a.id - b.id);
     }
+    return props.guest_list.filter(item =>
+        item.fullname.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
+        item.post.toLowerCase().includes(searchQuery.value.toLowerCase())
+    );
 });
-
 </script>
 
-<style lang="scss">
+<style scoped lang="scss">
 .guest-page {
     font-size: 16px;
 }
 
-.guest-page__empty {
-    text-align: center;
-    margin: 20px 0;
-    font-style: italic;
-}
 </style>

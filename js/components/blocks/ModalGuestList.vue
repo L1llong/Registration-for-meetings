@@ -48,10 +48,12 @@
                 <div class="assistance__block-form">
                     <div class="assistance__block-input">
                         <div class="content__input">
-                            <input type="text" v-model="assistance.fullName" placeholder="ФИО" class="modal-content__input-name" >
+                            <input type="text" v-model="assistance.fullName" placeholder="ФИО"
+                                   class="modal-content__input-name">
                         </div>
                         <div class="content__input">
-                            <input type="text" v-model="assistance.position" placeholder="Должность" class="modal-content__input-position">
+                            <input type="text" v-model="assistance.position" placeholder="Должность"
+                                   class="modal-content__input-position">
                         </div>
                     </div>
                     <div class="assistance__block-btn">
@@ -64,17 +66,14 @@
                         :key="assistant.id"
                         class="assistance__list-item"
                     >
-                        <div>
-                            {{assistant.id}}.
-                        </div>
                         <div class="assistance__list-item-name">
-                            {{ assistant.fullName }}
+                            {{ assistant.fullname }}
                         </div>
-                         <div>
-                             -
-                         </div>
+                        <div>
+                            -
+                        </div>
                         <div class="assistance__list-item-position">
-                            {{ assistant.position }}
+                            {{ assistant.post }}
                         </div>
                     </div>
                 </div>
@@ -104,20 +103,19 @@ const props = defineProps({
     newGuest: Object,
     assistance: Object,
     checkboxOn: Boolean,
-    guests: Array
+    guests: Array,
 });
 
 const addAssistance = () => {
     const newAssistant = {
-        id: props.newGuest.assistance.length + 1,
-        fullName: props.assistance.fullName,
-        position: props.assistance.position,
+        id: 0, // Устанавливаем id в 0 для нового помощника
+        fullname: props.assistance.fullName,
+        post: props.assistance.position,
     };
     props.newGuest.assistance.push(newAssistant);
     props.assistance.fullName = '';
     props.assistance.position = '';
-
-}
+};
 
 </script>
 
@@ -170,6 +168,7 @@ const addAssistance = () => {
     width: 75%;
     margin: 0 auto 15px auto;
 }
+
 .modal-content__input-position, .modal-content__input-name {
     width: 100%;
     height: 40px;
@@ -186,6 +185,7 @@ const addAssistance = () => {
         border: 1px solid #9A41FE;
     }
 }
+
 .modal-content__checkbox {
     width: 75%;
     margin: 0 auto 20px auto;
@@ -223,6 +223,7 @@ const addAssistance = () => {
 
 .assistance__block {
     margin-top: 20px;
+
     .assistance__block-input {
         width: 80%;
         display: flex;
@@ -230,11 +231,11 @@ const addAssistance = () => {
         row-gap: 15px;
     }
 
-     .assistance__block-h2 {
+    .assistance__block-h2 {
         text-align: center;
     }
 
-     .assistance__block-form {
+    .assistance__block-form {
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -276,10 +277,12 @@ const addAssistance = () => {
         }
     }
 }
-.assistance__list-item-position{
+
+.assistance__list-item-position {
     text-align: center;
 }
-.assistance__list-item-name{
+
+.assistance__list-item-name {
     text-align: left;
 }
 </style>
