@@ -26,7 +26,8 @@ const props = defineProps({
     meetings: {
         type: Array,
         default: () => []
-    }
+    },
+    username: String,
 });
 
 const meetingsArray = ref(props.meetings);

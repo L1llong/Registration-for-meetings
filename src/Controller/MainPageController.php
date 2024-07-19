@@ -17,7 +17,7 @@ class MainPageController extends AbstractController
     {
         $user = $this->getUser();
         if (!$user) {
-            $username = 'You are not logged in.';
+            $username = 'No name';
             //throw $this->createAccessDeniedException('You are not logged in.');
         }
         else{

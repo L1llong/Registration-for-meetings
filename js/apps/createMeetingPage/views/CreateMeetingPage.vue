@@ -136,11 +136,10 @@ const save = () => {
         details: details,
     };
 
-    console.log(data);
-
     MeetingsApi.saveMeeting(data)
         .then(response => {
             console.log(response);
+            window.location.href = '/main_page';
         }).catch(error => {
             console.log('Error:', error);
     })
