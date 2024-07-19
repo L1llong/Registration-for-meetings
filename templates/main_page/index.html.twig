@@ -1,62 +1,23 @@
-{# templates/main_page/index.html.twig #}
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Главная</title>
-    <style>
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 8px;
-        }
-        th {
-            background-color: #f2f2f2;
-            text-align: left;
-        }
-        tbody tr {
-            cursor: pointer; /* Изменение курсора при наведении */
-        }
-    </style>
+{% extends 'base.html.twig' %}
+{% block javascripts %}
+    <script type="text/javascript" src="{{ asset('mainPage.bundle.js') }}"></script>
+{% endblock %}
+{% block body %}
+    <div id="app"></div>
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const rows = document.querySelectorAll('tbody tr');
-            rows.forEach(row => {
-                row.addEventListener('click', function() {
-                    const href = this.getAttribute('data-href');
-                    if (href) {
-                        window.location.href = href;
-                    }
-                });
-            });
+        const data = [
+            {% for meeting in meetings %}
+            {
+                {% for key, value in meeting %}
+                "{{ key }}": "{{ value|join('; ') }}",
+                {% endfor %}
+            },
+            {% endfor %}
+        ];
+        console.log(data)
+        window.mountMainPage('#app', {
+            username: 'Test Name',
+            meetings: data,
         });
     </script>
-</head>
-<body>
-<h1>{{ tab }}</h1>
-<table>
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Name</th>
-        <th>Date</th>
-        <th>Place</th>
-        <th>Status</th>
-    </tr>
-    </thead>
-    <tbody>
-    {% for meeting in meetings %}
-        <tr data-href="{{ path('meeting_details', {'id': meeting.id}) }}">
-            <td>{{ meeting.id }}</td>
-            <td>{{ meeting.name }}</td>
-            <td>{{ meeting.date }}</td>
-            <td>{{ meeting.place }}</td>
-            <td>{{ meeting.status }}</td>
-        </tr>
-    {% endfor %}
-    </tbody>
-</table>
-</body>
-</html>
+{% endblock %}
