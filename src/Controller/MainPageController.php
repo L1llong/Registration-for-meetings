@@ -40,8 +40,16 @@ class MainPageController extends AbstractController
     public function meetingDetails(int $id, MeetingsServ $meetingsServ): Response
     {
         $data = $meetingsServ->getMeetingInfo($id);
+        $user = $this->getUser();
+        if (!$user) {
+            $username = 'No name';
+            //throw $this->createAccessDeniedException('You are not logged in.');
+        } else {
+            $username = $user->getUsername();
+        }
         return $this->render('main_page/meeting_details.html.twig', [
             'data' => $data,
+            'username' => $username,
         ]);
     }
 }
