@@ -29,11 +29,20 @@ class CreateNewMeetingController extends AbstractController
     #[Route('/new_meeting', name: 'create_new_meeting_form', methods: ['GET'])]
     public function GetForm(MeetingRepository $meetingRepository, SerializerInterface $serializer, MeetingsServ $meetingsServ): Response
     {
+        $user = $this->getUser();
+        if (!$user) {
+            $username = 'You are not logged in.';
+            //throw $this->createAccessDeniedException('You are not logged in.');
+        }
+        else{
+            $username = $user->getUsername();
+        }
         $templs = $meetingsServ->getAllMeetings('templates');
         //return $this->json($templs);
         return $this->render('create_new_meeting/index.html.twig', [
             'controller_name' => 'CreateNewMeetingController',
             'templs' => $templs,
+            'username' => $username,
         ]);
     }
     #[Route('/new_meeting/get_templ_{id}', name: 'get_templ_id', methods: ['GET'])]

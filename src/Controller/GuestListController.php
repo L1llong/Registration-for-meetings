@@ -22,8 +22,19 @@ class GuestListController extends AbstractController
     public function index(PersonServ $personServ): Response
     {
         $data = $personServ->getAllPerson();
+
+        $user = $this->getUser();
+        if (!$user) {
+            $username = 'You are not logged in.';
+            //throw $this->createAccessDeniedException('You are not logged in.');
+        }
+        else{
+            $username = $user->getUsername();
+        }
+
         return $this->render('guest_list/index.html.twig', [
             'guest_list' => $data,
+            'username' => $username
         ]);
     }
 

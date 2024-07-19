@@ -15,6 +15,15 @@ class MainPageController extends AbstractController
     #[Route('/main_page', name: 'app_all_meetings')]
     public function index(MeetingsServ $meetingsServ, Request $request): Response
     {
+        $user = $this->getUser();
+        if (!$user) {
+            $username = 'You are not logged in.';
+            //throw $this->createAccessDeniedException('You are not logged in.');
+        }
+        else{
+            $username = $user->getUsername();
+        }
+
         $active_tab = $request->query->get('tab');
         if ($active_tab !== null) {
             $data = $meetingsServ->getAllMeetings($active_tab);
@@ -24,6 +33,7 @@ class MainPageController extends AbstractController
         return $this->render('main_page/index.html.twig', [
             'meetings' => $data,
             'tab' => $active_tab,
+            'username' => $username
         ]);
     }
     #[Route('/main_page/meeting_{id}', name: 'meeting_details')]
