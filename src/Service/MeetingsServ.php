@@ -171,7 +171,14 @@ class MeetingsServ
 //
 //        ];
 
-        $meeting = $this->entityManager->getRepository(Meeting::class)->find($data['meeting_id']);
+        if ($data['meeting_id'] == 0)
+        {
+            $meeting = new Meeting();
+        }
+        else
+        {
+            $meeting = $this->entityManager->getRepository(Meeting::class)->find($data['meeting_id']);
+        }
         $active_type = $data['meeting_type'];
         switch ($active_type)
         {
@@ -197,7 +204,7 @@ class MeetingsServ
         //$responseData = [];
         foreach ($data['details'] as $group)
         {
-            if (isset($group['work_group_id'])){
+            if ($group['work_group_id'] != 0){
                 $workGroup = $this->entityManager->getRepository(WorkGroup::class)->find($group['work_group_id']);
                 if ($group['name'] != $workGroup->getName())
                 {
