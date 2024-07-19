@@ -66,6 +66,7 @@ class PersonServ
             $assistant = $relation->getAssistant();
             $assistance[] = [
                 'id' => $assistant->getId(),
+                'fullname' => $assistant->getName(),
                 'post' => $assistant->getPost()
             ];
         }
