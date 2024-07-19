@@ -1,14 +1,17 @@
 <template>
     <MainLayout :username="username">
         <div class="main-page">
-            <SecondLevelHeader/>
+            <SecondLevelHeader :countArray="meetingsCountArray"/>
             <DefaultMainPage
                 v-if="defaultShow"
             />
             <MeetingMainPage
                 v-else
                 :meeting-list="meetingsArray"
-                @meeting-deleted="handleMeetingDeleted"
+                @meeting-deleted="sortMeetingsAfterDeleteAndRebuild"
+                @meeting-rebuild = "sortMeetingsAfterDeleteAndRebuild"
+                @all-meetings-deleted="sortMeetingsAfterAllDeleteAndRebuild"
+                @all-meetings-rebuild="sortMeetingsAfterAllDeleteAndRebuild"
             />
         </div>
     </MainLayout>
@@ -28,13 +31,20 @@ const props = defineProps({
         default: () => []
     },
     username: String,
+    meetingsCountArray:{
+        type: Array,
+        default: () => [1,2,3,4]
+    }
 });
 
 const meetingsArray = ref(props.meetings);
 
-const handleMeetingDeleted = (id) => {
+const sortMeetingsAfterDeleteAndRebuild = (id) => {
     meetingsArray.value = meetingsArray.value.filter(meeting => meeting.id !== id);
+};const sortMeetingsAfterAllDeleteAndRebuild = (ids) => {
+    meetingsArray.value = meetingsArray.value.filter(meeting => !ids.includes(meeting.id));
 };
+
 
 const defaultShow = computed(() =>
     meetingsArray.value.length === 0 &&

@@ -42,7 +42,7 @@
 
                 <div v-if="currentTab==='basket'">
                     <RestoreButton
-                    @meeting-rebuild="rebuildMeeting"
+                        @meeting-rebuild="rebuildMeeting"
                     />
                     <DeleteButton
                         @meeting-deleted="deleteMeeting"
@@ -65,7 +65,7 @@
         <ItemModalBlock
             :meeting-id="meeting.id"
             :is-visible="isPopupVisible"
-            @delete-meeting="deleteMeeting"
+            @meeting-deleted="deleteMeeting"
         />
     </tr>
 </template>
@@ -98,18 +98,23 @@ const togglePopup = () => {
     isPopupVisible.value = !isPopupVisible.value;
 };
 
-const rebuildMeeting = () => {
-    // ЗДЕСЬ БУДЕТ AJAX для восстановления
-};
-
-const deleteMeeting = async () => {
-    try {
-        await MeetingsApi.deleteMeeting(props.meeting.id);
-        emit('meetingDeleted', props.meeting.id);
+const rebuildMeeting = async () => {
+    emit('meeting-rebuild', props.meeting.id);
+    try{
+        await MeetingsApi.rebuildAllMeetings([props.meeting.id]);
     } catch (error) {
-        alert("Ошибка удаления");
+        console.error('Ошибка обновления одного:', error);
     }
 };
+const deleteMeeting = async () => {
+    emit('meeting-deleted', props.meeting.id);
+    try {
+        await MeetingsApi.deleteMeetings([props.meeting.id]);
+    } catch (error) {
+        console.error('Ошибка удаления одного:', error);
+    }
+};
+
 
 const openMeetingDetails = () => {
     window.location.href = `/main_page/meeting_${props.meeting.id}`;
