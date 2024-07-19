@@ -129,7 +129,7 @@ const filteredGuests = computed(() => {
 
 </script>
 
-<style lang="scss">
+<style scoped lang="scss">
 .guest-page {
     font-size: 16px;
 }

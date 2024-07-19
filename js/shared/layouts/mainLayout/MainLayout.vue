@@ -1,12 +1,12 @@
 <template>
     <DefaultHeader :username="props.username"/>
     <div class="container">
-        <slot></slot>
+        <slot/>
     </div>
 </template>
 
 <script setup>
-import DefaultHeader from "./DefaultHeader.vue";
+import DefaultHeader from "./components/DefaultHeader.vue";
 const props = defineProps({
     username: String,
 });

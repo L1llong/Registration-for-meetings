@@ -26,9 +26,20 @@ class EditMeetingController extends AbstractController
         if (!$meeting_info) {
             return $this->json(['message' => 'Meeting not found'], 404);
         }
+
+        $user = $this->getUser();
+        if (!$user) {
+            $username = 'You are not logged in.';
+            //throw $this->createAccessDeniedException('You are not logged in.');
+        }
+        else{
+            $username = $user->getUsername();
+        }
+
         return $this->render('edit_meeting/index.html.twig', [
             'controller_name' => 'EditMeetingController',
             'meeting' => $meeting_info,
+            'username' => $username
         ]);
         //return $this->json($meeting_info, 200);
     }

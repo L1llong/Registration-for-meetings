@@ -1,5 +1,5 @@
 <template>
-    <MainLayout :username="props.username">
+    <MainLayout :username="username">
         <ConfirmModal
             v-show="confirmModalIsOpen"
             @cancel="confirmModalIsOpen = false"
@@ -44,7 +44,7 @@ const props = defineProps({
     username: String,
     templates: {
         type: Array,
-        default: () => []
+        default: () => [],
     }
 });
 const search = ref('');
