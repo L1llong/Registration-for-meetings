@@ -13,6 +13,7 @@
                     <div>
                         <BasicInfo
                             :data="info"
+                            @updateData="updateInfo"
                         />
                         <Participants
                             :data="participants"
@@ -104,16 +105,22 @@ const useTemplate = (id) => {
 }
 
 const sendBasicInfo = () => {
-    MeetingsApi.sendBasicInfo({
-            name: info.value[0].name,
-            place: info.value[0].place,
-            time: info.value[0].time,
-            date: info.value[0].date,
-        }
-    ).then(response => {
-        persons.value = response.data.persons;
-        meetingId.value = response.data.meeting.id;
-    });
+    console.log({
+                name: info.value[0].name,
+                place: info.value[0].place,
+                time: info.value[0].time,
+                date: info.value[0].date,
+            });
+    // MeetingsApi.sendBasicInfo({
+    //         name: info.value[0].name,
+    //         place: info.value[0].place,
+    //         time: info.value[0].time,
+    //         date: info.value[0].date,
+    //     }
+    // ).then(response => {
+    //     persons.value = response.data.persons;
+    //     meetingId.value = response.data.meeting.id;
+    // });
 }
 
 const save = () => {
@@ -148,6 +155,10 @@ const save = () => {
     //     }).catch(error => {
     //         console.log('Error:', error);
     // })
+}
+
+const updateInfo = (updatedInfo) => {
+    info.value[0][updatedInfo.id] = updatedInfo.value;
 }
 </script>
 

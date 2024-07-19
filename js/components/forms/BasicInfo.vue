@@ -25,6 +25,7 @@
                     v-if="input.isVisible"
                     v-model="input.value"
                     @keydown.enter="hideInputAndShowText(input)"
+                    @blur="emit('updateData', { id: input.id, value: input.value })"
                 >
                 <span
                     v-if="!input.isVisible"
@@ -55,15 +56,17 @@ const props = defineProps({
     },
 });
 
+const emit = defineEmits('updateData');
+
 const isFormVisible = ref(true);
 const toggleForm = () => {
-    isFormVisible.value = !isFormVisible.value
+    isFormVisible.value = !isFormVisible.value;
 }
 
 const inputs = computed(() => (
     [
         { id: 'name', label: 'Наименование', type: 'text', value: props.data[0].name, isVisible: true },
-        { id: 'location', label: 'Место', type: 'text', value: props.data[0].place, isVisible: true },
+        { id: 'place', label: 'Место', type: 'text', value: props.data[0].place, isVisible: true },
         { id: 'time', label: 'Время', type: 'time', value: props.data[0].time, isVisible: true },
         { id: 'date', label: 'Дата', type: 'date', value: props.data[0].date, isVisible: true },
     ]
