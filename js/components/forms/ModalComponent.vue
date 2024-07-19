@@ -69,7 +69,9 @@
                     </span>
                     <button
                         @click="$emit('add-participants', selectedParticipants);
-                        $emit('close-modal')">Добавить
+                        $emit('close-modal')"
+                    >
+                        Добавить
                     </button>
                 </div>
             </div>
@@ -81,27 +83,17 @@
 import {ref, computed} from 'vue';
 import {defineProps} from 'vue';
 
-defineProps({
+const props = defineProps({
     hidden: Boolean,
-    groupId: Number
+    groupId: Number,
+    persons: Array,
 });
 
 
 const searchQuery = ref('');
 const selectedParticipants = ref([]);
-const participants = ref([
-    {id: 1, name: 'Иван Иванов', post: 'Руководитель', isSelected: false},
-    {id: 2, name: 'Петр Петров', post: 'Инженер', isSelected: false},
-    {id: 3, name: 'Сидор Сидоров', post: 'Маркетолог', isSelected: false},
-    {id: 4, name: 'Алексей Алексеев', post: 'Программист', isSelected: false},
-    {id: 5, name: 'Антон Антонов', post: 'Менеджер', isSelected: false},
-    {id: 6, name: 'Андрей Андрёев', post: 'Руководитель', isSelected: false},
-    {id: 7, name: 'Алексей Алексеев', post: 'Программист', isSelected: false},
-    {id: 8, name: 'Антон Антонов', post: 'Менеджер', isSelected: false},
-    {id: 9, name: 'Алексей Алексеев', post: 'Руководитель', isSelected: false},
-    {id: 10, name: 'Антон Антонов', post: 'Менеджер', isSelected: false},
-    {id: 11, name: 'Алексей Алексеев', post: 'Программист', isSelected: false},
-]);
+const selectionOrder = ref([]);
+const participants = computed(() => props.persons)
 
 // обработчик для события update-participants
 
@@ -114,7 +106,6 @@ const filteredParticipants = computed(() => {
 
 
 // Выбор участника
-const selectionOrder = ref([]);
 const toggleParticipantSelection = (participant) => {
     participant.isSelected = !participant.isSelected;
     if (participant.isSelected) {

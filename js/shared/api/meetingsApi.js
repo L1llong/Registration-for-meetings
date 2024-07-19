@@ -5,6 +5,22 @@ export default class MeetingsApi extends AxiosWrapper {
         const url = `/delete_meeting_${id}`;
         return this.post(url, {});
     }
+
+    static getTemplateDetails(id) {
+        const url = `/new_meeting/get_templ_${id}`;
+        return this.get(url, {});
+    }
+
+    static sendBasicInfo(info) {
+        const url = '/new_meeting';
+        return this.post(url, info);
+    }
+
+    static saveMeeting(details) {
+        const url = '/new_meeting/add_work_groups';
+        return this.post(url, details);
+    }
+
     static deleteAllMeetings(meetingsArrayId) {
         const url = `/delete_meetings`;
         return this.post(url, {meetingsArrayId});
