@@ -188,7 +188,7 @@ const addNewGroup = () => {
 
 // Удаление группы
 const deleteGroup = (index) => {
-    groups.splice(index, 1);
+    groups.value.splice(index, 1);
     countGroup.value--;
 };
 
