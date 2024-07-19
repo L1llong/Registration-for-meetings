@@ -68,6 +68,7 @@
         :participant-name="selectedParticipantName"
         :participant-index="selectedParticipantIndex"
         @close-markModal="isHiddenModal = false"
+        @mark-participant="markParticipantInList"
     />
 </template>
 
@@ -78,26 +79,27 @@ import {ref, computed} from 'vue';
 
 let activeTab = ref('all');
 let markedParticipants = ref([]);
-let toggleButtonColor = ref('');
-let toggleButtonTextColor = ref('');
-let isToggled = ref(false);
 const isHiddenModal = ref(false);
 let selectedParticipantName = ref('');
 let selectedParticipantIndex = ref('');
 const searchQuery = ref('');
-// Поиск по имени
 
+
+const markParticipantInList = (participantName) => {
+    const participant = participants.value.find(participant => participant.name === participantName);
+    if (participant) {
+        participant.checked = true;
+        participants.value.splice(participants.value.indexOf(participant), 1);
+        markedParticipants.value.unshift(participant);
+    }
+    isHiddenModal.value = false;
+}
 const openModal = (participant, index) => {
         selectedParticipantName.value = participant.name;
         selectedParticipantIndex.value = index + '.';
         isHiddenModal.value = true;
 }
 
-const toggleCheckboxes = () => {
-    participants.value.forEach(participant => {
-        participant.showCheckbox = !participant.showCheckbox;
-    });
-}
 
 const displayedParticipants = computed(() => {
     if (activeTab.value === 'all') {
@@ -108,7 +110,7 @@ const displayedParticipants = computed(() => {
 })
 
 const markParticipant = (participant) => {
-    participant.checked = !participant.checked;
+    participant.checked =!participant.checked;
     if (participant.checked) {
         participants.value.splice(participants.value.indexOf(participant), 1);
         markedParticipants.value.unshift(participant);
@@ -119,11 +121,11 @@ const markParticipant = (participant) => {
 }
 
 let participants = ref([
-    {id: 1, name: 'Смирнов Федор Васильевич', showCheckbox: false, checked: false},
-    {id: 2, name: 'Иванов Иван Иванович', showCheckbox: false, checked: false},
-    {id: 3, name: 'Петров Петр Петрович', showCheckbox: false, checked: false},
-    {id: 4, name: 'Сидоров Сидор Сидорович', showCheckbox: false, checked: false},
-    {id: 5, name: 'Кузнецов Кузьма Кузнецович', showCheckbox: false, checked: false},
+    {id: 1, name: 'Смирнов Федор Васильевич', checked: false},
+    {id: 2, name: 'Иванов Иван Иванович', checked: false},
+    {id: 3, name: 'Петров Петр Петрович', checked: false},
+    {id: 4, name: 'Сидоров Сидор Сидорович', checked: false},
+    {id: 5, name: 'Кузнецов Кузьма Кузнецович', checked: false},
 ]);
 
 const handleClick = (tab) => {
@@ -320,3 +322,5 @@ h4 {
     font-size: x-large;
 }
 </style>
+
+
