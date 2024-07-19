@@ -2,11 +2,7 @@
     <MainLayout>
         <DefaultForm>
             <div class="register-container">
-                <form
-                    action="/register"
-                    method="post"
-                    @submit="onSubmit"
-                >
+                <div>
                     <h1>Регистрация</h1>
 
                     <label for="login"><b>Логин</b></label>
@@ -21,10 +17,11 @@
                     <button
                         type="submit"
                         class="register-btn"
+                        @click="onSubmit"
                     >
                         Зарегистрировать
                     </button>
-                </form>
+                </div>
             </div>
         </DefaultForm>
     </MainLayout>
@@ -38,12 +35,13 @@ import UserApi from "../../../shared/api/userApi";
 const onSubmit = async (event) => {
     const form = event.target;
     const formData = new FormData(form);
-    UserApi.register(formData)
-        .then(response => {
-            console.log("Регистрация успешна:", response);
-        }).catch(error => {
-            console.log("Ошибка:", error);
-    })
+    console.log(event.target);
+    // UserApi.register(formData)
+    //     .then(response => {
+    //         console.log("Регистрация успешна:", response);
+    //     }).catch(error => {
+    //         console.log("Ошибка:", error);
+    // })
 };
 </script>
 

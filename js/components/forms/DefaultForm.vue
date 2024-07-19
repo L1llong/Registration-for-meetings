@@ -7,7 +7,7 @@
 </script>
 
 <style lang="scss">
-form {
+.register-container div {
     width: 250px;
     border-radius: 20px;
     border: 1px solid #b6b6b6;
