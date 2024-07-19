@@ -23,11 +23,11 @@ export default class MeetingsApi extends AxiosWrapper {
 
     static deleteAllMeetings(meetingsArrayId) {
         const url = `/delete_meetings`;
-        return this.post(url, {meetingsArrayId});
+        return this.post(url, meetingsArrayId);
     }
     static recoverAllMeetings(meetingsArrayId) {
         const url = `/recover_meetings`;
-        return this.post(url, {meetingsArrayId});
+        return this.post(url, meetingsArrayId);
     }
 
     static fetchTemplates() {

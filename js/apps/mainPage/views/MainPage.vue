@@ -11,7 +11,7 @@
                 @meeting-deleted="handleMeetingDeleted"
             />
         </div>
-    </MainLayout>+
+    </MainLayout>
 </template>
 
 <script setup>
