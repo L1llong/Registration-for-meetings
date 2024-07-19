@@ -16,29 +16,33 @@ use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 
 class DeleteMeetingController extends AbstractController
 {
-    #[Route('/delete_meeting_{id}', name: 'app_delete_meeting', methods: ['POST'])]
-    public function index($id, EntityManagerInterface $entityManager, Request $request): JsonResponse
+    #[Route('/delete_meetings', name: 'app_delete_meeting', methods: ['POST'])]
+    public function index(EntityManagerInterface $entityManager, Request $request): JsonResponse
     {
-        $meeting = $entityManager->getRepository(Meeting::class)->find($id);
-        if (!$meeting) {
-            return new JsonResponse(['message' => 'Meeting not found'], 404);
-        }
-        $status = $entityManager->getRepository(Status::class)->find(3);
-        if ($meeting->getStatus() == $status)
+        $deleteMeetingsId = json_decode($request->getContent(), true);
+        foreach ($deleteMeetingsId as $deleteMeetingId)
         {
-            foreach ($meeting->getParticipants() as $participant) {
-                $entityManager->remove($participant);
+            $meeting = $entityManager->getRepository(Meeting::class)->find($deleteMeetingId);
+            if (!$meeting) {
+                return new JsonResponse(['message' => 'Meeting not found'], 404);
             }
-            foreach ($meeting->getMeetingWorkGroups() as $meetingWorkGroup) {
-                $entityManager->remove($meetingWorkGroup);
+            $status = $entityManager->getRepository(Status::class)->find(3);
+            if ($meeting->getStatus() == $status)
+            {
+                foreach ($meeting->getParticipants() as $participant) {
+                    $entityManager->remove($participant);
+                }
+                foreach ($meeting->getMeetingWorkGroups() as $meetingWorkGroup) {
+                    $entityManager->remove($meetingWorkGroup);
+                }
+                $entityManager->remove($meeting);
             }
-            $entityManager->remove($meeting);
+            else
+            {
+                $meeting->setStatus($status);
+            }
+            $entityManager->flush();
         }
-        else
-        {
-            $meeting->setStatus($status);
-        }
-        $entityManager->flush();
-        return new JsonResponse(['message' => 'Meeting deleted successfully'], 200);
+        return new JsonResponse(['message' => 'Meetings deleted successfully'], 200);
     }
 }

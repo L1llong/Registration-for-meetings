@@ -1,44 +1,71 @@
 <template>
     <div class="participants">
-        <div class="basicInfo__header"
+        <div class="basic-info__header"
              @click="toggleParticipants"
-             style="cursor: pointer"
+             @click.once="emit('sendBasicInfo');"
         >
             <h2>Участники</h2>
-            <img :class="{ rotated: isParticipantsVisible }"
-                 src="/js/assets/img/Vector.svg" alt=""
-                 style="margin-left: 10px"
+            <img
+                src="/js/assets/img/Vector.svg"
+                alt=""
+                style="margin-left: 10px"
+                :class="{ rotated: isParticipantsVisible }"
             >
         </div>
         <div v-if="isParticipantsVisible">
-            <label>Количество участников: {{ countParticipants }} </label>
-            <label>Количество групп: {{ countGroup }}</label>
-            <button @click="addNewGroup">Добавить группу</button>
-            <template v-for="(group, index) in groups" :key="index">
+            <label>
+                Количество участников: {{ countParticipants }}
+            </label>
+            <label>
+                Количество групп: {{ countGroup }}
+            </label>
+            <button @click="addNewGroup">
+                Добавить группу
+            </button>
+            <template
+                v-for="(group, index) in groups"
+                :key="index"
+            >
                 <div class="item-participants">
                     <div style="display: flex;justify-content: space-between;align-items: center;">
-                        <div class="item-participants__group"
-                             @click="toggleGroup(index)"
+                        <div
+                            class="item-participants__group"
+                            @click="toggleGroup(index)"
                         >
-                            <img :class="{ rotated: group.isVisible }"
-                                 src="/js/assets/img/Vector.svg"
-                                 alt=""
+                            <img
+                                :class="{ rotated: isVisibleData[index] }"
+                                src="/js/assets/img/Vector.svg"
+                                alt=""
                             >
-                            <h3 v-if="!group.isEditing">{{ group.name }}</h3>
+                            <h3 v-if="!isEditingData[index]">
+                                {{ group.name }}
+                            </h3>
                             <input v-else
                                    type="text"
                                    v-model="group.name"
-                                   @blur="group.isEditing = false"
                                    style="font-size: 16px; font-weight: bold; margin-left: 20px; width: 500px; height: 30px; padding: 10px;"
+                                   @blur="isEditingData[index] = false"
                             >
                         </div>
                         <div class="item-participants__icon">
-                            <img src="/js/assets/img/plus.svg" alt="" @click="openModal(index)">
-                            <img src="/js/assets/img/edit.svg" alt="" @click="group.isEditing = true">
-                            <img src="/js/assets/img/delete.svg" alt="" @click="deleteGroup(index)">
+                            <img
+                                src="/js/assets/img/plus.svg"
+                                alt=""
+                                @click="openModal(index)"
+                            >
+                            <img
+                                src="/js/assets/img/edit.svg"
+                                alt=""
+                                @click="isEditingData[index] = true"
+                            >
+                            <img
+                                src="/js/assets/img/delete.svg"
+                                alt=""
+                                @click="deleteGroup(index)"
+                            >
                         </div>
                     </div>
-                    <div v-if="group.isVisible" class="item-participants__table">
+                    <div v-if="isVisibleData[index]" class="item-participants__table">
                         <table>
                             <thead>
                             <tr>
@@ -49,12 +76,19 @@
                             </tr>
                             </thead>
                             <tbody>
-                            <tr v-for="(template,index) in group.tables" :key="template.id">
-                                <td>{{ index +1 }}</td>
-                                <td>{{ template.name }}</td>
-                                <td>{{ template.post }}</td>
+                            <tr
+                                v-for="(participant, id) in group.participants"
+                                :key="participant.id"
+                            >
+                                <td>{{ id + 1 }}</td>
+                                <td>{{ participant.name }}</td>
+                                <td>{{ participant.post }}</td>
                                 <td>
-                                    <img src="/js/assets/img/delete.svg" alt="" @click="deleteParticipant(index)">
+                                    <img
+                                        src="/js/assets/img/delete.svg"
+                                        alt=""
+                                        @click="deleteParticipant(id, index)"
+                                    >
                                 </td>
                             </tr>
                             </tbody>
@@ -69,27 +103,48 @@
         v-show="hidden"
         :hidden="hidden"
         :groupId="selectedGroupId"
+        :persons="persons"
         @close-modal="hidden = false"
-        @add-participants="addParticipants" />
+        @add-participants="addParticipants"
+    />
 </template>
 
 <script setup>
-import { ref, reactive, computed } from 'vue';
+import { ref, computed, defineProps, defineEmits } from 'vue';
 import ModalComponent from "./ModalComponent.vue";
 
-const countGroup = ref(0);
+const props = defineProps({
+    data: {
+        type: Array,
+        default: () => []
+    },
+    persons: {
+        type: Array,
+        default: () => []
+    },
+});
+
+const emit = defineEmits(['sendBasicInfo']);
+
 const showGroupBlock = ref(false);
-const groups = reactive([]);
 const hidden = ref(false);
 const isParticipantsVisible = ref(false)
 const selectedGroupId = ref(0);
+const groups = computed(() => props.data);
+
+const isVisibleData = ref(groups.value.map(el => false));
+const isEditingData = ref(groups.value.map(el => false));
 
 const countParticipants = computed(() => {
     let count = 0;
-    groups.forEach((group) => {
-        count += group.tables.length;
+    groups.value.forEach((group) => {
+        count += group.participants.length;
     });
     return count;
+})
+
+const countGroup = computed(() => {
+    return groups.value.length;
 })
 
 // Открытие модального окна
@@ -99,19 +154,26 @@ const openModal = (groupId) => {
 };
 
 // Удаление участника из группы
-const deleteParticipant = (index) => {
-    groups[selectedGroupId.value].tables.splice(index, 1);
+const deleteParticipant = (participantId, groupId) => {
+    groups.value[groupId].participants.splice(participantId, 1);
 }
 
 // Добавление участников в группу
 const addParticipants = (participants) => {
-    const selectedGroup = groups[selectedGroupId.value];
+
+    let position = 1;
+    participants.forEach(participant => {
+        participant.position = position;
+        position++;
+    })
+
+    const selectedGroup = groups.value[selectedGroupId.value];
     participants.forEach((participant) => {
-        const existingParticipant = groups.find((group) => {
-            return group.tables.some((tableParticipant) => tableParticipant.id === participant.id);
+        const existingParticipant = groups.value.find((group) => {
+            return group.participants.some((tableParticipant) => tableParticipant.id === participant.id);
         });
         if (!existingParticipant) {
-            selectedGroup.tables.push(participant);
+            selectedGroup.participants.push(participant);
         }
     });
 };
@@ -124,30 +186,36 @@ const toggleParticipants = () => {
 // Добавление новой группы
 const addNewGroup = () => {
     showGroupBlock.value = true;
-    const newGroup = { name: `Группа ${groups.length + 1}`, isVisible: false, isEditing: false, tables: [] };
-    groups.push(newGroup);
+    const newGroup = {
+        name: `Группа ${groups.value.length + 1}`,
+        participants: [],
+        group_position: groups.value.length + 1,
+        group_id: 0,
+    };
+    groups.value.push(newGroup);
+    isVisibleData.value.push(false);
+    isEditingData.value.push(false);
     countGroup.value++;
 };
 
 // Удаление группы
 const deleteGroup = (index) => {
-    groups.splice(index, 1);
+    groups.value.splice(index, 1);
     countGroup.value--;
 };
 
 // Переключение видимости групп
 const toggleGroup = (index) => {
-    if (!groups[index].isEditing) {
-        groups[index].isVisible = !groups[index].isVisible;
+    if (!isEditingData.value[index]) {
+        isVisibleData.value[index] = !isVisibleData.value[index];
     }
 };
-
-
-
 
 </script>
 
 <style lang="scss">
+@import "../../assets/styles/scss/mixins.scss";
+
 .participants {
     padding-left: 20px;
 
@@ -189,7 +257,7 @@ const toggleGroup = (index) => {
 }
 
 .item-participants__table {
-    width:100%;
+    width: 100%;
     margin-top: 40px;
 
     th:last-child, td:last-child {
@@ -198,38 +266,14 @@ const toggleGroup = (index) => {
 }
 
 table {
-    width: 100%;
+    @include table-style;
 
     thead tr {
-        color: #CFCED4;
-        display: grid;
         grid-template-columns: 5% 45% 45% 5%;
-        margin-bottom: 20px;
     }
 
     tbody tr {
-        text-align: center;
-        display: grid;
         grid-template-columns: 5% 45% 45% 5%;
-        padding-bottom: 20px;
-        padding-top: 20px;
-        border-top: #CFCED4 solid 1px;
-        transition: 0.3s;
-        cursor: pointer;
-
-        img {
-            height: 24px;
-            width: 21px;
-            cursor: pointer;
-        }
-    }
-
-    tbody tr:hover {
-        background-color: #EFEBF4;
-    }
-
-    th, td {
-        text-align: left;
     }
 }
 

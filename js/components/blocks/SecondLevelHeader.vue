@@ -2,71 +2,57 @@
     <div class="second-header">
         <div class="second-header__navbar">
             <ul class="header-list">
-                <li class="header-list__item test">
+                <li class="header-list__item" :class="{ active: isActive('/main_page') }">
                     <div class="list__item-content ">
-                        <a href="#" class="content__link active ">Запланированные</a>
+                        <a href="/main_page" class="content__link" >Запланированные</a>
                     </div>
-                    <div class="list__item-content-count none">
+                    <div :class="{ active_count: isActive('/main_page') }" class="list__item-content-count">
                         4
                     </div>
                 </li>
-                <li class="header-list__item">
+                <li class="header-list__item" :class="{ active: isActive('/main_page?tab=drafts') }">
                     <div class="list__item-content">
-                        <a href="#" class="content__link">Черновики</a>
+                        <a href="/main_page?tab=drafts" class="content__link" >Черновики</a>
                     </div>
-                    <div class="list__item-content-count">
+                    <div :class="{ active_count: isActive('/main_page?tab=drafts') }" class="list__item-content-count">
                         4
                     </div>
                 </li>
-                <li class="header-list__item">
+                <li class="header-list__item" :class="{ active: isActive('/main_page?tab=basket') }">
                     <div class="list__item-content">
-                        <a href="#" class="content__link">Корзина</a>
+                        <a href="/main_page?tab=basket" class="content__link" >Корзина</a>
                     </div>
-                    <div class="list__item-content-count">
+                    <div :class="{ active_count: isActive('/main_page?tab=basket') }" class="list__item-content-count">
                         4
                     </div>
                 </li>
-                <li class="header-list__item">
+                <li class="header-list__item" :class="{ active: isActive('/main_page?tab=completed') }">
                     <div class="list__item-content">
-                        <a href="#" class="content__link">Завершенные</a>
+                        <a href="/main_page?tab=completed" class="content__link" >Завершенные</a>
                     </div>
-                    <div class="list__item-content-count">
+                    <div :class="{ active_count: isActive('/main_page?tab=completed') }" class="list__item-content-count">
                         4
                     </div>
                 </li>
             </ul>
-<!--            <div class="sort-block">
-                <div class="header-sort">
-                    <div class="header-sort__item">|</div>
-                    <img @click="onSortedItem" src="/js/assets/img/sort.png" alt="" class="header-sort__icon">
-                    <div class="header-sort__item">Фильтр</div>
-                </div>
-                <ul class="sort__list sorted" id="sort__list">
-                    <li>Имя</li>
-                    <li>Дата</li>
-                    <li>Статус</li>
-                </ul>
-            </div>-->
         </div>
     </div>
 </template>
 
-<script>
-export default {
-    name: "SecondLevelHeader",
-    methods: {
-        onSortedItem() {
-            const sortWindow = document.getElementById('sort__list');
-            if (sortWindow.classList.contains('sort__list')) {
-                sortWindow.classList.remove('sort__list')
-                sortWindow.classList.add('sort__list-view')
-            } else {
-                sortWindow.classList.remove('sort__list-view')
-                sortWindow.classList.add('sort__list')
-            }
-        }
-    }
-}
+<script setup>
+import { ref, onMounted } from 'vue';
+
+const currentPath = ref(window.location.pathname + window.location.search);
+
+const isActive = (path) => {
+    return currentPath.value === path;
+};
+
+onMounted(() => {
+    window.addEventListener('popstate', () => {
+        currentPath.value = window.location.pathname + window.location.search;
+    });
+});
 </script>
 
 <style lang="scss">
@@ -76,10 +62,14 @@ body {
 }
 
 .header-list {
+    padding: 0;
     list-style-type: none;
     display: flex;
     color: black;
     font-size: 24px;
+    width: 80%;
+    justify-content: center;
+    gap:40px;
 }
 
 .header-list__item {
@@ -92,11 +82,11 @@ body {
 }
 
 .second-header__navbar {
-    width: 70%;
+    width: 85%;
     margin: 0 auto;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     font-size: 24px;
 }
 
@@ -105,13 +95,13 @@ body {
     color: black;;
 }
 
-.test {
-    background-color: #9A41FE;
-    color: white;
-}
 
 .active {
-    color: white;
+    background-color: #9A41FE;
+    a{
+        color: white;
+    }
+
 }
 
 .list__item-content-count {
@@ -139,7 +129,7 @@ body {
     left:10px;
     list-style-type: none;
 }
-.none {
+.active_count {
     display: none;
 }
 

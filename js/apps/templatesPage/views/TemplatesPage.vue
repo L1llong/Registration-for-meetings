@@ -1,5 +1,5 @@
 <template>
-    <MainLayout :username="props.username">
+    <MainLayout :username="username">
         <ConfirmModal
             v-show="confirmModalIsOpen"
             @cancel="confirmModalIsOpen = false"
@@ -38,13 +38,13 @@ import { defineProps, ref } from 'vue';
 import MainLayout from "../../../components/blocks/MainLayout.vue";
 import MeetingTable from "../../../components/blocks/MeetingTable.vue";
 import ConfirmModal from "../../../components/blocks/ConfirmModal.vue";
-import TemplatesApi from "../../../shared/api/templatesApi";
+import MeetingsApi from "../../../shared/api/meetingsApi";
 
 const props = defineProps({
     username: String,
     templates: {
         type: Array,
-        default: () => []
+        default: () => [],
     }
 });
 const search = ref('');
@@ -58,7 +58,7 @@ const onDelete = (id) => {
 }
 
 const deleteTemplateAjax = () => {
-    TemplatesApi.deleteTemplate(templateToBeDeleted.value)
+    MeetingsApi.deleteMeeting(templateToBeDeleted.value)
         .catch(error => {
             alert("Извините! Ошибка удаления шаблона");
         });

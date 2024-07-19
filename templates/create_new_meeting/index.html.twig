@@ -4,9 +4,21 @@
 {% endblock %}
 {% block body %}
     <div id="app"></div>
+    <p>{{ username }}</p>
     <script>
+        const arrayTemplates = [
+            {% for templ in templs %}
+            {
+                {% for key, value in templ %}
+                "{{ key }}": "{{ value|join('; ') }}",
+                {% endfor %}
+            },
+            {% endfor %}
+        ];
+
         window.mountCreateMeetingPage('#app', {
             username: 'Test Name',
+            templates: arrayTemplates,
         });
     </script>
 {% endblock %}
