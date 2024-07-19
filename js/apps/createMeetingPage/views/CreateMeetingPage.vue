@@ -89,7 +89,7 @@ const info = ref([
 
 const participants = ref([]);
 const persons = ref([]);
-const meetingId = ref();
+const meetingId = ref(0);
 
 const useTemplate = (id) => {
     const index = props.templates.findIndex((item) => item.id === id);
@@ -123,7 +123,10 @@ const save = () => {
             name: group.name,
             work_group_id: group.group_id,
             position: group.group_position,
-            participants: group.participants,
+            participants: group.participants.map(item => ({
+                person_id: item.person_id,
+                position: item.position,
+            }))
         })
     });
 
@@ -136,7 +139,13 @@ const save = () => {
         meeting_type: 'draft',
         details: details,
     };
-    console.log(data);
+
+    MeetingsApi.saveMeeting(data)
+        .then(response => {
+            console.log(response);
+        }).catch(error => {
+            console.log('Error:', error);
+    })
 }
 </script>
 
