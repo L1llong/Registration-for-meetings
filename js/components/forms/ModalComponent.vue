@@ -69,7 +69,9 @@
                     </span>
                     <button
                         @click="$emit('add-participants', selectedParticipants);
-                        $emit('close-modal')">Добавить
+                        $emit('close-modal')"
+                    >
+                        Добавить
                     </button>
                 </div>
             </div>

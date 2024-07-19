@@ -160,6 +160,13 @@ const deleteParticipant = (participantId, groupId) => {
 
 // Добавление участников в группу
 const addParticipants = (participants) => {
+
+    let position = 1;
+    participants.forEach(participant => {
+        participant.position = position;
+        position++;
+    })
+
     const selectedGroup = groups.value[selectedGroupId.value];
     participants.forEach((participant) => {
         const existingParticipant = groups.value.find((group) => {
@@ -179,7 +186,12 @@ const toggleParticipants = () => {
 // Добавление новой группы
 const addNewGroup = () => {
     showGroupBlock.value = true;
-    const newGroup = { name: `Группа ${groups.value.length + 1}`, participants: [] };
+    const newGroup = {
+        name: `Группа ${groups.value.length + 1}`,
+        participants: [],
+        group_position: groups.value.length + 1,
+        group_id: 0,
+    };
     groups.value.push(newGroup);
     isVisibleData.value.push(false);
     isEditingData.value.push(false);

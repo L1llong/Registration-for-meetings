@@ -124,7 +124,7 @@ const save = () => {
             work_group_id: group.group_id,
             position: group.group_position,
             participants: group.participants.map(item => ({
-                person_id: item.person_id,
+                person_id: item.person_id !== undefined ? item.person_id : item.id,
                 position: item.position,
             }))
         })
@@ -140,12 +140,14 @@ const save = () => {
         details: details,
     };
 
-    MeetingsApi.saveMeeting(data)
-        .then(response => {
-            console.log(response);
-        }).catch(error => {
-            console.log('Error:', error);
-    })
+    console.log(data);
+
+    // MeetingsApi.saveMeeting(data)
+    //     .then(response => {
+    //         console.log(response);
+    //     }).catch(error => {
+    //         console.log('Error:', error);
+    // })
 }
 </script>
 
