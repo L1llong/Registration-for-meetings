@@ -64,7 +64,7 @@ class MeetingsServ
         $meeting_info = [
             'id' => $meeting->getId(),
             'name'=> $meeting->getName(),
-            'date' => $meeting->getDatetime()->format('d-m-y'),
+            'date' => $meeting->getDatetime()->format('d-m-Y'),
             'time' => $meeting->getDatetime()->format('H:i'),
             'place' => $meeting->getPlace(),
             'status' => $meeting->getStatus()->getName(),
@@ -73,4 +73,6 @@ class MeetingsServ
         ];
         return $meeting_info;
     }
+
+
 }

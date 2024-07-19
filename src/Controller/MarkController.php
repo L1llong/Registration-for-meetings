@@ -81,6 +81,9 @@ class MarkController extends AbstractController
                     $participant->setComment($data['comment']);
                 else
                     $participant->setComment($data['anotherReason']."<w:br/>".$data['comment']);
+
+                foreach($data['assistant'] as $assistant_id)
+                    $markServ -> AddNewReplacement($participant_id, $assistant_id, $entityManager);
             }
             elseif ($data['isPresent'])
                 $participant->setPresent(true);

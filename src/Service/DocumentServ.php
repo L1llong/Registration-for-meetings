@@ -3,6 +3,9 @@
 namespace App\Service;
 
 
+use App\Service\MeetingsServ;
+use App\Service\ParticipantServ;
+
 use App\Entity\Assistance;
 use App\Entity\Participant;
 use App\Entity\Person;
@@ -37,77 +40,100 @@ class DocumentServ
         $data[] = [
             'meeting_name' => $meeting -> getName(),
             'meeting_place' => $meeting -> getPlace(),
-            'meeting_datetime' => $meeting -> getDatetime(),
+            'meeting_datetime' => $meeting -> getDatetime() -> format('d-m-Y H:i'),
         ];
         return $data;
 
     }
-    public function ParticipantsInfo(EntityManagerInterface $em, $meeting_id){
+    public function ParticipantsInfo(EntityManagerInterface $em, $meeting_id, MeetingsServ $meetingsServ){
         $participantRepository = $em -> getRepository(Participant::class);
         $personRepository = $em -> getRepository(Person::class);
         $assistanceRepository = $em -> getRepository(Assistance::class);
 
-        $participants = $participantRepository->getRowsByColumn('meeting',$meeting_id);
+
+        $meeting_info = $meetingsServ -> getMeetingInfo($meeting_id);
+        $participants_group = $meeting_info['participants'];
+
 
         $data = [];
-        foreach ($participants as $part) {
-            $firstName = explode(" ",$part->getName())[0];
-            $secondName = explode(" ",$part->getName())[1]." ".explode(" ",$part->getName())[2];
-            $post = $part -> getPerson() -> getPost();
-            if($part->isPresent()){
-                $data[]=[
-                    'firstName' => $firstName,
-                    'secondName' => $secondName,
-                    'post' => $post,
+        foreach($participants_group as $pg) {
+            foreach ($pg['participants'] as $part) {
+                $firstName = mb_strtoupper(explode(" ", $part['person_name'])[0]);
+                $secondName = explode(" ", $part['person_name'])[1] . " " . explode(" ", $part['person_name'])[2];
+                $post = $part['person_post'];
+                if ($part['isPresent']) {
+                    $data[] = [
+                        'firstName' => $firstName,
+                        'secondName' => $secondName,
+                        'post' => $post,
+                        'group' => $pg['name'],
 
-                    'fileReason' => "Присутствует",
-                ];
-            }
-            elseif($part->getReason() == 'Болен'){
-                $data[]=[
-                    'firstName' => $firstName,
-                    'secondName' => $secondName,
-                    'post' => $post,
+                        'fileReason' => "Присутствует",
+                    ];
+                } elseif ($part->getReason() == 'Болен') {
+                    $data[] = [
+                        'firstName' => $firstName,
+                        'secondName' => $secondName,
+                        'post' => $post,
+                        'group' => $pg['name'],
 
-                    'fileReason' => "Болен",
-                    'assists' => $part->getReplacements(),
-                    'comment' => $part->getComment(),
-                ];
-            }
-            elseif($part->getReason() == 'Отпуск'){
-                $data[]=[
-                    'firstName' => $firstName,
-                    'secondName' => $secondName,
-                    'post' => $post,
+                        'fileReason' => "Болен",
+                        'assists' => $part['replacements'],
+                        'comment' => $part['comment'],
+                    ];
+                } elseif ($part->getReason() == 'Отпуск') {
+                    $data[] = [
+                        'firstName' => $firstName,
+                        'secondName' => $secondName,
+                        'post' => $post,
+                        'group' => $pg['name'],
 
-                    'fileReason' => "Отпуск",
-                    'date' => $part -> getDate(),
-                    'assists' => $part->getReplacements(),
-                    'comment' => $part->getComment(),
-                ];
-            }
-            elseif($part->getReason() == 'Командировка'){
-                $data[]=[
-                    'firstName' => $firstName,
-                    'secondName' => $secondName,
-                    'post' => $post,
+                        'fileReason' => "Отпуск",
+                        'date' => $part['date'],
+                        'assists' => $part['replacements'],
+                        'comment' => $part['comment'],
+                    ];
+                } elseif ($part->getReason() == 'Командировка') {
+                    $data[] = [
+                        'firstName' => $firstName,
+                        'secondName' => $secondName,
+                        'post' => $post,
+                        'group' => $pg['name'],
 
-                    'fileReason' => "Командировка",
-                    'city' => $part -> getCity(),
-                    'assists' => $part->getReplacements(),
-                    'comment' => $part->getComment(),
-                ];
-            }
-            elseif($part->getReason() == 'Другое'){
-                $data[]=[
-                    'firstName' => $firstName,
-                    'secondName' => $secondName,
-                    'post' => $post,
-                    'group' => $part->getWorkGroup()->getName(),
+                        'fileReason' => "Командировка",
+                        'city' => $part['city'],
+                        'assists' => $part['replacements'],
+                        'comment' => $part['comment'],
+                    ];
+                } elseif ($part->getReason() == 'Другое') {
+                    $temop = $part['comment'];
+                    if(stristr($temop,"<w:br/>")) {
+                        $temp2 = explode("<w:br/>", $temop);
+                        $data[] = [
+                            'firstName' => $firstName,
+                            'secondName' => $secondName,
+                            'post' => $post,
+                            'group' => $pg['name'],
 
+                            'fileReason' => "Другое",
+                            'anotherReason' => $temp2[0],
+                            'comment' => $temp2[1],
+                        ];
+                    }
+                    else{
+                        $data[] = [
+                            'firstName' => $firstName,
+                            'secondName' => $secondName,
+                            'post' => $post,
+                            'group' => $pg['name'],
 
-                    'comment' => $part->getComment(),
-                ];
+                            'fileReason' => "Другое",
+                            'anotherReason' => 'null',
+                            'assists' => $part['replacements'],
+                            'comment' => $part['comment'],
+                        ];
+                    }
+                }
             }
         }
 
