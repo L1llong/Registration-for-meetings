@@ -84,7 +84,7 @@ const checkboxes = [
 
 const selectedCheckbox = ref(
     props.meeting['status'] === "Шаблон" ? 'template' :
-        (props.meeting['status'] === "Черновик" ? 'draft' : 'panned')
+        (props.meeting['status'] === "Черновик" ? 'draft' : 'planned')
 );
 
 const updateInfo = (updatedInfo) => {
