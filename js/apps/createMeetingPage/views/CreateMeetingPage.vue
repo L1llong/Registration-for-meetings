@@ -1,10 +1,15 @@
 <template>
     <MainLayout :username="props.username">
+        <ConfirmModal
+            v-show="confirmModalIsOpen"
+            @cancel="confirmModalIsOpen = false"
+            @confirm="useTemplate"
+        />
         <div class="createMeeting">
             <div class="createMeeting__container">
                 <Templates
                     :templates="templates"
-                    @open="useTemplate"
+                    @open="onUseTemplate"
                 />
                 <div class="createMeeting__content">
                     <h1>
@@ -57,6 +62,7 @@ import BasicInfo from "../../../components/forms/BasicInfo.vue";
 import MainLayout from "../../../components/blocks/MainLayout.vue";
 import { defineProps, ref } from "vue";
 import MeetingsApi from "../../../shared/api/meetingsApi";
+import ConfirmModal from "../../../shared/common/ConfirmModal.vue";
 
 const props = defineProps({
     username: String,
@@ -78,20 +84,28 @@ const info = ref([
 const participants = ref([]);
 const persons = ref([]);
 const meetingId = ref(0);
+let confirmModalIsOpen = ref(false);
+let templateToBeUsed = ref();
 
 const checkboxes = [
     { id: 'template', name: 'template', label: 'Шаблон' },
     { id: 'draft', name: 'draft', label: 'Черновик' },
-    { id: 'planned', name: 'planned', label: 'Создать собрание' },
+    { id: 'meeting', name: 'meeting', label: 'Собрание' },
 ];
 
-const selectedCheckbox = ref();
+const selectedCheckbox = ref('meeting');
 
-const useTemplate = (id) => {
-    const index = props.templates.findIndex((item) => item.id === id);
+const onUseTemplate = (id) => {
+    confirmModalIsOpen.value = true;
+    templateToBeUsed.value = id;
+}
+
+const useTemplate = () => {
+    confirmModalIsOpen.value = false;
+    const index = props.templates.findIndex((item) => item.id === templateToBeUsed.value);
     info.value = [props.templates[index]];
 
-    MeetingsApi.getTemplateDetails(id)
+    MeetingsApi.getTemplateDetails(templateToBeUsed.value)
         .then(response => {
             participants.value = response.data;
         }).catch(error => {
@@ -139,7 +153,8 @@ const save = () => {
     MeetingsApi.saveMeeting(data)
         .then(response => {
             console.log(response);
-            window.location.href = '/main_page';
+            window.location.href = data.meeting_type === 'template' ? '/templs' :
+                (data.meeting_type === 'draft' ? '/main_page?tab=drafts' : '/main_page');
         }).catch(error => {
             console.log('Error:', error);
     })
