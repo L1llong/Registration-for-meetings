@@ -79,12 +79,12 @@ const meetingId = ref(props.meeting['id']);
 const checkboxes = [
     { id: 'template', name: 'template', label: 'Шаблон' },
     { id: 'draft', name: 'draft', label: 'Черновик' },
-    { id: 'planned', name: 'planned', label: 'Создать собрание' },
+    { id: 'meeting', name: 'meeting', label: 'Создать собрание' },
 ];
 
 const selectedCheckbox = ref(
     props.meeting['status'] === "Шаблон" ? 'template' :
-        (props.meeting['status'] === "Черновик" ? 'draft' : 'planned')
+        (props.meeting['status'] === "Черновик" ? 'draft' : 'meeting')
 );
 
 const updateInfo = (updatedInfo) => {
