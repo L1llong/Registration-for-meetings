@@ -52,6 +52,7 @@
                                 src="/js/assets/img/plus.svg"
                                 alt=""
                                 @click="openModal(index)"
+
                             >
                             <img
                                 src="/js/assets/img/edit.svg"
@@ -122,13 +123,17 @@ const props = defineProps({
         type: Array,
         default: () => []
     },
+    isParticipantsVisible: {
+        type: Boolean,
+        default: false,
+    }
 });
 
 const emit = defineEmits(['sendBasicInfo']);
 
 const showGroupBlock = ref(false);
 const hidden = ref(false);
-const isParticipantsVisible = ref(false)
+const isParticipantsVisible = ref(props.isParticipantsVisible);
 const selectedGroupId = ref(0);
 const groups = computed(() => props.data);
 
@@ -240,7 +245,7 @@ const toggleGroup = (index) => {
     justify-content: space-between;
     padding: 0 20px 0 5px;
     margin: 10px 0 30px 0;
-
+    width: 90%;
     h3 {
         margin-left: 20px;
     }
