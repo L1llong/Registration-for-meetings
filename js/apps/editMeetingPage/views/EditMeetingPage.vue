@@ -63,12 +63,23 @@ const props = defineProps({
     },
 });
 
+function formatDate(dateString) {
+    if (dateString === '') {
+        return null;
+    }
+    const [day, month, year] = dateString.split('-').map(Number);
+    const fullYear = year < 100 ? 2000 + year : year;
+    const date = new Date(fullYear, month - 1, day);
+    date.setDate(date.getDate() + 1);
+    return date.toISOString().slice(0, 10);
+}
+
 const info = ref([
     {
         name: props.meeting['name'],
         place: props.meeting['place'],
         time: props.meeting['time'],
-        date: props.meeting['date'],
+        date: formatDate(props.meeting['date']),
     }
 ]);
 
@@ -79,12 +90,12 @@ const meetingId = ref(props.meeting['id']);
 const checkboxes = [
     { id: 'template', name: 'template', label: 'Шаблон' },
     { id: 'draft', name: 'draft', label: 'Черновик' },
-    { id: 'planned', name: 'planned', label: 'Создать собрание' },
+    { id: 'meeting', name: 'meeting', label: 'Создать собрание' },
 ];
 
 const selectedCheckbox = ref(
     props.meeting['status'] === "Шаблон" ? 'template' :
-        (props.meeting['status'] === "Черновик" ? 'draft' : 'planned')
+        (props.meeting['status'] === "Черновик" ? 'draft' : 'meeting')
 );
 
 const updateInfo = (updatedInfo) => {
@@ -114,8 +125,6 @@ const save = () => {
         meeting_type: selectedCheckbox.value,
         details: details,
     };
-
-    console.log(data);
 
     MeetingsApi.editMeeting(meetingId.value, data)
         .then(response => {

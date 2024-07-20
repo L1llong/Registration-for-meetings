@@ -63,20 +63,12 @@ const toggleForm = () => {
     isFormVisible.value = !isFormVisible.value;
 }
 
-function formatDate(dateString) {
-    const [day, month, year] = dateString.split('-').map(Number);
-    const fullYear = year < 100 ? 2000 + year : year;
-    const date = new Date(fullYear, month - 1, day);
-    date.setDate(date.getDate() + 1);
-    return date.toISOString().slice(0, 10);
-}
-
 const inputs = computed(() => (
     [
         { id: 'name', label: 'Наименование', type: 'text', value: props.data[0].name, isVisible: true },
         { id: 'place', label: 'Место', type: 'text', value: props.data[0].place, isVisible: true },
         { id: 'time', label: 'Время', type: 'time', value: props.data[0].time, isVisible: true },
-        { id: 'date', label: 'Дата', type: 'date', value: formatDate(props.data[0].date), isVisible: true },
+        { id: 'date', label: 'Дата', type: 'date', value: props.data[0].date, isVisible: true },
     ]
 ));
 
