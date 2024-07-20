@@ -64,6 +64,9 @@ const toggleForm = () => {
 }
 
 function formatDate(dateString) {
+    if (dateString === '') {
+        return null;
+    }
     const [day, month, year] = dateString.split('-').map(Number);
     const fullYear = year < 100 ? 2000 + year : year;
     const date = new Date(fullYear, month - 1, day);
