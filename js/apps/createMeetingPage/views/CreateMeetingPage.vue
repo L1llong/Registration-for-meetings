@@ -144,8 +144,8 @@ const save = () => {
         meeting_id: meetingId.value,
         name: info.value[0].name,
         place: info.value[0].place,
-        time: info.value[0].time,
-        date: info.value[0].date,
+        time: info.value[0].time === '' ? null : info.value[0].time,
+        date: info.value[0].date === '' ? null : info.value[0].date,
         meeting_type: selectedCheckbox.value,
         details: details,
     };
