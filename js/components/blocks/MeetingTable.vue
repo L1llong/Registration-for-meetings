@@ -20,10 +20,10 @@
                 <td>{{ meeting.name }}</td>
                 <td>{{ meeting.place }}</td>
                 <td>{{ meeting.date }}</td>
-                <td>{{ meeting.start }}</td>
+                <td>{{ meeting.time }}</td>
                 <td>{{ meeting.guest_count }}</td>
                 <td>
-                    <a @click.stop :href="'/edit?meeting_id=' + meeting.id">
+                    <a @click.stop :href="'/edit_meeting_' + meeting.id">
                         <img src="/js/assets/img/edit.svg" alt="edit">
                     </a>
                 </td>

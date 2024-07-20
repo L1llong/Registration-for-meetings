@@ -82,6 +82,7 @@ module.exports = {
         meetingPage: './js/apps/meetingPage/index.js',
         guestPage: './js/apps/guestPage/index.js',
         markParticipants: './js/apps/markParticipants/index.js',
+        editMeetingPage: './js/apps/editMeetingPage/index.js',
     },
     output: {
         path: path.resolve(__dirname, './js/dist/'),
