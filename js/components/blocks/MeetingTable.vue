@@ -20,7 +20,7 @@
                 <td>{{ meeting.name }}</td>
                 <td>{{ meeting.place }}</td>
                 <td>{{ meeting.date }}</td>
-                <td>{{ meeting.start }}</td>
+                <td>{{ meeting.time }}</td>
                 <td>{{ meeting.guest_count }}</td>
                 <td>
                     <a @click.stop :href="'/edit_meeting_' + meeting.id">
