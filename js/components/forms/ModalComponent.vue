@@ -37,10 +37,10 @@
                     >
                         <td>
                             <div
-                                v-if="props.selected.findIndex(p => p.id === participant.id) !== -1"
+                                v-if="props.allSelected.findIndex(p => p.id === participant.id) !== -1"
                                 class="custom-checkbox"
                             >
-                                {{ props.selected.findIndex(p => p.id === participant.id) + 1 }}
+                                {{ props.allSelected.findIndex(p => p.id === participant.id) + 1 }}
                             </div>
                             <input
                                 v-else
@@ -60,12 +60,12 @@
                     <span>
                         Выбрано участников: {{ props.selected.length }}
                     </span>
-                    <button
-                        @click="$emit('add-participants', props.selected);
-                        $emit('close-modal')"
-                    >
-                        Добавить
-                    </button>
+<!--                    <button-->
+<!--                        @click="$emit('add-participants', props.selected);-->
+<!--                        $emit('close-modal')"-->
+<!--                    >-->
+<!--                        Добавить-->
+<!--                    </button>-->
                 </div>
             </div>
         </div>
@@ -73,21 +73,28 @@
 </template>
 
 <script setup>
-import { ref, computed, defineProps } from 'vue';
+import { ref, computed, defineProps, defineEmits } from 'vue';
 
 const props = defineProps({
     hidden: Boolean,
-    groupId: Number,
     persons: Array,
     selected: {
         type: Array,
         default: () => [],
     },
+    allSelected: {
+        type: Array,
+        default: () => [],
+    },
+    selectedGroup: {
+        type: Object,
+        default: () => {},
+    },
 });
 
+const emit = defineEmits(['addParticipant', 'deleteParticipant']);
+
 const searchQuery = ref('');
-// const selectedParticipants = ref([]);
-// const selectionOrder = ref([]);
 const participants = computed(() => props.persons);
 
 // Поиск по имени
@@ -99,19 +106,17 @@ const filteredParticipants = computed(() => {
 
 // Выбор участника
 const toggleParticipantSelection = (participant) => {
-    if (props.selected.findIndex(p => p.id === participant.id) === -1) {
-        props.selected.push(participant);
-        // selectionOrder.value.push(participant.id);
+    let index = props.allSelected.findIndex(p => p.id === participant.id);
+    if (index === -1) {
+        emit('addParticipant', participant);
     } else {
-        props.selected.splice(props.selected.findIndex(p => p.id === participant.id), 1);
-        // selectionOrder.value.splice(selectionOrder.value.indexOf(participant.id), 1);
+        emit('deleteParticipant', participant);
     }
 };
 
 // Выбор всех чекбоксов
 const selectAllCheckboxes = (e) => {
     participants.value.forEach((participant) => {
-        // participant.isSelected = e.target.checked;
         if (e.target.checked) {
             if (!props.selected.some((p) => p.id === participant.id)) {
                 props.selected.push(participant);

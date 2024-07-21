@@ -81,14 +81,14 @@
                                 v-for="(participant, id) in group.participants"
                                 :key="participant.id"
                             >
-                                <td>{{ participant.position }}</td>
+                                <td>{{ allSelectedPersons.findIndex(p => p.id === participant.id) + 1 }}</td>
                                 <td>{{ participant.name }}</td>
                                 <td>{{ participant.post }}</td>
                                 <td>
                                     <img
                                         src="/js/assets/img/delete.svg"
                                         alt=""
-                                        @click="deleteParticipant(id, index, participant.id)"
+                                        @click="deleteParticipantFromGroup(id, index, participant.id)"
                                     >
                                 </td>
                             </tr>
@@ -103,12 +103,16 @@
     <ModalComponent
         v-show="hidden"
         :hidden="hidden"
-        :groupId="selectedGroupId"
         :persons="persons"
+        :selectedGroup="groups[selectedGroupId]"
+        :allSelected="allSelectedPersons"
         :selected="selectedPersons"
         @close-modal="hidden = false"
-        @add-participants="addParticipants"
+        @add-participant="addParticipant"
+        @delete-participant="deleteParticipant"
     />
+<!--        @add-participants="addParticipants"-->
+<!--    />-->
 </template>
 
 <script setup>
@@ -138,6 +142,10 @@ const isParticipantsVisible = ref(props.isParticipantsVisible);
 const selectedGroupId = ref(0);
 const groups = computed(() => props.data);
 const selectedPersons = ref([]);
+const allSelectedPersons = computed(() => {
+    let allPersons = groups.value.map(group => group.participants);
+    return [].concat.apply([], allPersons);
+});
 
 const isVisibleData = ref(groups.value.map(el => false));
 const isEditingData = ref(groups.value.map(el => false));
@@ -161,9 +169,24 @@ const openModal = (groupId) => {
 };
 
 // Удаление участника из группы
-const deleteParticipant = (participantId, groupId, personId) => {
+const deleteParticipantFromGroup = (participantId, groupId, personId) => {
     groups.value[groupId].participants.splice(participantId, 1);
     selectedPersons.value.splice(selectedPersons.value.findIndex((p) => p.id === personId), 1);
+}
+
+const deleteParticipant = (participant) => {
+    console.log(participant.id);
+    for (let group of groups.value) {
+        let index = group.participants.findIndex(p => p.id === participant.id);
+        if (index !== -1) {
+            group.participants.splice(index, 1);
+            return;
+        }
+    }
+}
+
+const addParticipant = (participant) => {
+    groups.value[selectedGroupId.value].participants.push(participant);
 }
 
 // Добавление участников в группу
