@@ -24,13 +24,17 @@
                     :class="{ 'active': activeTab === 'all' }"
                     @click="handleClick('all')"
                 >
-                    <h4>Все</h4>
+                    <h4>
+                        Все
+                    </h4>
                 </span>
                 <span
                     :class="{ 'active': activeTab === 'marked' }"
                     @click="handleClick('marked')"
                 >
-                    <h4>Отмечены</h4>
+                    <h4>
+                        Отмечены
+                    </h4>
                 </span>
             </div>
             <div class="markParticipants__content-body">
@@ -50,9 +54,10 @@
                         {{ participant.name }}
                     </div>
                     <input
+                        type="checkbox"
                         :checked="participant.checked"
                         :id="`switch-${participant.id}`"
-                        @click="markParticipant(participant)" type="checkbox"
+                        @click="markParticipant(participant)"
                     />
                     <label
                         :for="`switch-${participant.id}`"
@@ -67,6 +72,8 @@
         v-if="isHiddenModal"
         :participant-name="selectedParticipantName"
         :participant-index="selectedParticipantIndex"
+        :assistants="assistants"
+        :participantData="participantData"
         @close-markModal="isHiddenModal = false"
         @mark-participant="markParticipantInList"
     />
@@ -88,16 +95,27 @@ const searchQuery = ref('');
 const markParticipantInList = (participantName) => {
     const participant = participants.value.find(participant => participant.name === participantName);
     if (participant) {
-        participant.checked = true;
+        Object.assign(participant, participantData.value);
         participants.value.splice(participants.value.indexOf(participant), 1);
         markedParticipants.value.unshift(participant);
+        participant.checked = true;
     }
     isHiddenModal.value = false;
 }
+
+let participantData = ref({});
+let assistants = ref([]);
 const openModal = (participant, index) => {
-        selectedParticipantName.value = participant.name;
-        selectedParticipantIndex.value = index + '.';
-        isHiddenModal.value = true;
+    selectedParticipantName.value = participant.name;
+    selectedParticipantIndex.value = index + '.';
+    assistants.value = participant.assistants;
+    participantData.value = {
+        ...participant,
+        comment: participant.comment || '',
+        selectedAssistants: participant.selectedAssistants || [],
+        holidayEndDate: participant.holidayEndDate || ''
+    };
+    isHiddenModal.value = true;
 }
 
 
@@ -110,22 +128,85 @@ const displayedParticipants = computed(() => {
 })
 
 const markParticipant = (participant) => {
-    participant.checked =!participant.checked;
+    participant.checked = !participant.checked;
     if (participant.checked) {
-        participants.value.splice(participants.value.indexOf(participant), 1);
         markedParticipants.value.unshift(participant);
+        participants.value.splice(participants.value.indexOf(participant), 1);
     } else {
+        participants.value.unshift(participant);
         markedParticipants.value.splice(markedParticipants.value.indexOf(participant), 1);
-        participants.value.push(participant);
+        participant.holidayEndDate = '';
+        participant.selectedAssistants = [];
+        participant.comment = '';
     }
 }
 
 let participants = ref([
-    {id: 1, name: 'Смирнов Федор Васильевич', checked: false},
-    {id: 2, name: 'Иванов Иван Иванович', checked: false},
-    {id: 3, name: 'Петров Петр Петрович', checked: false},
-    {id: 4, name: 'Сидоров Сидор Сидорович', checked: false},
-    {id: 5, name: 'Кузнецов Кузьма Кузнецович', checked: false},
+    {
+        id: 1,
+        name: 'Смирнов Федор Васильевич',
+        checked: false,
+        assistants: [
+            { id: 1, name: 'Имя Фамилия 1' },
+            { id: 2, name: 'Имя Фамилия 2' },
+            { id: 3, name: 'Имя Фамилия 3' }
+        ],
+        holidayEndDate: '',
+        selectedAssistants: [],
+        comment: ''
+    },
+    {
+        id: 2,
+        name: 'Иванов Иван Иванович',
+        checked: false,
+        assistants: [
+            { id: 1, name: 'Имя Фамилия 4' },
+            { id: 2, name: 'Имя Фамилия 5' },
+            { id: 3, name: 'Имя Фамилия 6' }
+        ],
+        holidayEndDate: '',
+        selectedAssistants: [],
+        comment: ''
+    },
+    {
+        id: 3,
+        name: 'Петров Петр Петрович',
+        checked: false,
+        assistants: [
+            { id: 1, name: 'Имя Фамилия 7' },
+            { id: 2, name: 'Имя Фамилия 8' },
+            { id: 3, name: 'Имя Фамилия 9' }
+        ],
+        holidayEndDate: '',
+        selectedAssistants: [],
+        comment: ''
+    },
+    {
+        id: 4,
+        name: 'Сидоров Сидор Сидорович',
+        checked: false,
+        assistants: [
+            { id: 1, name: 'Имя Фамилия 10' },
+            { id: 2, name: 'Имя Фамилия 11' },
+            { id: 3, name: 'Имя Фамилия 12' }
+        ],
+        holidayEndDate: '',
+        selectedAssistants: [],
+        comment: ''
+    },
+    {
+        id: 5,
+        name: 'Кузнецов Кузьма Кузнецович',
+        checked: false,
+        assistants: [
+            { id: 1, name: 'Имя Фамилия 13' },
+            { id: 2, name: 'Имя Фамилия 14' },
+            { id: 3, name: 'Имя Фамилия 15' }
+        ],
+        holidayEndDate: '',
+        selectedAssistants: [],
+        comment: ''
+    },
 ]);
 
 const handleClick = (tab) => {
