@@ -81,7 +81,7 @@
                                 v-for="(participant, id) in group.participants"
                                 :key="participant.id"
                             >
-                                <td>{{ id + 1 }}</td>
+                                <td>{{ participant.position }}</td>
                                 <td>{{ participant.name }}</td>
                                 <td>{{ participant.post }}</td>
                                 <td>
