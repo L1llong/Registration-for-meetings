@@ -157,16 +157,7 @@ const save = () => {
         details: details,
     };
 
-    if ((data.name === '' || data.name === null) &&
-        (data.place === '' || data.place === null) &&
-        (data.time === '' || data.time === null) &&
-        (data.date === '' || data.date === null) &&
-        data.details.length < 1) {
-        if (data.meeting_type === 'meeting' || data.meeting_type === 'template') {
-            errorModalMessage.value = 'Заполните всю информацию и добавьте хотя бы одну группу';
-        } else {
-            errorModalMessage.value = 'Заполните хотя бы одно поле';
-        }
+    if (!checkForErrors(data)) {
         return;
     }
 
@@ -181,6 +172,36 @@ const save = () => {
 
 const updateInfo = (updatedInfo) => {
     info.value[0][updatedInfo.id] = updatedInfo.value;
+}
+
+const checkForErrors = (data) => {
+    const areAllFieldsEmpty = (
+        (data.name === '' || data.name === null) &&
+        (data.place === '' || data.place === null) &&
+        (data.time === '' || data.time === null) &&
+        (data.date === '' || data.date === null) &&
+        data.details.length === 0
+    );
+    const isAtLeastOneFieldEmpty = (
+        (data.name === '' || data.name === null) ||
+        (data.place === '' || data.place === null) ||
+        (data.time === '' || data.time === null) ||
+        (data.date === '' || data.date === null) ||
+        data.details.length === 0
+    );
+
+    if (areAllFieldsEmpty) {
+        if (data.meeting_type === 'meeting' || data.meeting_type === 'template') {
+            errorModalMessage.value = 'Заполните всю информацию и добавьте хотя бы одну группу';
+        } else {
+            errorModalMessage.value = 'Заполните хотя бы одно поле';
+        }
+        return false;
+    } else if (isAtLeastOneFieldEmpty && (data.meeting_type === 'meeting' || data.meeting_type === 'template')) {
+        errorModalMessage.value = 'Заполните всю информацию и добавьте хотя бы одну группу';
+        return false;
+    }
+    return true;
 }
 </script>
 
