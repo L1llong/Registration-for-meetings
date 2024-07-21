@@ -88,7 +88,7 @@
                                     <img
                                         src="/js/assets/img/delete.svg"
                                         alt=""
-                                        @click="deleteParticipant(id, index)"
+                                        @click="deleteParticipant(id, index, participant.id)"
                                     >
                                 </td>
                             </tr>
@@ -105,6 +105,7 @@
         :hidden="hidden"
         :groupId="selectedGroupId"
         :persons="persons"
+        :selected="selectedPersons"
         @close-modal="hidden = false"
         @add-participants="addParticipants"
     />
@@ -136,6 +137,7 @@ const hidden = ref(false);
 const isParticipantsVisible = ref(props.isParticipantsVisible);
 const selectedGroupId = ref(0);
 const groups = computed(() => props.data);
+const selectedPersons = ref([]);
 
 const isVisibleData = ref(groups.value.map(el => false));
 const isEditingData = ref(groups.value.map(el => false));
@@ -159,8 +161,9 @@ const openModal = (groupId) => {
 };
 
 // Удаление участника из группы
-const deleteParticipant = (participantId, groupId) => {
+const deleteParticipant = (participantId, groupId, personId) => {
     groups.value[groupId].participants.splice(participantId, 1);
+    selectedPersons.value.splice(selectedPersons.value.findIndex((p) => p.id === personId), 1);
 }
 
 // Добавление участников в группу
@@ -179,6 +182,9 @@ const addParticipants = (participants) => {
         });
         if (!existingParticipant) {
             selectedGroup.participants.push(participant);
+            if (selectedPersons.value.findIndex(p => p.id === participant.id) === -1) {
+                selectedPersons.value.push(participant);
+            }
         }
     });
 };
@@ -205,6 +211,9 @@ const addNewGroup = () => {
 
 // Удаление группы
 const deleteGroup = (index) => {
+    for (let participant in groups.value[index].participants) {
+        selectedPersons.value.splice(selectedPersons.value.findIndex((p) => p.id === participant.id), 1);
+    }
     groups.value.splice(index, 1);
     countGroup.value--;
 };
