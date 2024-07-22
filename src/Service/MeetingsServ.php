@@ -58,10 +58,12 @@ class MeetingsServ
         }
         else
         {
-            if ($num != 1)
-                $meetings = $this->meetingRepository->getMeetings($num);
-            else
+            if ($num == 1)
                 $meetings = $this->meetingRepository->getPlannedWeekMeeting();
+            elseif ($num == 4)
+                $meetings = $this->meetingRepository->getPastWeekMeetings();
+            else
+                $meetings = $this->meetingRepository->getMeetings($num);
         }
 
         $data = [];

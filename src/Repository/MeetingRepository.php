@@ -35,6 +35,24 @@ class MeetingRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    public function getPastWeekMeetings()
+    {
+        $now = (new \DateTime())->setTime(23, 59, 59);
+        $datetime = (new \DateTime())->setTime(0, 0, 0)->modify('-7 days');
+
+        return $this->createQueryBuilder('m')
+            ->innerJoin('m.status', 's')
+            ->where('m.datetime >= :datetime')
+            ->andWhere('m.datetime < :now')
+            ->andWhere('s.id = :statusId')
+            ->setParameter('datetime', $datetime)
+            ->setParameter('now', $now)
+            ->setParameter('statusId', 4)
+            ->orderBy('m.datetime', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
     public function getMeetings(int $status)
     {
         return $this->createQueryBuilder('m')
