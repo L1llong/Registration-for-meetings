@@ -28,7 +28,8 @@
                         <label>
                             Конец отпуска:
                         </label>
-                        <input type="date" v-model="participantData.holidayEndDate">
+<!--                        <input type="date" v-model="participantData.holidayEndDate">-->
+                      <input type="text" ref="dateRangeInput" />
                     </div>
                     <div class="assistant__select">
                         <div>
@@ -248,7 +249,19 @@
 </template>
 
 <script setup>
-import {ref, defineProps } from 'vue';
+import {ref, defineProps, onMounted } from 'vue';
+import $ from 'jquery';
+import 'daterangepicker/daterangepicker.js';
+import 'daterangepicker/daterangepicker.css';
+
+const dateRangeInput = ref(null);
+
+onMounted(() => {
+  $(dateRangeInput.value).daterangepicker({
+    showDropdowns: true, // Показывает выпадающие списки для выбора года и месяца
+    linkedCalendars: false, // Отключает связь между календарями, что позволяет отображать два месяца
+  });
+});
 
 let selectedAssistants = ref([]);
 let showInput = ref(false);
@@ -287,6 +300,39 @@ let nav_items = ref([
 
 <style lang="scss">
 @media (max-width: 1031px) {
+
+  .daterangepicker {
+    width: 100% !important; // Ширина календаря 100%
+    height: 100% !important; // Высота календаря 100%
+    position: fixed; // Фиксированное позиционирование для заполнения всего экрана
+    top: 0 !important;
+    left: 0 !important;
+    overflow: auto; // Добавляем прокрутку, если содержимое больше экрана
+  }
+
+  .daterangepicker .drp-calendar {
+    width: 100% !important; // Ширина календарей 100%
+    float: none !important; // Убираем float, чтобы календари были друг под другом
+  }
+  .daterangepicker .calendar-table {
+    width: 100% !important; // Ширина таблицы календаря 100%
+    height: auto !important; // Высота таблицы календаря автоматически подстраивается
+  }
+
+  .daterangepicker .calendar-table th,
+  .daterangepicker .calendar-table td {
+    padding: 40px; // Увеличенный отступ для ячеек календаря
+    font-size: 50px !important;
+  }
+
+  .daterangepicker .month {
+    font-size: 50px; // Увеличенный размер шрифта для заголовков месяцев
+  }
+
+  .daterangepicker select.monthselect, .daterangepicker select.yearselect {
+    font-size: 50px; // Увеличенный размер шрифта для выпадающих списков месяцев и годов
+  }
+
     h1 {
         font-size: 60px !important;
     }
