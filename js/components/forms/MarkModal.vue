@@ -21,14 +21,14 @@
             <div class="markModal__body">
                 <div
                     v-if="nav_active === 'holiday'"
-                    class="markModal__body-holiday"
                     :key="'holiday'"
+                    class="markModal__body-holiday"
                 >
                     <div class="holiday__date">
                         <label>
                             Конец отпуска:
                         </label>
-                        <input type="date">
+                        <input type="date" v-model="participantData.holidayEndDate">
                     </div>
                     <div class="assistant__select">
                         <div>
@@ -49,7 +49,8 @@
                                         type="checkbox"
                                         :id="assistant.name"
                                         :value="assistant.name"
-                                        v-model="selectedAssistants">
+                                        v-model="participantData.selectedAssistants"
+                                    >
                                     <label :for="assistant.name">
                                         {{ assistant.name }}
                                     </label>
@@ -65,42 +66,44 @@
                             type="text"
                             placeholder="Введите комментарий"
                             class="input input-comment"
+                            v-model="participantData.comment"
                         >
                     </div>
                     <br>
                     <button
                         class="mark-btn"
-                        @click="$emit('close-markModal')"
+                        @click="$emit('mark-participant', participantName) ;$emit('close-markModal')"
                     >
                         Отметить
                     </button>
                 </div>
                 <div
                     v-if="nav_active === 'trip'"
+                    :key="'trip'"
                     class="markModal__body-trip"
-                    key="trip"
                 >
                     <div class="trip-place">
                         <span>
                             Место командировки:
                         </span>
-                        <form action="select1.php" method="post">
+                        <form action="" method="post">
                             <p>
                                 <select
                                     size="1"
                                     @change="handleSelectChange($event)"
+                                    v-model="participantData.tripPlace"
                                 >
-                                    <option value="Чебурашка">
+                                    <option value="Москва">
                                         Москва
                                     </option>
-                                    <option value="Крокодил Гена">
+                                    <option value="Альметьевск">
                                         Альметьевск
                                     </option>
-                                    <option value="Шапокляк">
+                                    <option value="Санкт-Петербург">
                                         Санкт-Петербург
                                     </option>
                                     <option
-                                        value="Крыса Лариса"
+                                        value="Нет варианта"
                                     >
                                         Нет варианта
                                     </option>
@@ -113,6 +116,7 @@
                         type="text"
                         placeholder="Введите город"
                         style="margin-bottom: 100px;"
+                        v-model="participantData.otherCity"
                         class="input input-comment"
                     >
                     <div class="assistant__select">
@@ -134,7 +138,8 @@
                                         type="checkbox"
                                         :id="assistant.name"
                                         :value="assistant.name"
-                                        v-model="selectedAssistants">
+                                        v-model="participantData.selectedAssistants"
+                                    >
                                     <label :for="assistant.name">
                                         {{ assistant.name }}
                                     </label>
@@ -150,12 +155,13 @@
                             type="text"
                             placeholder="Введите комментарий"
                             class="input input-comment"
+                            v-model="participantData.comment"
                         >
                     </div>
                     <br>
                     <button
                         class="mark-btn"
-                        @click="$emit('close-markModal')"
+                        @click="$emit('mark-participant', participantName) ;$emit('close-markModal')"
                     >
                         Отметить
                     </button>
@@ -184,7 +190,8 @@
                                         type="checkbox"
                                         :id="assistant.name"
                                         :value="assistant.name"
-                                        v-model="selectedAssistants">
+                                        v-model="participantData.selectedAssistants"
+                                    >
                                     <label :for="assistant.name">
                                         {{ assistant.name }}
                                     </label>
@@ -200,6 +207,7 @@
                             type="text"
                             placeholder="Введите комментарий"
                             class="input input-comment"
+                            v-model="participantData.comment"
                         >
                     </div>
                     <br>
@@ -223,10 +231,14 @@
                             type="text"
                             placeholder="Введите комментарий"
                             class="input input-comment"
+                            v-model="participantData.comment"
                         >
                     </div>
                     <br>
-                    <button class="mark-btn">
+                    <button
+                        class="mark-btn"
+                        @click="$emit('mark-participant', participantName) ;$emit('close-markModal')"
+                    >
                         Отметить
                     </button>
                 </div>
@@ -236,13 +248,13 @@
 </template>
 
 <script setup>
-import {ref, defineProps} from 'vue';
-import BottomBlock from "../item/BottomBlock.vue";
+import {ref, defineProps } from 'vue';
 
+let selectedAssistants = ref([]);
 let showInput = ref(false);
 
 function handleSelectChange(event) {
-    if (event.target.value === 'Крыса Лариса') {
+    if (event.target.value === 'Нет варианта') {
         showInput.value = true;
     } else {
         showInput.value = false;
@@ -256,7 +268,9 @@ const toggleAssistant = () => {
 const props = defineProps({
     participantIndex: String,
     participantName: String,
-    participants: Array
+    participants: Array,
+    assistants: Array,
+    participantData: Object
 });
 
 let nav_active = ref('holiday');
@@ -267,13 +281,8 @@ let nav_items = ref([
     {id: 4, value: 'other', name: 'Другое'},
 ])
 
-let assistants = ref([
-    {name: 'Имя Фамилия 1'},
-    {name: 'Имя Фамилия 2'},
-    {name: 'Имя Фамилия 3'},
-])
 
-let selectedAssistants = ref([])
+
 </script>
 
 <style lang="scss">
