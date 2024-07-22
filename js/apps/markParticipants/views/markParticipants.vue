@@ -42,6 +42,7 @@
                     v-for="(participant, index) in displayedParticipants"
                     :key="index + '_' + participant.id"
                     class="content-body__items"
+                    :class="{ 'being-edited': participant.isBeingEdited }"
                 >
                     <div class="items__index"
                          @click="openModal(participant, index+1)"
@@ -74,7 +75,7 @@
         :participant-index="selectedParticipantIndex"
         :assistants="assistants"
         :participantData="participantData"
-        @close-markModal="isHiddenModal = false"
+        @close-markModal="closeMarkModal"
         @mark-participant="markParticipantInList"
     />
 </template>
@@ -82,7 +83,10 @@
 <script setup>
 import DefaultHeader from "../../../components/blocks/DefaultHeader.vue";
 import MarkModal from "../../../components/forms/MarkModal.vue";
-import {ref, computed} from 'vue';
+import { ref, onMounted, onUnmounted, computed } from 'vue';
+import io from 'socket.io-client';
+
+const socket = io('http://localhost:3000');
 
 let activeTab = ref('all');
 let markedParticipants = ref([]);
@@ -91,6 +95,70 @@ let selectedParticipantName = ref('');
 let selectedParticipantIndex = ref('');
 const searchQuery = ref('');
 
+onMounted(() => {
+    socket.on('updateParticipant', (participant) => {
+
+        const index = participants.value.findIndex(p => p.id === participant.id);
+        if (index !== -1) {
+            if (participant.checked) {
+                // Участник должен быть перемещен в "ОТМЕЧЕНЫ"
+                markedParticipants.value.unshift({ ...participant });
+                participants.value.splice(index, 1);
+            } else {
+                // Участник должен быть обновлен в "ВСЕ"
+                participants.value[index] = { ...participant };
+            }
+        } else {
+            const markedIndex = markedParticipants.value.findIndex(p => p.id === participant.id);
+            if (markedIndex !== -1) {
+                if (!participant.checked) {
+                    // Участник должен быть перемещен в "ВСЕ"
+                    participants.value.unshift({ ...participant });
+                    markedParticipants.value.splice(markedIndex, 1);
+                } else {
+                    // Участник должен быть обновлен в "ОТМЕЧЕНЫ"
+                    markedParticipants.value[markedIndex] = { ...participant };
+                }
+            }
+        }
+    });
+});
+
+onUnmounted(() => {
+    socket.disconnect();
+});
+const markParticipant = (participant) => {
+    participant.checked = !participant.checked;
+    if (participant.checked) {
+        markedParticipants.value.unshift(participant);
+        participants.value.splice(participants.value.indexOf(participant), 1);
+    } else {
+        participants.value.unshift(participant);
+        markedParticipants.value.splice(markedParticipants.value.indexOf(participant), 1);
+        participant.holidayEndDate = '';
+        participant.selectedAssistants = [];
+        participant.comment = '';
+        participant.tripPlace = '';
+        participant.otherCity = '';
+    }
+    socket.emit('updateParticipant', participant); // Отправляем изменения на сервер
+}
+
+const closeMarkModal = () => {
+    const participant = participants.value.find(p => p.name === selectedParticipantName.value);
+    if (!participant) {
+        // Если участник не найден в "ВСЕ", ищем в "ОТМЕЧЕНЫ"
+        const markedParticipant = markedParticipants.value.find(p => p.name === selectedParticipantName.value);
+        if (markedParticipant) {
+            markedParticipant.isBeingEdited = false;
+            socket.emit('updateParticipant', markedParticipant); // Отправляем изменения на сервер
+        }
+    } else {
+        participant.isBeingEdited = false;
+        socket.emit('updateParticipant', participant); // Отправляем изменения на сервер
+    }
+    isHiddenModal.value = false;
+}
 
 const markParticipantInList = (participantName) => {
     const participant = participants.value.find(participant => participant.name === participantName);
@@ -99,6 +167,8 @@ const markParticipantInList = (participantName) => {
         participants.value.splice(participants.value.indexOf(participant), 1);
         markedParticipants.value.unshift(participant);
         participant.checked = true;
+        participant.isBeingEdited = false;
+        socket.emit('updateParticipant', participant);
     }
     isHiddenModal.value = false;
 }
@@ -106,6 +176,8 @@ const markParticipantInList = (participantName) => {
 let participantData = ref({});
 let assistants = ref([]);
 const openModal = (participant, index) => {
+    participant.isBeingEdited = true;
+    socket.emit('updateParticipant', participant);
     selectedParticipantName.value = participant.name;
     selectedParticipantIndex.value = index + '.';
     assistants.value = participant.assistants;
@@ -113,7 +185,9 @@ const openModal = (participant, index) => {
         ...participant,
         comment: participant.comment || '',
         selectedAssistants: participant.selectedAssistants || [],
-        holidayEndDate: participant.holidayEndDate || ''
+        holidayEndDate: participant.holidayEndDate || '',
+        tripPlace: participant.tripPlace || 'Москва',
+        otherCity: participant.otherCity || '',
     };
     isHiddenModal.value = true;
 }
@@ -127,25 +201,13 @@ const displayedParticipants = computed(() => {
     }
 })
 
-const markParticipant = (participant) => {
-    participant.checked = !participant.checked;
-    if (participant.checked) {
-        markedParticipants.value.unshift(participant);
-        participants.value.splice(participants.value.indexOf(participant), 1);
-    } else {
-        participants.value.unshift(participant);
-        markedParticipants.value.splice(markedParticipants.value.indexOf(participant), 1);
-        participant.holidayEndDate = '';
-        participant.selectedAssistants = [];
-        participant.comment = '';
-    }
-}
 
 let participants = ref([
     {
         id: 1,
         name: 'Смирнов Федор Васильевич',
         checked: false,
+        isBeingEdited: false,
         assistants: [
             { id: 1, name: 'Имя Фамилия 1' },
             { id: 2, name: 'Имя Фамилия 2' },
@@ -153,12 +215,16 @@ let participants = ref([
         ],
         holidayEndDate: '',
         selectedAssistants: [],
-        comment: ''
+        tripPlace: '',
+        otherCity: '',
+        comment: '',
+        lastActiveTab: ''
     },
     {
         id: 2,
         name: 'Иванов Иван Иванович',
         checked: false,
+        isBeingEdited: false,
         assistants: [
             { id: 1, name: 'Имя Фамилия 4' },
             { id: 2, name: 'Имя Фамилия 5' },
@@ -166,12 +232,16 @@ let participants = ref([
         ],
         holidayEndDate: '',
         selectedAssistants: [],
-        comment: ''
+        tripPlace: '',
+        otherCity: '',
+        comment: '',
+        lastActiveTab: ''
     },
     {
         id: 3,
         name: 'Петров Петр Петрович',
         checked: false,
+        isBeingEdited: false,
         assistants: [
             { id: 1, name: 'Имя Фамилия 7' },
             { id: 2, name: 'Имя Фамилия 8' },
@@ -179,12 +249,16 @@ let participants = ref([
         ],
         holidayEndDate: '',
         selectedAssistants: [],
-        comment: ''
+        tripPlace: '',
+        otherCity: '',
+        comment: '',
+        lastActiveTab: ''
     },
     {
         id: 4,
         name: 'Сидоров Сидор Сидорович',
         checked: false,
+        isBeingEdited: false,
         assistants: [
             { id: 1, name: 'Имя Фамилия 10' },
             { id: 2, name: 'Имя Фамилия 11' },
@@ -192,12 +266,16 @@ let participants = ref([
         ],
         holidayEndDate: '',
         selectedAssistants: [],
-        comment: ''
+        otherCity: '',
+        tripPlace: '',
+        comment: '',
+        lastActiveTab: ''
     },
     {
         id: 5,
         name: 'Кузнецов Кузьма Кузнецович',
         checked: false,
+        isBeingEdited: false,
         assistants: [
             { id: 1, name: 'Имя Фамилия 13' },
             { id: 2, name: 'Имя Фамилия 14' },
@@ -205,7 +283,10 @@ let participants = ref([
         ],
         holidayEndDate: '',
         selectedAssistants: [],
-        comment: ''
+        tripPlace: '',
+        otherCity: '',
+        comment: '',
+        lastActiveTab: 'holiday'
     },
 ]);
 
@@ -401,6 +482,12 @@ span {
 h4 {
     margin: 0;
     font-size: x-large;
+}
+
+.being-edited {
+    border: 3px solid #6C11C9 !important;
+    pointer-events: none; // Отключает взаимодействие с элементом
+    opacity: 0.5;
 }
 </style>
 

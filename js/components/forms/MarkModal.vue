@@ -21,8 +21,8 @@
             <div class="markModal__body">
                 <div
                     v-if="nav_active === 'holiday'"
-                    class="markModal__body-holiday"
                     :key="'holiday'"
+                    class="markModal__body-holiday"
                 >
                     <div class="holiday__date">
                         <label>
@@ -79,8 +79,8 @@
                 </div>
                 <div
                     v-if="nav_active === 'trip'"
+                    :key="'trip'"
                     class="markModal__body-trip"
-                    key="trip"
                 >
                     <div class="trip-place">
                         <span>
@@ -91,18 +91,19 @@
                                 <select
                                     size="1"
                                     @change="handleSelectChange($event)"
+                                    v-model="participantData.tripPlace"
                                 >
-                                    <option value="Чебурашка">
+                                    <option value="Москва">
                                         Москва
                                     </option>
-                                    <option value="Крокодил Гена">
+                                    <option value="Альметьевск">
                                         Альметьевск
                                     </option>
-                                    <option value="Шапокляк">
+                                    <option value="Санкт-Петербург">
                                         Санкт-Петербург
                                     </option>
                                     <option
-                                        value="Крыса Лариса"
+                                        value="Нет варианта"
                                     >
                                         Нет варианта
                                     </option>
@@ -115,6 +116,7 @@
                         type="text"
                         placeholder="Введите город"
                         style="margin-bottom: 100px;"
+                        v-model="participantData.otherCity"
                         class="input input-comment"
                     >
                     <div class="assistant__select">
@@ -136,7 +138,8 @@
                                         type="checkbox"
                                         :id="assistant.name"
                                         :value="assistant.name"
-                                        v-model="selectedAssistants">
+                                        v-model="participantData.selectedAssistants"
+                                    >
                                     <label :for="assistant.name">
                                         {{ assistant.name }}
                                     </label>
@@ -152,6 +155,7 @@
                             type="text"
                             placeholder="Введите комментарий"
                             class="input input-comment"
+                            v-model="participantData.comment"
                         >
                     </div>
                     <br>
@@ -186,6 +190,7 @@
                                         type="checkbox"
                                         :id="assistant.name"
                                         :value="assistant.name"
+                                        v-model="participantData.selectedAssistants"
                                     >
                                     <label :for="assistant.name">
                                         {{ assistant.name }}
@@ -202,6 +207,7 @@
                             type="text"
                             placeholder="Введите комментарий"
                             class="input input-comment"
+                            v-model="participantData.comment"
                         >
                     </div>
                     <br>
@@ -225,6 +231,7 @@
                             type="text"
                             placeholder="Введите комментарий"
                             class="input input-comment"
+                            v-model="participantData.comment"
                         >
                     </div>
                     <br>
@@ -241,13 +248,13 @@
 </template>
 
 <script setup>
-import {ref, defineProps} from 'vue';
+import {ref, defineProps } from 'vue';
 
 let selectedAssistants = ref([]);
 let showInput = ref(false);
 
 function handleSelectChange(event) {
-    if (event.target.value === 'Крыса Лариса') {
+    if (event.target.value === 'Нет варианта') {
         showInput.value = true;
     } else {
         showInput.value = false;
