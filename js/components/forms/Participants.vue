@@ -23,7 +23,7 @@
                 Добавить группу
             </button>
 
-            <VueDraggableNext :list="groups">
+            <VueDraggableNext :list="groups" @change="changePositions">
                 <template
                     v-for="(group, index) in groups"
                     :key="index"
@@ -243,7 +243,7 @@ const addNewGroup = () => {
     const newGroup = {
         name: `Группа ${groups.value.length + 1}`,
         participants: [],
-        group_position: groups.value.length + 1,
+        position: groups.value.length + 1,
         group_id: 0,
     };
     groups.value.push(newGroup);
@@ -267,6 +267,12 @@ const toggleGroup = (index) => {
         isVisibleData.value[index] = !isVisibleData.value[index];
     }
 };
+
+const changePositions = () => {
+    groups.value.forEach((group, index) => {
+        group.position = index + 1;
+    })
+}
 
 </script>
 

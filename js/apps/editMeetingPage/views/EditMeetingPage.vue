@@ -108,10 +108,10 @@ const save = () => {
         details.push({
             name: group.name,
             work_group_id: group.group_id,
-            position: group.group_position,
-            participants: group.participants.map(item => ({
+            position: group.position,
+            participants: group.participants.map((item, index) => ({
                 person_id: item.person_id !== undefined ? item.person_id : item.id,
-                position: item.position,
+                position: item.position !== undefined ? item.position : index + 1,
             }))
         })
     });
@@ -128,7 +128,6 @@ const save = () => {
 
     MeetingsApi.editMeeting(meetingId.value, data)
         .then(response => {
-            console.log(response);
             window.location.href = data.meeting_type === 'template' ? '/templs' :
                 (data.meeting_type === 'draft' ? '/main_page?tab=drafts' : '/main_page');
         }).catch(error => {
