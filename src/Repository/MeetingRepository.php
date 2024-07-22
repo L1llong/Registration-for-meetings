@@ -46,6 +46,26 @@ class MeetingRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    public function getMeetingsForPeriod(int $status, \DateTime $start, \DateTime $finish)
+    {
+        if ($status == 1){
+            $orderBy = 'ASC';
+        }
+        else {
+            $orderBy = 'DESC';
+        }
+        return $this->createQueryBuilder('m')
+            ->innerJoin('m.status', 's')
+            ->where('s.id = :statusId')
+            ->andWhere('m.datetime BETWEEN :start AND :finish')
+            ->setParameter('statusId', $status)
+            ->setParameter('start', $start)
+            ->setParameter('finish', $finish)
+            ->orderBy('m.datetime', $orderBy)
+            ->getQuery()
+            ->getResult();
+    }
+
     public function getMeetingsCount(int $status)
     {
         return $this->createQueryBuilder('m')
