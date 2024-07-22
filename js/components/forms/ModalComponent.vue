@@ -37,10 +37,10 @@
                     >
                         <td>
                             <div
-                                v-if="props.allSelected.findIndex(p => p.id === participant.id) !== -1"
+                                v-if="props.allSelected.findIndex(p => p.id === participant.id || p.person_id === participant.id) !== -1"
                                 class="custom-checkbox"
                             >
-                                {{ props.allSelected.findIndex(p => p.id === participant.id) + 1 }}
+                                {{ props.allSelected.findIndex(p => p.id === participant.id || p.person_id === participant.id) + 1 }}
                             </div>
                             <input
                                 v-else
@@ -58,14 +58,8 @@
                 </table>
                 <div class="modal__footer">
                     <span>
-                        Выбрано участников: {{ props.selected.length }}
+                        Выбрано участников: {{ props.allSelected.length }}
                     </span>
-<!--                    <button-->
-<!--                        @click="$emit('add-participants', props.selected);-->
-<!--                        $emit('close-modal')"-->
-<!--                    >-->
-<!--                        Добавить-->
-<!--                    </button>-->
                 </div>
             </div>
         </div>
@@ -118,13 +112,13 @@ const toggleParticipantSelection = (participant) => {
 const selectAllCheckboxes = (e) => {
     participants.value.forEach((participant) => {
         if (e.target.checked) {
-            if (!props.selected.some((p) => p.id === participant.id)) {
-                props.selected.push(participant);
+            if (!props.allSelected.some((p) => p.id === participant.id)) {
+                emit('addParticipant', participant);
             }
         } else {
-            const index = props.selected.findIndex((p) => p.id === participant.id);
+            const index = props.allSelected.findIndex((p) => p.id === participant.id);
             if (index !== -1) {
-                props.selected.splice(index, 1);
+                emit('deleteParticipant', participant);
             }
         }
     });

@@ -22,81 +22,81 @@
             <button @click="addNewGroup">
                 Добавить группу
             </button>
-            <template
-                v-for="(group, index) in groups"
-                :key="index"
-            >
-                <div class="item-participants">
-                    <div style="display: flex;justify-content: space-between;align-items: center;">
-                        <div
-                            class="item-participants__group"
-                            @click="toggleGroup(index)"
-                        >
-                            <img
-                                :class="{ rotated: isVisibleData[index] }"
-                                src="/js/assets/img/Vector.svg"
-                                alt=""
+                <template
+                    v-for="(group, index) in groups"
+                    :key="index"
+                >
+                    <div class="item-participants">
+                        <div style="display: flex;justify-content: space-between;align-items: center;">
+                            <div
+                                class="item-participants__group"
+                                @click="toggleGroup(index)"
                             >
-                            <h3 v-if="!isEditingData[index]">
-                                {{ group.name }}
-                            </h3>
-                            <input v-else
-                                   type="text"
-                                   v-model="group.name"
-                                   style="font-size: 16px; font-weight: bold; margin-left: 20px; width: 500px; height: 30px; padding: 10px;"
-                                   @blur="isEditingData[index] = false"
-                            >
-                        </div>
-                        <div class="item-participants__icon">
-                            <img
-                                src="/js/assets/img/plus.svg"
-                                alt=""
-                                @click="openModal(index)"
+                                <img
+                                    :class="{ rotated: isVisibleData[index] }"
+                                    src="/js/assets/img/Vector.svg"
+                                    alt=""
+                                >
+                                <h3 v-if="!isEditingData[index]">
+                                    {{ group.name }}
+                                </h3>
+                                <input v-else
+                                       type="text"
+                                       v-model="group.name"
+                                       style="font-size: 16px; font-weight: bold; margin-left: 20px; width: 500px; height: 30px; padding: 10px;"
+                                       @blur="isEditingData[index] = false"
+                                >
+                            </div>
+                            <div class="item-participants__icon">
+                                <img
+                                    src="/js/assets/img/plus.svg"
+                                    alt=""
+                                    @click="openModal(index)"
 
-                            >
-                            <img
-                                src="/js/assets/img/edit.svg"
-                                alt=""
-                                @click="isEditingData[index] = true"
-                            >
-                            <img
-                                src="/js/assets/img/delete.svg"
-                                alt=""
-                                @click="deleteGroup(index)"
-                            >
+                                >
+                                <img
+                                    src="/js/assets/img/edit.svg"
+                                    alt=""
+                                    @click="isEditingData[index] = true"
+                                >
+                                <img
+                                    src="/js/assets/img/delete.svg"
+                                    alt=""
+                                    @click="deleteGroup(index)"
+                                >
+                            </div>
+                        </div>
+                        <div v-if="isVisibleData[index]" class="item-participants__table">
+                            <table>
+                                <thead>
+                                <tr>
+                                    <th>№</th>
+                                    <th>Имя</th>
+                                    <th>Должность</th>
+                                    <th></th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr
+                                    v-for="(participant, id) in group.participants"
+                                    :key="participant.id"
+                                >
+                                    <td>{{ allSelectedPersons.findIndex(p => p.id === participant.id) + 1 }}</td>
+                                    <td>{{ participant.name }}</td>
+                                    <td>{{ participant.post }}</td>
+                                    <td>
+                                        <img
+                                            src="/js/assets/img/delete.svg"
+                                            alt=""
+                                            @click="deleteParticipantFromGroup(id, index, participant.id)"
+                                        >
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
-                    <div v-if="isVisibleData[index]" class="item-participants__table">
-                        <table>
-                            <thead>
-                            <tr>
-                                <th>№</th>
-                                <th>Имя</th>
-                                <th>Должность</th>
-                                <th></th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            <tr
-                                v-for="(participant, id) in group.participants"
-                                :key="participant.id"
-                            >
-                                <td>{{ allSelectedPersons.findIndex(p => p.id === participant.id) + 1 }}</td>
-                                <td>{{ participant.name }}</td>
-                                <td>{{ participant.post }}</td>
-                                <td>
-                                    <img
-                                        src="/js/assets/img/delete.svg"
-                                        alt=""
-                                        @click="deleteParticipantFromGroup(id, index, participant.id)"
-                                    >
-                                </td>
-                            </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </template>
+                </template>
         </div>
     </div>
 
@@ -111,8 +111,6 @@
         @add-participant="addParticipant"
         @delete-participant="deleteParticipant"
     />
-<!--        @add-participants="addParticipants"-->
-<!--    />-->
 </template>
 
 <script setup>
@@ -175,7 +173,6 @@ const deleteParticipantFromGroup = (participantId, groupId, personId) => {
 }
 
 const deleteParticipant = (participant) => {
-    console.log(participant.id);
     for (let group of groups.value) {
         let index = group.participants.findIndex(p => p.id === participant.id);
         if (index !== -1) {

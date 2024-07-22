@@ -140,9 +140,9 @@ const save = () => {
             name: group.name,
             work_group_id: group.group_id,
             position: group.group_position,
-            participants: group.participants.map(item => ({
+            participants: group.participants.map((item, index) => ({
                 person_id: item.person_id !== undefined ? item.person_id : item.id,
-                position: item.position,
+                position: index + 1,
             }))
         })
     });
