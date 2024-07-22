@@ -11,7 +11,7 @@
                 @meeting-deleted="handleMeetingDeleted"
             />
         </div>
-    </MainLayout>
+    </MainLayout>+
 </template>
 
 <script setup>
@@ -26,7 +26,8 @@ const props = defineProps({
     meetings: {
         type: Array,
         default: () => []
-    }
+    },
+    username: String,
 });
 
 const meetingsArray = ref(props.meetings);

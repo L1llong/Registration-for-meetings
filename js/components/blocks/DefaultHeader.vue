@@ -3,7 +3,7 @@
         <img src="/js/assets/img/logo.png" alt="" class="logo__image">
         <nav class="header-menu">
             <ul>
-                <li><a href="#">Собрания</a></li>
+                <li><a href="/main_page">Собрания</a></li>
                 <li><a href="/guestlist">Список гостей</a></li>
                 <li><a href="/templs">Шаблон</a></li>
             </ul>

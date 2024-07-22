@@ -13,6 +13,6 @@ Build && Deploy sup-project:
     - cd $PATH_TO_ROOT_DIRECTORY
     - git pull
     - composer install
-    - pnpm install
+    - pnpm install --no-frozen-lockfile
     - pnpm build
     - php ./bin/console doctrine:migrations:migrate --no-interaction

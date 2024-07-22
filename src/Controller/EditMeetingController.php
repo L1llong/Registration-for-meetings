@@ -8,6 +8,7 @@ use App\Entity\Participant;
 use App\Entity\Person;
 use App\Entity\Status;
 use App\Entity\WorkGroup;
+use App\Repository\PersonRepository;
 use App\Service\MeetingsServ;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Service\ParticipantServ;
@@ -20,12 +21,13 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 class EditMeetingController extends AbstractController
 {
     #[Route('/edit_meeting_{id}', name: 'get_edit_meeting', methods: ['GET'])]
-    public function get_edit_meeting($id, ParticipantServ $participantServ, EntityManagerInterface $entityManager, MeetingsServ $meetingsServ): Response
+    public function get_edit_meeting($id, ParticipantServ $participantServ, EntityManagerInterface $entityManager, MeetingsServ $meetingsServ, PersonRepository $personRepository): Response
     {
         $meeting_info = $meetingsServ->getMeetingInfo($id);
         if (!$meeting_info) {
             return $this->json(['message' => 'Meeting not found'], 404);
         }
+        $persons = $personRepository->findAll();
 
         $user = $this->getUser();
         if (!$user) {
@@ -39,7 +41,8 @@ class EditMeetingController extends AbstractController
         return $this->render('edit_meeting/index.html.twig', [
             'controller_name' => 'EditMeetingController',
             'meeting' => $meeting_info,
-            'username' => $username
+            'username' => $username,
+            'persons' => $persons,
         ]);
         //return $this->json($meeting_info, 200);
     }

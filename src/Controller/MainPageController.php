@@ -17,7 +17,7 @@ class MainPageController extends AbstractController
     {
         $user = $this->getUser();
         if (!$user) {
-            $username = 'You are not logged in.';
+            $username = 'No name';
             //throw $this->createAccessDeniedException('You are not logged in.');
         }
         else{
@@ -30,18 +30,28 @@ class MainPageController extends AbstractController
         } else {
             $data = $meetingsServ->getAllMeetings('planned');
         }
+        $counts = $meetingsServ->getCountsMeeting();
         return $this->render('main_page/index.html.twig', [
             'meetings' => $data,
             'tab' => $active_tab,
-            'username' => $username
+            'username' => $username,
+            'counts' => $counts
         ]);
     }
     #[Route('/main_page/meeting_{id}', name: 'meeting_details')]
     public function meetingDetails(int $id, MeetingsServ $meetingsServ): Response
     {
         $data = $meetingsServ->getMeetingInfo($id);
+        $user = $this->getUser();
+        if (!$user) {
+            $username = 'No name';
+            //throw $this->createAccessDeniedException('You are not logged in.');
+        } else {
+            $username = $user->getUsername();
+        }
         return $this->render('main_page/meeting_details.html.twig', [
             'data' => $data,
+            'username' => $username,
         ]);
     }
 }

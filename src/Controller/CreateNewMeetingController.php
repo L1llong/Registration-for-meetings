@@ -63,6 +63,7 @@ class CreateNewMeetingController extends AbstractController
 //        ];
 
         $data = json_decode($request->getContent(), true);
+        //VarDumper::dump($data);
 
         $active_type = $request->query->get('type');
 
@@ -82,8 +83,11 @@ class CreateNewMeetingController extends AbstractController
         $meeting->setPlace($data['place']);
         $status = $entityManager->getRepository(Status::class)->find($status_id);
         $meeting->setStatus($status);
-        $dateTime = new \DateTime($data['date'] . ' ' . $data['time']);
-        $meeting->setDatetime($dateTime);
+        if ($data['date'] != null or $data['time'] != null)
+        {
+            $dateTime = new \DateTime($data['date'] . ' ' . $data['time']);
+            $meeting->setDatetime($dateTime);
+        }
         $entityManager->persist($meeting);
         $entityManager->flush();
 
@@ -97,7 +101,7 @@ class CreateNewMeetingController extends AbstractController
             'persons' => $persons
         ];
         $json = $serializer->serialize($responseData, 'json', [
-            AbstractNormalizer::IGNORED_ATTRIBUTES => ['workGroup', 'meetingWorkGroups', 'participants']
+            AbstractNormalizer::IGNORED_ATTRIBUTES => ['workGroup', 'meetingWorkGroups', 'participants', 'assistances']
         ]);
         return new JsonResponse($json, 201, [], true);
     }
