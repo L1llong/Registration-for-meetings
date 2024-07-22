@@ -22,6 +22,8 @@
             <button @click="addNewGroup">
                 Добавить группу
             </button>
+
+            <VueDraggableNext :list="groups">
                 <template
                     v-for="(group, index) in groups"
                     :key="index"
@@ -66,7 +68,7 @@
                                 >
                             </div>
                         </div>
-                        <div v-if="isVisibleData[index]" class="item-participants__table">
+                        <div v-if="isVisibleData[index]" class="item-participants__table draggable-container">
                             <table>
                                 <thead>
                                 <tr>
@@ -77,26 +79,43 @@
                                 </tr>
                                 </thead>
                                 <tbody>
-                                <tr
-                                    v-for="(participant, id) in group.participants"
-                                    :key="participant.id"
+                                <VueDraggableNext
+                                    :list="group.participants"
+                                    :options="{
+                                        animation: 150,
+                                        scroll: true,
+                                        scrollSensitivity: 100,
+                                        scrollSpeed: 100,
+                                    }"
                                 >
-                                    <td>{{ allSelectedPersons.findIndex(p => p.id === participant.id) + 1 }}</td>
-                                    <td>{{ participant.name }}</td>
-                                    <td>{{ participant.post }}</td>
-                                    <td>
-                                        <img
-                                            src="/js/assets/img/delete.svg"
-                                            alt=""
-                                            @click="deleteParticipantFromGroup(id, index, participant.id)"
-                                        >
-                                    </td>
-                                </tr>
+                                    <tr
+                                        v-for="(participant, id) in group.participants"
+                                        :key="participant.id"
+                                    >
+                                        <td>
+                                            <img
+                                                src="/js/assets/img/draggable.svg"
+                                                alt=""
+                                            >
+                                        </td>
+                                        <td>{{ allSelectedPersons.findIndex(p => p.id === participant.id) + 1 }}</td>
+                                        <td>{{ participant.name }}</td>
+                                        <td>{{ participant.post }}</td>
+                                        <td>
+                                            <img
+                                                src="/js/assets/img/delete.svg"
+                                                alt=""
+                                                @click="deleteParticipantFromGroup(id, index, participant.id)"
+                                            >
+                                        </td>
+                                    </tr>
+                                </VueDraggableNext>
                                 </tbody>
                             </table>
                         </div>
                     </div>
                 </template>
+            </VueDraggableNext>
         </div>
     </div>
 
@@ -115,6 +134,7 @@
 
 <script setup>
 import { ref, computed, defineProps, defineEmits } from 'vue';
+import { VueDraggableNext } from 'vue-draggable-next'
 import ModalComponent from "./ModalComponent.vue";
 
 const props = defineProps({
@@ -131,6 +151,9 @@ const props = defineProps({
         default: false,
     }
 });
+
+const enabled = ref(true);
+const dragging = ref(false);
 
 const emit = defineEmits(['sendBasicInfo']);
 
@@ -293,9 +316,11 @@ const toggleGroup = (index) => {
 .item-participants__table {
     width: 100%;
     margin-top: 40px;
-
     th:last-child, td:last-child {
         text-align: right;
+    }
+    tbody tr {
+        grid-template-columns: 5% 5% 40% 45% 5%;
     }
 }
 
@@ -309,6 +334,11 @@ table {
     tbody tr {
         grid-template-columns: 5% 45% 45% 5%;
     }
+}
+
+.draggable-container {
+    overflow-y: auto;
+    max-height: 500px;
 }
 
 </style>
