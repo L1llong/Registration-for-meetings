@@ -30,10 +30,12 @@ class MainPageController extends AbstractController
         } else {
             $data = $meetingsServ->getAllMeetings('planned');
         }
+        $counts = $meetingsServ->getCountsMeeting();
         return $this->render('main_page/index.html.twig', [
             'meetings' => $data,
             'tab' => $active_tab,
-            'username' => $username
+            'username' => $username,
+            'counts' => $counts
         ]);
     }
     #[Route('/main_page/meeting_{id}', name: 'meeting_details')]

@@ -40,7 +40,7 @@
             </div>
             <div
                 class="assistance__block"
-                v-if="checkboxOn"
+                v-if="showAssistanceForm"
             >
                 <h2 class="assistance__block-h2">
                     Заместители
@@ -48,16 +48,19 @@
                 <div class="assistance__block-form">
                     <div class="assistance__block-input">
                         <div class="content__input">
-                            <input type="text" v-model="assistance.fullName" placeholder="ФИО"
+                            <input type="text" v-model="newAssistant.fullName" placeholder="ФИО"
                                    class="modal-content__input-name">
                         </div>
                         <div class="content__input">
-                            <input type="text" v-model="assistance.position" placeholder="Должность"
+                            <input type="text" v-model="newAssistant.position" placeholder="Должность"
                                    class="modal-content__input-position">
                         </div>
                     </div>
                     <div class="assistance__block-btn">
-                        <button @click="addAssistance">+</button>
+                        <button
+                           :disabled="newAssistant.length === 0 || newAssistant.position.length === 0"
+                            @click="addAssistance"
+                        >+</button>
                     </div>
                 </div>
                 <div class="assistance__list">
@@ -81,6 +84,7 @@
 
             <div class="content__btn">
                 <button
+                    :disabled="newGuest.fullName.length === 0 || newGuest.position.length === 0 "
                     @click="$emit('createGuest', newGuest)"
                 >
                     Создать
@@ -96,29 +100,35 @@
 </template>
 
 <script setup>
-import GuestsApi from "../../shared/api/guestsApi";
+import {computed, ref} from "vue";
 
 const props = defineProps({
     hidden: Boolean,
     newGuest: Object,
-    assistance: Object,
     checkboxOn: Boolean,
     guests: Array,
 });
 
+const newAssistant = ref({
+    fullName: '',
+    position: ''
+});
+
 const addAssistance = () => {
-    const newAssistant = {
+    const newAssistantObject = {
         id: 0, // Устанавливаем id в 0 для нового помощника
-        fullname: props.assistance.fullName,
-        post: props.assistance.position,
+        fullname: newAssistant.value.fullName,
+        post: newAssistant.value.position,
     };
-    props.newGuest.assistance.push(newAssistant);
-    props.assistance.fullName = '';
-    props.assistance.position = '';
+    props.newGuest.assistance.push(newAssistantObject);
+    newAssistant.value.fullName = '';
+    newAssistant.value.position = '';
 };
 
+const showAssistanceForm = computed(() => {
+    return props.checkboxOn && props.newGuest.fullName.length > 0 && props.newGuest.position.length > 0;
+});
 </script>
-
 
 <style lang="scss">
 .modal-guest-page {

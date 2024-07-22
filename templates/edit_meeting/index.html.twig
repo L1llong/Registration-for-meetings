@@ -1,20 +1,55 @@
 {% extends 'base.html.twig' %}
-
-{% block title %}Hello EditMeetingController!{% endblock %}
-
+{% block javascripts %}
+    <script type="text/javascript" src="{{ asset('editMeetingPage.bundle.js') }}"></script>
+{% endblock %}
 {% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
+    <div id="app"></div>
+    <script>
+        const meeting = [];
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
+        meeting['id'] = {{ meeting['id'] }};
+        meeting['name'] = "{{ meeting['name'] }}";
+        meeting['date'] = "{{ meeting['date'] }}";
+        meeting['time'] = "{{ meeting['time'] }}";
+        meeting['place'] = "{{ meeting['place'] }}";
+        meeting['status'] = "{{ meeting['status'] }}";
 
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>/var/www/sodomov/src/Controller/EditMeetingController.php</code></li>
-        <li>Your template at <code>/var/www/sodomov/templates/edit_meeting/index.html.twig</code></li>
-    </ul>
-</div>
+        meeting['participants'] = [
+            {% for group in meeting['participants'] %}
+            {
+                {% for key, value in group %}
+                    {% if value is iterable %}
+                        '{{ key }}': [
+                            {% for k, v in value %}
+                            {
+                                {% for ke, va in v %}
+                                "{{ ke }}": "{{ va|join('; ') }}",
+                                {% endfor %}
+                            },
+                            {% endfor %}
+                        ]
+                    {% else %}
+                        "{{ key }}": "{{ value|join('; ') }}",
+                    {% endif %}
+                {% endfor %}
+            },
+            {% endfor %}
+        ];
+
+        const persons = [
+            {% for person in persons %}
+            {
+                "id": "{{ person.id }}",
+                "name": "{{ person.name }}",
+                "post": "{{ person.post }}",
+            },
+            {% endfor %}
+        ]
+
+        window.mountEditMeetingPage('#app', {
+            username: "{{ username }}",
+            meeting: meeting,
+            persons: persons,
+        });
+    </script>
 {% endblock %}

@@ -27,7 +27,10 @@
                     </a>
                 </li>
             </ul>
-            <div v-else>
+            <div
+                v-else
+                class="assistance__none"
+            >
                 Пока нет заместителей
             </div>
         </td>
@@ -107,4 +110,5 @@ const emit = defineEmits(['deleteGuest','refactorGuest']);
 .guest-list-item:hover{
     border-top: #EFEBF4 solid 1px;
 }
+.assistance__none{}
 </style>

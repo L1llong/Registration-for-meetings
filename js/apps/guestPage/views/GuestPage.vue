@@ -10,17 +10,22 @@
             <GuestList
                 :guests="filteredGuests"
                 @delete-guest="deleteGuest"
-                @refactor-guest="getInfoAboutGuestAjax($event)"
+                @refactor-guest="editGuest($event)"
             />
-            <ModalGuestList
+            <NewGuestModal
                 :hidden="isHidden"
                 :newGuest="newGuestData"
-                :assistance="assistanceData"
                 :checkbox-on="isCheckboxOn"
                 :guests="guest_list"
                 @create-guest="createGuest"
                 @toggle-hidden="isHidden = !isHidden"
                 @toggle-checkbox="isCheckboxOn = !isCheckboxOn"
+            />
+            <RefactorGuestModal
+                :hidden="editHidden"
+                :guest="guestData"
+                @toggle-hidden="editHidden = !editHidden"
+                @update-guest="updateGuest"
             />
         </div>
     </MainLayout>
@@ -29,10 +34,11 @@
 <script setup>
 import {computed, ref} from "vue";
 import GuestList from "../../../components/blocks/GuestList.vue";
-import ModalGuestList from "../../../components/blocks/ModalGuestList.vue";
+import NewGuestModal from "../../../components/blocks/NewGuestModal.vue";
 import GuestLayout from "../../../components/blocks/GuestLayout.vue";
 import MainLayout from "../../../components/blocks/MainLayout.vue";
 import GuestsApi from "../../../shared/api/guestsApi";
+import RefactorGuestModal from "../../../components/blocks/RefactorGuestModal.vue";
 
 const props = defineProps({
     guest_list: {
@@ -42,6 +48,7 @@ const props = defineProps({
 });
 
 const isHidden = ref(false);
+const editHidden = ref(false);
 const isCheckboxOn = ref(false);
 const searchQuery = ref('');
 const newGuestData = ref({
@@ -49,13 +56,23 @@ const newGuestData = ref({
     position: '',
     assistance: []
 });
-
-const assistanceData = ref({
-    fullName: '',
-    position: '',
-});
-
-
+const guestData = ref({});
+const editGuest = async (id) => {
+    try {
+        const guest = await getInfoAboutGuestAjax(id);
+        if (guest.assistance && guest.assistance.length > 0) {
+            guest.assistance = guest.assistance.map(a => ({
+                ...a,
+                isDeleted: a.isDeleted !== undefined ? a.isDeleted : false
+            }));
+        }
+        guestData.value = guest;
+        console.log(guestData.value);
+        editHidden.value = true;
+    } catch (error) {
+        console.error('Ошибка при получении данных о госте:', error);
+    }
+};
 const deleteGuest = (id) => {
     const index = props.guest_list.findIndex(item => item.id === id);
     if (index !== -1) {
@@ -66,7 +83,7 @@ const deleteGuest = (id) => {
 const createGuest = () => {
     if (newGuestData.value.fullName && newGuestData.value.position) {
         const newGuestDataObject = {
-            id: 0,
+            id: props.guest_list.length + 1,
             fullname: newGuestData.value.fullName,
             post: newGuestData.value.position,
             assistance: newGuestData.value.assistance.map(assistant => ({
@@ -75,7 +92,11 @@ const createGuest = () => {
                 post: assistant.post
             }))
         };
+
         createGuestAjax(newGuestDataObject);
+
+        props.guest_list.push(newGuestDataObject);
+
         newGuestData.value.fullName = '';
         newGuestData.value.position = '';
         newGuestData.value.assistance = [];
@@ -93,8 +114,7 @@ const createGuestAjax = (newGuest) => {
 const getInfoAboutGuestAjax = async (id) => {
     try {
         const response = await GuestsApi.getRefactorGuest(id);
-        console.log('Данные:', response);
-        return response;
+        return response.data[0];
     } catch (error) {
         console.error('Ошибка при получении данных о госте:', error);
         throw error;
@@ -111,10 +131,3 @@ const filteredGuests = computed(() => {
     );
 });
 </script>
-
-<style scoped lang="scss">
-.guest-page {
-    font-size: 16px;
-}
-
-</style>

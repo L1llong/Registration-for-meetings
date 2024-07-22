@@ -27,6 +27,11 @@ export default class MeetingsApi extends AxiosWrapper {
         return this.post(url, meetingsArrayId);
     }
 
+    static editMeeting(id, details) {
+        const url = `/edit_meeting_${id}`;
+        return this.post(url, details);
+    }
+
     static fetchTemplates() {
         const url = '<url>';
         return this.get(url, {});
