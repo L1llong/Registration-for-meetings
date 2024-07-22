@@ -26,6 +26,7 @@ class RegistrationController extends AbstractController
     public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher, EntityManagerInterface $entityManager, UserRepository $userRepository, SessionInterface $session): Response
     {
         $data = json_decode($request->getContent(), true);
+        $data = $data['data'];
 
 //        $data = [
 //            'login' => 'qwerty',
@@ -38,7 +39,7 @@ class RegistrationController extends AbstractController
             return new JsonResponse([
                 'status' => 'error',
                 'message' => 'User with this login already exist'
-            ], 200);
+            ], 400);
         }
         $user->setLogin($data['login']);
         $user->setUsername($data['username']);
