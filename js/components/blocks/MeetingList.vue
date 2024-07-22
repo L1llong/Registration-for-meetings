@@ -101,6 +101,7 @@ const recoverSelected = async () => {
     try {
         await MeetingsApi.rebuildAllMeetings(selectedItems.value);
         selectedItems.value = [];
+
     } catch (error) {
         console.error('Ошибка восстановления всех:', error)
     }

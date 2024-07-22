@@ -9,6 +9,7 @@
                 type="checkbox"
                 :checked="isSelected"
                 @change="$emit('toggleSelect')"
+                @click.stop
             >
         </td>
         <td class="meeting-list-item__name">
@@ -40,7 +41,7 @@
                     />
                 </div>
 
-                <div v-if="currentTab==='basket'">
+                <div v-else-if="currentTab==='basket'">
                     <RestoreButton
                         @meeting-rebuild="rebuildMeeting"
                     />
@@ -49,7 +50,7 @@
                     />
                 </div>
 
-                <div v-if="currentTab==='completed'">
+                <div v-else-if="currentTab==='completed'">
                     <DeleteButton
                         @meeting-deleted="deleteMeeting"
                     />
@@ -65,7 +66,8 @@
         <ItemModalBlock
             :meeting-id="meeting.id"
             :is-visible="isPopupVisible"
-            @meeting-deleted="deleteMeeting"
+            @delete-meeting="deleteMeeting"
+            @toggle-popup="togglePopup"
         />
     </tr>
 </template>
@@ -117,7 +119,10 @@ const deleteMeeting = async () => {
 
 
 const openMeetingDetails = () => {
-    window.location.href = `/main_page/meeting_${props.meeting.id}`;
+    if(currentTab.value === null){
+        window.location.href = `/mark/${props.meeting.id}`;
+    }
+    window.location.href = `/main_page/meeting_${props.meeting.id}`
 };
 
 const hasQueryParams = computed(() => {

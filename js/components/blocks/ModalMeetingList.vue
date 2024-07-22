@@ -8,13 +8,22 @@
             <span>
                 Выбрано собраний: {{ selectedItemsCount }}
             </span>
-            <button
-                v-if="currentTab === 'basket'"
-                class="popup-content__recover-btn"
-                @click="recoverSelected"
-            >
-                Восстановить
-            </button>
+            <div v-if="currentTab === 'basket'" class="popup-content__basket">
+                <button
+
+                    class="popup-content__recover-btn"
+                    @click="recoverSelected"
+                >
+                    Восстановить
+                </button>
+                <button
+                    @click="deleteSelected"
+                    class="popup-content__delete-btn"
+                >
+                    Удалить
+                </button>
+            </div>
+
             <button
                 v-else
                 @click="deleteSelected"
@@ -65,7 +74,7 @@ const deleteSelected = () => {
     bottom: 2px;
     left: 50%;
     transform: translateX(-50%);
-    width: 30%;
+    width: 32%;
     border-radius: 15px;
     background-color: white;
     border: 1px solid #ccc;
@@ -95,6 +104,7 @@ const deleteSelected = () => {
         border-radius: 5px;
         padding: 10px 20px;
         cursor: pointer;
+        margin-right: 10px;
     }
 }
 
