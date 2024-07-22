@@ -98,7 +98,7 @@ const save = () => {
         details.push({
             name: group.name,
             work_group_id: group.group_id,
-            position: group.position,
+            position: group.position !== undefined ? group.position : group.group_position,
             participants: group.participants.map((item, index) => ({
                 person_id: item.person_id !== undefined ? item.person_id : item.id,
                 position: item.position !== undefined ? item.position : index + 1,
