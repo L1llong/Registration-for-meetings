@@ -48,11 +48,13 @@ class MeetingsServ
         $data = [];
         foreach ($meetings as $meeting) {
             $datetime = $meeting->getDatetime();
+            $date = $datetime ? $datetime->format('d-m-y') : null;
+            $time = $datetime ? $datetime->format('H:i') : null;
             $data[] = [
                 'id' => $meeting->getId(),
                 'name' => $meeting->getName(),
-                'date' => $datetime->format('d-m-y'),
-                'time' => $datetime->format('H:i'),
+                'date' => $date,
+                'time' => $time,
                 'place' => $meeting->getPlace(),
                 'status' => $meeting->getStatus()->getName(),
                 'guest_count' => count($meeting->getParticipants())
@@ -65,11 +67,14 @@ class MeetingsServ
     {
         $meeting = $this->entityManager->getRepository(Meeting::class)->find($id);
         $participants_info = $this->participantServ->getParticipantsFromMeeting($id);
+        $datetime = $meeting->getDatetime();
+        $date = $datetime ? $datetime->format('d-m-y') : null;
+        $time = $datetime ? $datetime->format('H:i') : null;
         $meeting_info = [
             'id' => $meeting->getId(),
             'name'=> $meeting->getName(),
-            'date' => $meeting->getDatetime()->format('d-m-y'),
-            'time' => $meeting->getDatetime()->format('H:i'),
+            'date' => $date,
+            'time' => $time,
             'place' => $meeting->getPlace(),
             'status' => $meeting->getStatus()->getName(),
             'status_id' => $meeting->getStatus()->getId(),
@@ -196,8 +201,11 @@ class MeetingsServ
         $meeting->setPlace($data['place']);
         $status = $this->entityManager->getRepository(Status::class)->find($status_id);
         $meeting->setStatus($status);
-        $dateTime = new \DateTime($data['date'] . ' ' . $data['time']);
-        $meeting->setDatetime($dateTime);
+        if ($data['date'] != null or $data['time'] != null)
+        {
+            $dateTime = new \DateTime($data['date'] . ' ' . $data['time']);
+            $meeting->setDatetime($dateTime);
+        }
         $this->entityManager->persist($meeting);
         $this->entityManager->flush();
 
