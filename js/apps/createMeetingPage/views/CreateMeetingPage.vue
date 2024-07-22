@@ -1,10 +1,20 @@
 <template>
     <MainLayout :username="props.username">
+        <ConfirmModal
+            v-show="confirmModalIsOpen"
+            @cancel="confirmModalIsOpen = false"
+            @confirm="useTemplate"
+        />
+        <ErrorModal
+            v-show="errorModalMessage !== ''"
+            @cancel="errorModalMessage = ''"
+            :message="errorModalMessage"
+        />
         <div class="createMeeting">
             <div class="createMeeting__container">
                 <Templates
                     :templates="templates"
-                    @open="useTemplate"
+                    @open="onUseTemplate"
                 />
                 <div class="createMeeting__content">
                     <h1>
@@ -36,7 +46,10 @@
                                 </label>
                             </div>
                         </div>
-                        <button @click="save">
+                        <button
+                            @click="save"
+                            :disabled="!selectedCheckbox"
+                        >
                             Сохранить
                         </button>
                     </div>
@@ -54,6 +67,8 @@ import BasicInfo from "../../../components/forms/BasicInfo.vue";
 import MainLayout from "../../../components/blocks/MainLayout.vue";
 import { defineProps, ref } from "vue";
 import MeetingsApi from "../../../shared/api/meetingsApi";
+import ConfirmModal from "../../../shared/common/ConfirmModal.vue";
+import ErrorModal from "../../../components/blocks/ErrorModal.vue";
 
 const props = defineProps({
     username: String,
@@ -75,20 +90,29 @@ const info = ref([
 const participants = ref([]);
 const persons = ref([]);
 const meetingId = ref(0);
+let confirmModalIsOpen = ref(false);
+let templateToBeUsed = ref();
+let errorModalMessage = ref('');
 
 const checkboxes = [
     { id: 'template', name: 'template', label: 'Шаблон' },
     { id: 'draft', name: 'draft', label: 'Черновик' },
-    { id: 'planned', name: 'planned', label: 'В запланированные' },
+    { id: 'meeting', name: 'meeting', label: 'Собрание' },
 ];
 
-const selectedCheckbox = ref('planned');
+const selectedCheckbox = ref('meeting');
 
-const useTemplate = (id) => {
-    const index = props.templates.findIndex((item) => item.id === id);
+const onUseTemplate = (id) => {
+    confirmModalIsOpen.value = true;
+    templateToBeUsed.value = id;
+}
+
+const useTemplate = () => {
+    confirmModalIsOpen.value = false;
+    const index = props.templates.findIndex((item) => item.id === templateToBeUsed.value);
     info.value = [props.templates[index]];
 
-    MeetingsApi.getTemplateDetails(id)
+    MeetingsApi.getTemplateDetails(templateToBeUsed.value)
         .then(response => {
             participants.value = response.data;
         }).catch(error => {
@@ -127,16 +151,20 @@ const save = () => {
         meeting_id: meetingId.value,
         name: info.value[0].name,
         place: info.value[0].place,
-        time: info.value[0].time,
-        date: info.value[0].date,
+        time: info.value[0].time === '' ? null : info.value[0].time,
+        date: info.value[0].date === '' ? null : info.value[0].date,
         meeting_type: selectedCheckbox.value,
         details: details,
     };
 
+    if (!checkForErrors(data)) {
+        return;
+    }
+
     MeetingsApi.saveMeeting(data)
         .then(response => {
-            console.log(response);
-            window.location.href = '/main_page';
+            window.location.href = data.meeting_type === 'template' ? '/templs' :
+                (data.meeting_type === 'draft' ? '/main_page?tab=drafts' : '/main_page');
         }).catch(error => {
             console.log('Error:', error);
     })
@@ -144,6 +172,36 @@ const save = () => {
 
 const updateInfo = (updatedInfo) => {
     info.value[0][updatedInfo.id] = updatedInfo.value;
+}
+
+const checkForErrors = (data) => {
+    const areAllFieldsEmpty = (
+        (data.name === '' || data.name === null) &&
+        (data.place === '' || data.place === null) &&
+        (data.time === '' || data.time === null) &&
+        (data.date === '' || data.date === null) &&
+        data.details.length === 0
+    );
+    const isAtLeastOneFieldEmpty = (
+        (data.name === '' || data.name === null) ||
+        (data.place === '' || data.place === null) ||
+        (data.time === '' || data.time === null) ||
+        (data.date === '' || data.date === null) ||
+        data.details.length === 0
+    );
+
+    if (areAllFieldsEmpty) {
+        if (data.meeting_type === 'meeting' || data.meeting_type === 'template') {
+            errorModalMessage.value = 'Заполните всю информацию и добавьте хотя бы одну группу';
+        } else {
+            errorModalMessage.value = 'Заполните хотя бы одно поле';
+        }
+        return false;
+    } else if (isAtLeastOneFieldEmpty && (data.meeting_type === 'meeting' || data.meeting_type === 'template')) {
+        errorModalMessage.value = 'Заполните всю информацию и добавьте хотя бы одну группу';
+        return false;
+    }
+    return true;
 }
 </script>
 
@@ -201,14 +259,12 @@ form {
     div {
         display: flex;
         flex-direction: column;
-}
-
+    }
     div {
         label {
             font-weight: bold;
             margin-bottom: 5px;
-    }
-
+        }
         input[type="text"],
         input[type="time"],
         input[type="date"] {
@@ -217,14 +273,14 @@ form {
             width: 50%;
             border-radius: 5px;
             border: 1px solid #ccc;
+        }
     }
 }
-}
-
 
 img {
     cursor: pointer;
 }
+
 .createMeeting__footer {
     display: flex;
     justify-content: space-between;

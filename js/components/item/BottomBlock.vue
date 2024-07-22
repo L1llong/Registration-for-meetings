@@ -10,7 +10,10 @@
         >
     </div>
     <br>
-    <button class="mark-btn">
+    <button
+        class="mark-btn"
+        @click="$emit('close-markModal')"
+    >
         Отметить
     </button>
 </template>

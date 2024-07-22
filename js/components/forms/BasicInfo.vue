@@ -40,7 +40,7 @@
 </template>
 
 <script setup>
-import {computed, defineProps, ref} from 'vue';
+import { computed, defineProps, ref, defineEmits } from 'vue';
 
 const props = defineProps({
     data: {

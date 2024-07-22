@@ -52,6 +52,7 @@
                                 src="/js/assets/img/plus.svg"
                                 alt=""
                                 @click="openModal(index)"
+
                             >
                             <img
                                 src="/js/assets/img/edit.svg"
@@ -80,14 +81,14 @@
                                 v-for="(participant, id) in group.participants"
                                 :key="participant.id"
                             >
-                                <td>{{ id + 1 }}</td>
+                                <td>{{ allSelectedPersons.findIndex(p => p.id === participant.id) + 1 }}</td>
                                 <td>{{ participant.name }}</td>
                                 <td>{{ participant.post }}</td>
                                 <td>
                                     <img
                                         src="/js/assets/img/delete.svg"
                                         alt=""
-                                        @click="deleteParticipant(id, index)"
+                                        @click="deleteParticipantFromGroup(id, index, participant.id)"
                                     >
                                 </td>
                             </tr>
@@ -102,11 +103,16 @@
     <ModalComponent
         v-show="hidden"
         :hidden="hidden"
-        :groupId="selectedGroupId"
         :persons="persons"
+        :selectedGroup="groups[selectedGroupId]"
+        :allSelected="allSelectedPersons"
+        :selected="selectedPersons"
         @close-modal="hidden = false"
-        @add-participants="addParticipants"
+        @add-participant="addParticipant"
+        @delete-participant="deleteParticipant"
     />
+<!--        @add-participants="addParticipants"-->
+<!--    />-->
 </template>
 
 <script setup>
@@ -122,15 +128,24 @@ const props = defineProps({
         type: Array,
         default: () => []
     },
+    isParticipantsVisible: {
+        type: Boolean,
+        default: false,
+    }
 });
 
 const emit = defineEmits(['sendBasicInfo']);
 
 const showGroupBlock = ref(false);
 const hidden = ref(false);
-const isParticipantsVisible = ref(false)
+const isParticipantsVisible = ref(props.isParticipantsVisible);
 const selectedGroupId = ref(0);
 const groups = computed(() => props.data);
+const selectedPersons = ref([]);
+const allSelectedPersons = computed(() => {
+    let allPersons = groups.value.map(group => group.participants);
+    return [].concat.apply([], allPersons);
+});
 
 const isVisibleData = ref(groups.value.map(el => false));
 const isEditingData = ref(groups.value.map(el => false));
@@ -154,8 +169,24 @@ const openModal = (groupId) => {
 };
 
 // Удаление участника из группы
-const deleteParticipant = (participantId, groupId) => {
+const deleteParticipantFromGroup = (participantId, groupId, personId) => {
     groups.value[groupId].participants.splice(participantId, 1);
+    selectedPersons.value.splice(selectedPersons.value.findIndex((p) => p.id === personId), 1);
+}
+
+const deleteParticipant = (participant) => {
+    console.log(participant.id);
+    for (let group of groups.value) {
+        let index = group.participants.findIndex(p => p.id === participant.id);
+        if (index !== -1) {
+            group.participants.splice(index, 1);
+            return;
+        }
+    }
+}
+
+const addParticipant = (participant) => {
+    groups.value[selectedGroupId.value].participants.push(participant);
 }
 
 // Добавление участников в группу
@@ -174,6 +205,9 @@ const addParticipants = (participants) => {
         });
         if (!existingParticipant) {
             selectedGroup.participants.push(participant);
+            if (selectedPersons.value.findIndex(p => p.id === participant.id) === -1) {
+                selectedPersons.value.push(participant);
+            }
         }
     });
 };
@@ -200,6 +234,9 @@ const addNewGroup = () => {
 
 // Удаление группы
 const deleteGroup = (index) => {
+    for (let participant in groups.value[index].participants) {
+        selectedPersons.value.splice(selectedPersons.value.findIndex((p) => p.id === participant.id), 1);
+    }
     groups.value.splice(index, 1);
     countGroup.value--;
 };
@@ -240,7 +277,7 @@ const toggleGroup = (index) => {
     justify-content: space-between;
     padding: 0 20px 0 5px;
     margin: 10px 0 30px 0;
-
+    width: 90%;
     h3 {
         margin-left: 20px;
     }

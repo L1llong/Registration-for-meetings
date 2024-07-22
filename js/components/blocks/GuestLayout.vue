@@ -9,10 +9,9 @@
                     v-model="localSearchQuery"
                     class="input-container__search-input"
                     type="text"
-                    placeholder="Найти по ФИО"
+                    placeholder="Найти по ФИО или должности"
                 >
                 <img
-                    class="input-container__search-input__img"
                     src="/js/assets/img/search.png"
                     alt=""
                 >
@@ -49,8 +48,9 @@ const emitToggleHidden = () => {
 };
 </script>
 
-<style lang="scss">
+<style scoped lang="scss">
 .guest-layout {
+    margin: 20px 0;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -70,7 +70,7 @@ const emitToggleHidden = () => {
 }
 
 .input-container__search {
-    width: 60%;
+    width: 70%;
     height: 50px;
     border-radius: 5px;
     position: relative;
@@ -80,25 +80,31 @@ const emitToggleHidden = () => {
         border-radius: 5px;
         height: 100%;
         margin: 0 auto;
-        padding: 10px 5px 0 5px;
-        border-color: #CFCED4;
+        border: 1px solid #CFCED4;
+        padding-left: 10px;
+        outline: none;
     }
 
-    .input-container__search-input__img {
+    img {
         position: absolute;
-        top: 60%;
-        transform: translateY(-60%);
+        top: 50%;
         right: 0;
+        transform: translateY(-50%);
+        width: 24px;
+        height: 24px;
     }
 }
 
 .input-container__btn {
     .input-container__btn-add {
+        display: flex;
+        align-items: center;
+        gap: 10px;
         padding: 10px 20px;
         border: none;
         border-radius: 5px;
-        background-color: #EFEBF4;
-        color: #3A0078;
+        background-color: #6C11C9;
+        color: white;
     }
 }
 </style>
