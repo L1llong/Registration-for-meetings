@@ -244,4 +244,14 @@ class MeetingsServ
         }
     }
 
+    public function getCountsMeeting()
+    {
+        $counts = [];
+        for ($id = 1; $id <= 5; $id++)
+        {
+            $counts[] = $this->meetingRepository->getMeetingsCount($id);
+        }
+        return $counts;
+    }
+
 }

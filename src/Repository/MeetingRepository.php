@@ -46,6 +46,17 @@ class MeetingRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    public function getMeetingsCount(int $status)
+    {
+        return $this->createQueryBuilder('m')
+            ->innerJoin('m.status', 's')
+            ->where('s.id = :statusId')
+            ->setParameter('statusId', $status)
+            ->select('COUNT(m.id)')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
 
     //    /**
     //     * @return Meeting[] Returns an array of Meeting objects
