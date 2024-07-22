@@ -2,8 +2,8 @@ import AxiosWrapper from "./AxiosWrapper";
 
 export default class MeetingsApi extends AxiosWrapper {
     static deleteMeeting(id) {
-        const url = `/delete_meeting_${id}`;
-        return this.post(url, {});
+        const url = `/delete_meetings`;
+        return this.post(url, [id]);
     }
 
     static getTemplateDetails(id) {
