@@ -63,6 +63,7 @@ class CreateNewMeetingController extends AbstractController
 //        ];
 
         $data = json_decode($request->getContent(), true);
+        //VarDumper::dump($data);
 
         $active_type = $request->query->get('type');
 

@@ -63,41 +63,39 @@ class GuestListController extends AbstractController
 //            ],
 //            ];
 
-            foreach ($data as $newPerson)
-            {
-                if ($personRepository->getRowsByColumn('name', $newPerson['fullname'])) {
-                    return new JsonResponse([
-                        'status' => 'error',
-                        'message' => 'This person already exist',
-                    ], 200);
-                }
-                $boss = new Person();
-                $boss->setName($newPerson['fullname']);
-                $boss->setPost($newPerson['post']);
+            if ($personRepository->getRowsByColumn('name', $data['fullname'])) {
+                return new JsonResponse([
+                    'status' => 'error',
+                    'message' => 'This person already exist',
+                ], 200);
+            }
+            $boss = new Person();
+            $boss->setName($data['fullname']);
+            $boss->setPost($data['post']);
 
-                $entityManager->persist($boss);
-                $entityManager->flush();
+            $entityManager->persist($boss);
+            $entityManager->flush();
 
-                foreach ($newPerson['assistance'] as $assistant) {
-                    if ($assistant['id'] == 0){
-                        $ass = new Person();
-                        $ass->setName($assistant['fullname']);
-                        $ass->setPost($assistant['post']);
+            foreach ($data['assistance'] as $assistant) {
+                if ($assistant['id'] == 0){
+                    $ass = new Person();
+                    $ass->setName($assistant['fullname']);
+                    $ass->setPost($assistant['post']);
 
-                        $entityManager->persist($ass);
-                        $entityManager->flush();
-                    }
-                    else{
-                        $ass = $personRepository->find($assistant['id']);
-                    }
-                    $relation = new Assistance();
-                    $relation->setBoss($boss);
-                    $relation->setAssistant($ass);
-
-                    $entityManager->persist($relation);
+                    $entityManager->persist($ass);
                     $entityManager->flush();
                 }
+                else{
+                    $ass = $personRepository->find($assistant['id']);
+                }
+                $relation = new Assistance();
+                $relation->setBoss($boss);
+                $relation->setAssistant($ass);
+
+                $entityManager->persist($relation);
+                $entityManager->flush();
             }
+
             return new JsonResponse([
                 'status' => 'success',
                 'message' => 'Data received successfully'
