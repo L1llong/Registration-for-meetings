@@ -1,17 +1,36 @@
 <template>
     <div class="container">
+        <ErrorModal
+            :message="errorModalMessage"
+            v-show="errorModalIsOpen"
+            @cancel="errorModalIsOpen = false"
+        />
         <DefaultForm>
             <div class="login-container">
                 <div>
                     <h1>Вход</h1>
 
                     <label for="username"><b>Логин</b></label>
-                    <input type="text" placeholder="Введите логин" name="_username" id="username" required>
+                    <input
+                        type="text"
+                        placeholder="Введите логин"
+                        name="username"
+                        id="username"
+                        v-model="login"
+                        required
+                    >
 
                     <label for="password"><b>Пароль</b></label>
-                    <input type="password" placeholder="Введите пароль" name="_password" id="password" required>
+                    <input
+                        type="password"
+                        placeholder="Введите пароль"
+                        name="password"
+                        id="password"
+                        v-model="password"
+                        required
+                    >
 
-                    <button type="submit" class="login-btn">Войти</button>
+                    <button type="submit" class="login-btn" @click="onSubmit">Войти</button>
                 </div>
             </div>
         </DefaultForm>
@@ -19,22 +38,34 @@
 </template>
 
 <script setup>
-
-import MainLayout from "../../../components/blocks/MainLayout.vue";
+import {ref} from "vue";
 import DefaultForm from "../../../components/forms/DefaultForm.vue";
 import UserApi from "../../../shared/api/userApi";
-const onSubmit = async (event) => {
-    event.preventDefault();
-    const form = event.target;
-    const formData = new FormData(form);
-    UserApi.login(formData)
+import ErrorModal from "../../../components/blocks/ErrorModal.vue";
+
+const login = ref();
+const password = ref();
+
+const errorModalIsOpen = ref(false);
+const errorModalMessage = ref('');
+
+const onSubmit = () => {
+    const data = {
+        'login': login.value,
+        'password': password.value,
+    };
+    UserApi.login(data)
         .then(response => {
-            console.log(response);
-        })
-        .catch(error => {
-            alert("Не удалось войти");
-            console.log(error);
-        })
+            if (response.data.status === 'error' && response.data.message === 'Invalid credentials') {
+                errorModalMessage.value = 'Неправильный логин или пароль';
+                errorModalIsOpen.value = true;
+            } else if (response.data.status === 'success' && response.status === 201) {
+                window.location.href = '/main_page';
+            }
+        }).catch(error => {
+        errorModalMessage.value = 'Ошибка входа';
+        errorModalIsOpen.value = true;
+    })
 };
 </script>
 
