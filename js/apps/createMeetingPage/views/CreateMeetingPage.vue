@@ -69,6 +69,7 @@ import { defineProps, ref } from "vue";
 import MeetingsApi from "../../../shared/api/meetingsApi";
 import ConfirmModal from "../../../shared/common/ConfirmModal.vue";
 import ErrorModal from "../../../components/blocks/ErrorModal.vue";
+import FormatDate from "../../../shared/utils/formatDate";
 
 const props = defineProps({
     username: String,
@@ -110,7 +111,9 @@ const onUseTemplate = (id) => {
 const useTemplate = () => {
     confirmModalIsOpen.value = false;
     const index = props.templates.findIndex((item) => item.id === templateToBeUsed.value);
+    const date = FormatDate.format(props.templates[index].date);
     info.value = [props.templates[index]];
+    info.value[0].date = date;
 
     MeetingsApi.getTemplateDetails(templateToBeUsed.value)
         .then(response => {
