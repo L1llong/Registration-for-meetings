@@ -15,13 +15,13 @@ use App\Repository\UserRepository;
 
 class RegistrationController extends AbstractController
 {
-    #[Route('/register', name: 'app_register_form', methods: 'GET')]
+    #[Route('/admin/register', name: 'app_register_form', methods: 'GET')]
     public function login(Request $request): Response
     {
         return $this->render('registration/register.html.twig');
     }
 
-    //#[Route('/register', name: 'app_register')]
+    //#[Route('/admin/register', name: 'app_register')]
     #[Route('/register', name: 'app_register', methods: 'POST')]
     public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher, EntityManagerInterface $entityManager, UserRepository $userRepository, SessionInterface $session): Response
     {
