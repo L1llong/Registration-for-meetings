@@ -83,7 +83,7 @@ class AdminProfileController extends AbstractController
     #[Route('/admin/delete/{id}', name: 'admin_delete', methods: ['DELETE'])]
     public function deleteUser(Request $request,  EntityManagerInterface $entityManager, UserRepository $userRepository, int $id): Response
     {
-        $user = $userRepository->find($id]);
+        $user = $userRepository->find($id);
         if (!$user) {
             return new JsonResponse([
                 'status' => 'error',
