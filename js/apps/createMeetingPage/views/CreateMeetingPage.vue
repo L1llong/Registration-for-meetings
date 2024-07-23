@@ -121,7 +121,6 @@ const useTemplate = () => {
             participants.value.forEach(group => {
                 group.position = group.group_position;
             })
-            console.log(participants.value);
         }).catch(error => {
             console.log(error);
     })
