@@ -59,18 +59,19 @@ class AdminProfileController extends AbstractController
         $data = json_decode($request->getContent(), true);
         $user = $userRepository->find($data['id']);
 
-        $hashedPassword = $userPasswordHasher->hashPassword(
-            $user,
-            $data['password']
-        );
 
-        if($hashedPassword == $user->getPassword()){
+        if($userPasswordHasher->isPasswordValid($user, $data['password'])){
             return new JsonResponse([
                 'status' => 'error',
                 'message' => 'New password must be different from old',
             ], 200);
         }
 
+        $hashedPassword = $userPasswordHasher->hashPassword(
+            $user,
+            $data['password']
+        );
+        
         $user->setPassword($hashedPassword);
         $entityManager->flush();
 
