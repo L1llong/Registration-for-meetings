@@ -54,13 +54,14 @@ const emit = defineEmits(['deleteGuest','refactorGuest']);
     thead tr{
         display: grid;
         align-items: center;
-        grid-template-columns: 5% 20% 40% 30% 5%;
+        grid-template-columns: 5% 16% 44% 30% 5%;
     }
     tbody tr{
         border-top: #CFCED4 solid 1px;
         display: grid;
         align-items: center;
-        grid-template-columns: 5% 20% 40% 30% 5%;
+        grid-template-columns: 5% 16% 44% 30% 5%;
+        padding: 20px 0;
     }
     tbody tr:hover {
         background-color: #EFEBF4;

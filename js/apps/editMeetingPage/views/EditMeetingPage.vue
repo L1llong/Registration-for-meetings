@@ -50,6 +50,7 @@ import BasicInfo from "../../../components/forms/BasicInfo.vue";
 import MainLayout from "../../../components/blocks/MainLayout.vue";
 import { defineProps, ref } from "vue";
 import MeetingsApi from "../../../shared/api/meetingsApi";
+import FormatDate from "../../../shared/utils/formatDate";
 
 const props = defineProps({
     username: String,
@@ -63,23 +64,12 @@ const props = defineProps({
     },
 });
 
-function formatDate(dateString) {
-    if (dateString === '') {
-        return null;
-    }
-    const [day, month, year] = dateString.split('-').map(Number);
-    const fullYear = year < 100 ? 2000 + year : year;
-    const date = new Date(fullYear, month - 1, day);
-    date.setDate(date.getDate() + 1);
-    return date.toISOString().slice(0, 10);
-}
-
 const info = ref([
     {
         name: props.meeting['name'],
         place: props.meeting['place'],
         time: props.meeting['time'],
-        date: formatDate(props.meeting['date']),
+        date: FormatDate.format(props.meeting['date']),
     }
 ]);
 
@@ -108,10 +98,10 @@ const save = () => {
         details.push({
             name: group.name,
             work_group_id: group.group_id,
-            position: group.group_position,
-            participants: group.participants.map(item => ({
+            position: group.position !== undefined ? group.position : group.group_position,
+            participants: group.participants.map((item, index) => ({
                 person_id: item.person_id !== undefined ? item.person_id : item.id,
-                position: item.position,
+                position: item.position !== undefined ? item.position : index + 1,
             }))
         })
     });
@@ -128,7 +118,6 @@ const save = () => {
 
     MeetingsApi.editMeeting(meetingId.value, data)
         .then(response => {
-            console.log(response);
             window.location.href = data.meeting_type === 'template' ? '/templs' :
                 (data.meeting_type === 'draft' ? '/main_page?tab=drafts' : '/main_page');
         }).catch(error => {

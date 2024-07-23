@@ -1,7 +1,10 @@
 import AxiosWrapper from "./AxiosWrapper";
 
 export default class MeetingsApi extends AxiosWrapper {
-
+    static deleteMeeting(id) {
+        const url = `/delete_meetings`;
+        return this.post(url, [id]);
+    }
 
     static getTemplateDetails(id) {
         const url = `/new_meeting/get_templ_${id}`;
@@ -30,6 +33,10 @@ export default class MeetingsApi extends AxiosWrapper {
     static editMeeting(id, details) {
         const url = `/edit_meeting_${id}`;
         return this.post(url, details);
+    }
+    static finishMeeting(id) {
+        const url = `/complete/${id}`;
+        return this.post(url, id);
     }
 
     static fetchTemplates() {
