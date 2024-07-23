@@ -3,9 +3,7 @@
         <div class="modal__container">
             <div class="modal__content">
                 <div style="display: flex; justify-content: space-between">
-                    <h2>
-                        Добавление участников
-                    </h2>
+                    <h2>Добавление участников</h2>
                     <img
                         src="/js/assets/img/cancel.svg"
                         alt=""
@@ -27,12 +25,8 @@
                                 @click="selectAllCheckboxes"
                             >
                         </th>
-                        <th>
-                            Имя
-                        </th>
-                        <th>
-                            Должность
-                        </th>
+                        <th>Имя</th>
+                        <th>Должность</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -43,15 +37,14 @@
                     >
                         <td>
                             <div
-                                v-if="participant.isSelected"
+                                v-if="props.allSelected.findIndex(p => p.id === participant.id || p.person_id === participant.id) !== -1"
                                 class="custom-checkbox"
                             >
-                                {{ selectionOrder.indexOf(participant.id) + 1 }}
+                                {{ props.allSelected.findIndex(p => p.id === participant.id || p.person_id === participant.id) + 1 }}
                             </div>
                             <input
                                 v-else
                                 type="checkbox"
-                                v-model="participant.isSelected"
                             >
                         </td>
                         <td>
@@ -65,12 +58,8 @@
                 </table>
                 <div class="modal__footer">
                     <span>
-                        Выбрано участников: {{ selectedParticipants.length }}
+                        Выбрано участников: {{ props.allSelected.length }}
                     </span>
-                    <button
-                        @click="$emit('add-participants', selectedParticipants);
-                        $emit('close-modal')">Добавить
-                    </button>
                 </div>
             </div>
         </div>
@@ -78,32 +67,29 @@
 </template>
 
 <script setup>
-import {ref, computed} from 'vue';
-import {defineProps} from 'vue';
+import { ref, computed, defineProps, defineEmits } from 'vue';
 
-defineProps({
+const props = defineProps({
     hidden: Boolean,
-    groupId: Number
+    persons: Array,
+    selected: {
+        type: Array,
+        default: () => [],
+    },
+    allSelected: {
+        type: Array,
+        default: () => [],
+    },
+    selectedGroup: {
+        type: Object,
+        default: () => {},
+    },
 });
 
+const emit = defineEmits(['addParticipant', 'deleteParticipant']);
 
 const searchQuery = ref('');
-const selectedParticipants = ref([]);
-const participants = ref([
-    {id: 1, name: 'Иван Иванов', post: 'Руководитель', isSelected: false},
-    {id: 2, name: 'Петр Петров', post: 'Инженер', isSelected: false},
-    {id: 3, name: 'Сидор Сидоров', post: 'Маркетолог', isSelected: false},
-    {id: 4, name: 'Алексей Алексеев', post: 'Программист', isSelected: false},
-    {id: 5, name: 'Антон Антонов', post: 'Менеджер', isSelected: false},
-    {id: 6, name: 'Андрей Андрёев', post: 'Руководитель', isSelected: false},
-    {id: 7, name: 'Алексей Алексеев', post: 'Программист', isSelected: false},
-    {id: 8, name: 'Антон Антонов', post: 'Менеджер', isSelected: false},
-    {id: 9, name: 'Алексей Алексеев', post: 'Руководитель', isSelected: false},
-    {id: 10, name: 'Антон Антонов', post: 'Менеджер', isSelected: false},
-    {id: 11, name: 'Алексей Алексеев', post: 'Программист', isSelected: false},
-]);
-
-// обработчик для события update-participants
+const participants = computed(() => props.persons);
 
 // Поиск по имени
 const filteredParticipants = computed(() => {
@@ -112,37 +98,27 @@ const filteredParticipants = computed(() => {
     });
 });
 
-
 // Выбор участника
-const selectionOrder = ref([]);
 const toggleParticipantSelection = (participant) => {
-    participant.isSelected = !participant.isSelected;
-    if (participant.isSelected) {
-        if (!selectedParticipants.value.some((p) => p.id === participant.id)) {
-            selectedParticipants.value.push(participant);
-            selectionOrder.value.push(participant.id);
-        }
+    let index = props.allSelected.findIndex(p => p.id === participant.id);
+    if (index === -1) {
+        emit('addParticipant', participant);
     } else {
-        const index = selectedParticipants.value.findIndex((p) => p.id === participant.id);
-        if (index !== -1) {
-            selectedParticipants.value.splice(index, 1);
-            selectionOrder.value.splice(selectionOrder.value.indexOf(participant.id), 1);
-        }
+        emit('deleteParticipant', participant);
     }
 };
 
 // Выбор всех чекбоксов
 const selectAllCheckboxes = (e) => {
     participants.value.forEach((participant) => {
-        participant.isSelected = e.target.checked;
         if (e.target.checked) {
-            if (!selectedParticipants.value.some((p) => p.id === participant.id)) {
-                selectedParticipants.value.push(participant);
+            if (!props.allSelected.some((p) => p.id === participant.id)) {
+                emit('addParticipant', participant);
             }
         } else {
-            const index = selectedParticipants.value.findIndex((p) => p.id === participant.id);
+            const index = props.allSelected.findIndex((p) => p.id === participant.id);
             if (index !== -1) {
-                selectedParticipants.value.splice(index, 1);
+                emit('deleteParticipant', participant);
             }
         }
     });
@@ -204,7 +180,6 @@ const selectAllCheckboxes = (e) => {
     display: flex;
     justify-content: flex-end;
     align-items: center;
-
     button {
         margin: 10px 20px;
     }

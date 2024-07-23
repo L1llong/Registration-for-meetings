@@ -5,7 +5,10 @@ framework:
 
     # Note that the session will be started ONLY if you read or write from it.
     session: true
-
+#      cookie_name: remember_token
+#      cookie_lifetime: 31536000
+    csrf_protection:
+        enabled: true
 
     #esi: true
     #fragments: true

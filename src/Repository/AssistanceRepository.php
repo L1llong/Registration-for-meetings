@@ -23,6 +23,16 @@ class AssistanceRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+    public function getRelation($boss,$ass)
+    {
+        return $this->createQueryBuilder('a')
+            ->andWhere('a.boss = :curboss')
+            ->andWhere('a.assistant = :curass')
+            ->setParameter('curboss', $boss)
+            ->setParameter('curass', $ass)
+            ->getQuery()
+            ->getResult();
+    }
 
     //    /**
     //     * @return Assistance[] Returns an array of Assistance objects

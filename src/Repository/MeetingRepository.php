@@ -35,6 +35,24 @@ class MeetingRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    public function getPastWeekMeetings()
+    {
+        $now = (new \DateTime())->setTime(23, 59, 59);
+        $datetime = (new \DateTime())->setTime(0, 0, 0)->modify('-7 days');
+
+        return $this->createQueryBuilder('m')
+            ->innerJoin('m.status', 's')
+            ->where('m.datetime >= :datetime')
+            ->andWhere('m.datetime < :now')
+            ->andWhere('s.id = :statusId')
+            ->setParameter('datetime', $datetime)
+            ->setParameter('now', $now)
+            ->setParameter('statusId', 4)
+            ->orderBy('m.datetime', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
     public function getMeetings(int $status)
     {
         return $this->createQueryBuilder('m')
@@ -44,6 +62,37 @@ class MeetingRepository extends ServiceEntityRepository
             ->orderBy('m.datetime', 'DESC')
             ->getQuery()
             ->getResult();
+    }
+
+    public function getMeetingsForPeriod(int $status, \DateTime $start, \DateTime $finish)
+    {
+        if ($status == 1){
+            $orderBy = 'ASC';
+        }
+        else {
+            $orderBy = 'DESC';
+        }
+        return $this->createQueryBuilder('m')
+            ->innerJoin('m.status', 's')
+            ->where('s.id = :statusId')
+            ->andWhere('m.datetime BETWEEN :start AND :finish')
+            ->setParameter('statusId', $status)
+            ->setParameter('start', $start)
+            ->setParameter('finish', $finish)
+            ->orderBy('m.datetime', $orderBy)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function getMeetingsCount(int $status)
+    {
+        return $this->createQueryBuilder('m')
+            ->innerJoin('m.status', 's')
+            ->where('s.id = :statusId')
+            ->setParameter('statusId', $status)
+            ->select('COUNT(m.id)')
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 
 

@@ -1,12 +1,10 @@
 <template>
     <div class="participants">
-        <div
-            class="basicInfo__header"
-            @click="toggleParticipants"
+        <div class="basic-info__header"
+             @click="toggleParticipants"
+             @click.once="emit('sendBasicInfo');"
         >
-            <h2>
-                Участники
-            </h2>
+            <h2>Участники</h2>
             <img
                 src="/js/assets/img/Vector.svg"
                 alt=""
@@ -24,111 +22,165 @@
             <button @click="addNewGroup">
                 Добавить группу
             </button>
-            <template v-for="(group, index) in groups" :key="index">
-                <div class="item-participants">
-                    <div style="display: flex;justify-content: space-between;align-items: center;">
-                        <div
-                            class="item-participants__group"
-                            @click="toggleGroup(index)"
-                        >
-                            <img
-                                :class="{ rotated: group.isVisible }"
-                                src="/js/assets/img/Vector.svg"
-                                alt=""
+
+            <VueDraggableNext :list="groups" @change="changePositions">
+                <template
+                    v-for="(group, index) in groups"
+                    :key="index"
+                >
+                    <div class="item-participants">
+                        <div style="display: flex;justify-content: space-between;align-items: center;">
+                            <div
+                                class="item-participants__group"
+                                @click="toggleGroup(index)"
                             >
-                            <h3 v-if="!group.isEditing">
-                                {{ group.name }}
-                            </h3>
-                            <input v-else
-                                   type="text"
-                                   v-model="group.name"
-                                   style="font-size: 16px; font-weight: bold; margin-left: 20px; width: 500px; height: 30px; padding: 10px;"
-                                   @blur="group.isEditing = false"
-                            >
+                                <img
+                                    :class="{ rotated: isVisibleData[index] }"
+                                    src="/js/assets/img/Vector.svg"
+                                    alt=""
+                                >
+                                <h3 v-if="!isEditingData[index]">
+                                    {{ group.name }}
+                                </h3>
+                                <input v-else
+                                       type="text"
+                                       v-model="group.name"
+                                       style="font-size: 16px; font-weight: bold; margin-left: 20px; width: 500px; height: 30px; padding: 10px;"
+                                       @blur="isEditingData[index] = false"
+                                >
+                            </div>
+                            <div class="item-participants__icon">
+                                <img
+                                    src="/js/assets/img/plus.svg"
+                                    alt=""
+                                    @click="openModal(index)"
+
+                                >
+                                <img
+                                    src="/js/assets/img/edit.svg"
+                                    alt=""
+                                    @click="isEditingData[index] = true"
+                                >
+                                <img
+                                    src="/js/assets/img/delete.svg"
+                                    alt=""
+                                    @click="deleteGroup(index)"
+                                >
+                            </div>
                         </div>
-                        <div class="item-participants__icon">
-                            <img
-                                src="/js/assets/img/plus.svg"
-                                alt=""
-                                @click="openModal(index)"
-                            >
-                            <img
-                                src="/js/assets/img/edit.svg"
-                                alt=""
-                                @click="group.isEditing = true"
-                            >
-                            <img
-                                src="/js/assets/img/delete.svg"
-                                alt=""
-                                @click="deleteGroup(index)"
-                            >
-                        </div>
-                    </div>
-                    <div v-if="group.isVisible" class="item-participants__table">
-                        <table>
-                            <thead>
-                            <tr>
-                                <th>№</th>
-                                <th>Имя</th>
-                                <th>Должность</th>
-                                <th></th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            <tr
-                                v-for="(template,index) in group.tables"
-                                :key="template.id"
-                            >
-                                <td>
-                                    {{ index + 1 }}
-                                </td>
-                                <td>
-                                    {{ template.name }}
-                                </td>
-                                <td>
-                                    {{ template.post }}
-                                </td>
-                                <td>
-                                    <img
-                                        src="/js/assets/img/delete.svg"
-                                        alt=""
-                                        @click="deleteParticipant(index)"
+                        <div v-if="isVisibleData[index]" class="item-participants__table draggable-container">
+                            <table>
+                                <thead>
+                                <tr>
+                                    <th>№</th>
+                                    <th>Имя</th>
+                                    <th>Должность</th>
+                                    <th></th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <VueDraggableNext
+                                    :list="group.participants"
+                                    :options="{
+                                        animation: 150,
+                                        scroll: true,
+                                        scrollSensitivity: 100,
+                                        scrollSpeed: 100,
+                                    }"
+                                >
+                                    <tr
+                                        v-for="(participant, id) in group.participants"
+                                        :key="participant.id"
                                     >
-                                </td>
-                            </tr>
-                            </tbody>
-                        </table>
+                                        <td>
+                                            <img
+                                                src="/js/assets/img/draggable.svg"
+                                                alt=""
+                                            >
+                                        </td>
+                                        <td>{{ allSelectedPersons.findIndex(p => p.id === participant.id) + 1 }}</td>
+                                        <td>{{ participant.name }}</td>
+                                        <td>{{ participant.post }}</td>
+                                        <td>
+                                            <img
+                                                src="/js/assets/img/delete.svg"
+                                                alt=""
+                                                @click="deleteParticipantFromGroup(id, index, participant.id)"
+                                            >
+                                        </td>
+                                    </tr>
+                                </VueDraggableNext>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
-                </div>
-            </template>
+                </template>
+            </VueDraggableNext>
         </div>
     </div>
 
     <ModalComponent
         v-show="hidden"
         :hidden="hidden"
-        :groupId="selectedGroupId"
+        :persons="persons"
+        :selectedGroup="groups[selectedGroupId]"
+        :allSelected="allSelectedPersons"
+        :selected="selectedPersons"
         @close-modal="hidden = false"
-        @add-participants="addParticipants"/>
+        @add-participant="addParticipant"
+        @delete-participant="deleteParticipant"
+    />
 </template>
 
 <script setup>
-import {ref, reactive, computed} from 'vue';
+import { ref, computed, defineProps, defineEmits } from 'vue';
+import { VueDraggableNext } from 'vue-draggable-next'
 import ModalComponent from "./ModalComponent.vue";
 
-const countGroup = ref(0);
+const props = defineProps({
+    data: {
+        type: Array,
+        default: () => []
+    },
+    persons: {
+        type: Array,
+        default: () => []
+    },
+    isParticipantsVisible: {
+        type: Boolean,
+        default: false,
+    }
+});
+
+const enabled = ref(true);
+const dragging = ref(false);
+
+const emit = defineEmits(['sendBasicInfo']);
+
 const showGroupBlock = ref(false);
-const groups = reactive([]);
 const hidden = ref(false);
-const isParticipantsVisible = ref(false)
+const isParticipantsVisible = ref(props.isParticipantsVisible);
 const selectedGroupId = ref(0);
+const groups = computed(() => props.data);
+const selectedPersons = ref([]);
+const allSelectedPersons = computed(() => {
+    let allPersons = groups.value.map(group => group.participants);
+    return [].concat.apply([], allPersons);
+});
+
+const isVisibleData = ref(groups.value.map(el => false));
+const isEditingData = ref(groups.value.map(el => false));
 
 const countParticipants = computed(() => {
     let count = 0;
-    groups.forEach((group) => {
-        count += group.tables.length;
+    groups.value.forEach((group) => {
+        count += group.participants.length;
     });
     return count;
+})
+
+const countGroup = computed(() => {
+    return groups.value.length;
 })
 
 // Открытие модального окна
@@ -138,19 +190,44 @@ const openModal = (groupId) => {
 };
 
 // Удаление участника из группы
-const deleteParticipant = (index) => {
-    groups[selectedGroupId.value].tables.splice(index, 1);
+const deleteParticipantFromGroup = (participantId, groupId, personId) => {
+    groups.value[groupId].participants.splice(participantId, 1);
+    selectedPersons.value.splice(selectedPersons.value.findIndex((p) => p.id === personId), 1);
+}
+
+const deleteParticipant = (participant) => {
+    for (let group of groups.value) {
+        let index = group.participants.findIndex(p => p.id === participant.id);
+        if (index !== -1) {
+            group.participants.splice(index, 1);
+            return;
+        }
+    }
+}
+
+const addParticipant = (participant) => {
+    groups.value[selectedGroupId.value].participants.push(participant);
 }
 
 // Добавление участников в группу
 const addParticipants = (participants) => {
-    const selectedGroup = groups[selectedGroupId.value];
+
+    let position = 1;
+    participants.forEach(participant => {
+        participant.position = position;
+        position++;
+    })
+
+    const selectedGroup = groups.value[selectedGroupId.value];
     participants.forEach((participant) => {
-        const existingParticipant = groups.find((group) => {
-            return group.tables.some((tableParticipant) => tableParticipant.id === participant.id);
+        const existingParticipant = groups.value.find((group) => {
+            return group.participants.some((tableParticipant) => tableParticipant.id === participant.id);
         });
         if (!existingParticipant) {
-            selectedGroup.tables.push(participant);
+            selectedGroup.participants.push(participant);
+            if (selectedPersons.value.findIndex(p => p.id === participant.id) === -1) {
+                selectedPersons.value.push(participant);
+            }
         }
     });
 };
@@ -163,24 +240,39 @@ const toggleParticipants = () => {
 // Добавление новой группы
 const addNewGroup = () => {
     showGroupBlock.value = true;
-    const newGroup = {name: `Группа ${groups.length + 1}`, isVisible: false, isEditing: false, tables: []};
-    groups.push(newGroup);
+    const newGroup = {
+        name: `Группа ${groups.value.length + 1}`,
+        participants: [],
+        position: groups.value.length + 1,
+        group_id: 0,
+    };
+    groups.value.push(newGroup);
+    isVisibleData.value.push(false);
+    isEditingData.value.push(false);
     countGroup.value++;
 };
 
 // Удаление группы
 const deleteGroup = (index) => {
-    groups.splice(index, 1);
+    for (let participant in groups.value[index].participants) {
+        selectedPersons.value.splice(selectedPersons.value.findIndex((p) => p.id === participant.id), 1);
+    }
+    groups.value.splice(index, 1);
     countGroup.value--;
 };
 
 // Переключение видимости групп
 const toggleGroup = (index) => {
-    if (!groups[index].isEditing) {
-        groups[index].isVisible = !groups[index].isVisible;
+    if (!isEditingData.value[index]) {
+        isVisibleData.value[index] = !isVisibleData.value[index];
     }
 };
 
+const changePositions = () => {
+    groups.value.forEach((group, index) => {
+        group.position = index + 1;
+    })
+}
 
 </script>
 
@@ -211,7 +303,7 @@ const toggleGroup = (index) => {
     justify-content: space-between;
     padding: 0 20px 0 5px;
     margin: 10px 0 30px 0;
-
+    width: 90%;
     h3 {
         margin-left: 20px;
     }
@@ -230,9 +322,11 @@ const toggleGroup = (index) => {
 .item-participants__table {
     width: 100%;
     margin-top: 40px;
-
     th:last-child, td:last-child {
         text-align: right;
+    }
+    tbody tr {
+        grid-template-columns: 5% 5% 40% 45% 5%;
     }
 }
 
@@ -246,6 +340,11 @@ table {
     tbody tr {
         grid-template-columns: 5% 45% 45% 5%;
     }
+}
+
+.draggable-container {
+    overflow-y: auto;
+    max-height: 500px;
 }
 
 </style>

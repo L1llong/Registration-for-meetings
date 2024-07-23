@@ -1,29 +1,32 @@
 <template>
     <aside>
-        <h1>
-            Шаблоны
-        </h1>
+        <h1>Шаблоны</h1>
         <div
-            v-for="template in templates" :key="template.id"
             class="templates__item"
+            v-for="template in props.templates"
+            :key="template.id"
+            @click="emit('open', template.id)"
         >
             <img src="/js/assets/img/eyes.svg" alt="">
             <span class="templates__name">
-                {{template.name}}
+                {{ template.name }}
             </span>
         </div>
-
-
     </aside>
 </template>
 
 
 <script setup>
-import { ref } from 'vue';
-const templates = ref([
-    {id: 1 , name: 'Совещание у Раиса Республики Алтынстан'},
-    {id: 2, name: 'Собрание группы 3'}
-])
+import { defineProps } from 'vue';
+
+const props = defineProps({
+    templates: {
+        type: Array,
+        default: () => []
+    },
+});
+
+const emit = defineEmits(['open']);
 </script>
 
 

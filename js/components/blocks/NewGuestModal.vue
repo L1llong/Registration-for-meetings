@@ -32,64 +32,103 @@
                 <input
                     @click="$emit('toggleCheckbox')"
                     type="checkbox"
-                    class="checkbox">
+                    class="checkbox"
+                >
                 <span class="checkbox__title">
                     Добавить заместителя
                 </span>
             </div>
-            <div class="assistance__block" v-if="checkboxOn">
+            <div
+                class="assistance__block"
+                v-if="showAssistanceForm"
+            >
                 <h2 class="assistance__block-h2">
                     Заместители
                 </h2>
                 <div class="assistance__block-form">
                     <div class="assistance__block-input">
                         <div class="content__input">
-                            <input type="text" v-model="assistance.fullName" placeholder="ФИО" class="modal-content__input-name" >
+                            <input type="text" v-model="newAssistant.fullName" placeholder="ФИО"
+                                   class="modal-content__input-name">
                         </div>
                         <div class="content__input">
-                            <input type="text" v-model="assistance.position" placeholder="Должность" class="modal-content__input-position">
+                            <input type="text" v-model="newAssistant.position" placeholder="Должность"
+                                   class="modal-content__input-position">
                         </div>
                     </div>
                     <div class="assistance__block-btn">
-                        <button @click="addAssistance">+</button>
+                        <button
+                           :disabled="newAssistant.length === 0 || newAssistant.position.length === 0"
+                            @click="addAssistance"
+                        >+</button>
                     </div>
                 </div>
                 <div class="assistance__list">
-                    <div class="assistance__list-item" v-for="assistant in newGuest.assistance" :key="assistant.id">
-                        {{ assistant.fullName }} - {{ assistant.position }}
+                    <div
+                        v-for="assistant in newGuest.assistance"
+                        :key="assistant.id"
+                        class="assistance__list-item"
+                    >
+                        <div class="assistance__list-item-name">
+                            {{ assistant.fullname }}
+                        </div>
+                        <div>
+                            -
+                        </div>
+                        <div class="assistance__list-item-position">
+                            {{ assistant.post }}
+                        </div>
                     </div>
                 </div>
             </div>
+
             <div class="content__btn">
-                <button @click="$emit('createGuest', newGuest)">Создать</button>
+                <button
+                    :disabled="newGuest.fullName.length === 0 || newGuest.position.length === 0 "
+                    @click="$emit('createGuest', newGuest)"
+                >
+                    Создать
+                </button>
             </div>
         </div>
-        <div class="modal-guest-page__bg" @click="$emit('toggleHidden')"></div>
+        <div
+            class="modal-guest-page__bg"
+            @click="$emit('toggleHidden')"
+        >
+        </div>
     </div>
 </template>
 
 <script setup>
+import {computed, ref} from "vue";
+
 const props = defineProps({
     hidden: Boolean,
     newGuest: Object,
-    assistance: Object,
     checkboxOn: Boolean,
-    guests: Array
+    guests: Array,
+});
+
+const newAssistant = ref({
+    fullName: '',
+    position: ''
 });
 
 const addAssistance = () => {
-    const newAssistant = {
-        id: props.newGuest.assistance.length + 1,
-        fullName: props.assistance.fullName,
-        position: props.assistance.position,
+    const newAssistantObject = {
+        id: 0, // Устанавливаем id в 0 для нового помощника
+        fullname: newAssistant.value.fullName,
+        post: newAssistant.value.position,
     };
-    props.newGuest.assistance.push(newAssistant);
-    props.assistance.fullName = '';
-    props.assistance.position = '';
+    props.newGuest.assistance.push(newAssistantObject);
+    newAssistant.value.fullName = '';
+    newAssistant.value.position = '';
+};
 
-}
+const showAssistanceForm = computed(() => {
+    return props.checkboxOn && props.newGuest.fullName.length > 0 && props.newGuest.position.length > 0;
+});
 </script>
-
 
 <style lang="scss">
 .modal-guest-page {
@@ -134,36 +173,35 @@ const addAssistance = () => {
     }
 
 }
+
 .modal-content__input {
     width: 75%;
-    margin: 0 auto 30px auto;
+    margin: 0 auto 15px auto;
+}
 
+.modal-content__input-position, .modal-content__input-name {
+    width: 100%;
+    height: 40px;
+    border: none;
+    background-color: #F8F1FF;
+    border-radius: 5px;
 
-    .modal-content__input-position, .modal-content__input-name {
-        width: 100%;
-        height: 40px;
-        border: none;
-        background-color: #F8F1FF;
-        border-radius: 5px;
+    &::placeholder {
+        padding-left: 16px;
+    }
 
-        &::placeholder {
-            padding-left: 16px;
-        }
-
-        &:focus {
-            border: 1px solid #666;
-            box-shadow: none;
-        }
+    &:focus {
+        box-shadow: none;
+        border: 1px solid #9A41FE;
     }
 }
 
-/*ИСПРАВИТЬ |
-          *   */
 .modal-content__checkbox {
-    width: 70%;
+    width: 75%;
     margin: 0 auto 20px auto;
     display: flex;
     align-items: center;
+    justify-content: flex-start;
 
     .checkbox__title {
         margin-left: 10px;
@@ -176,11 +214,11 @@ const addAssistance = () => {
     }
 }
 
-
-
 .content__btn {
     width: 30%;
     margin: 0 auto;
+    display: flex;
+    justify-content: flex-end;
 
     & button {
         width: 100%;
@@ -196,29 +234,27 @@ const addAssistance = () => {
 .assistance__block {
     margin-top: 20px;
 
-    &-h2 {
-        text-align: center;
-    }
-
     .assistance__block-input {
         width: 80%;
-        height: 80%;
+        display: flex;
+        flex-direction: column;
+        row-gap: 15px;
     }
 
-    & .assistance__block-h2 {
+    .assistance__block-h2 {
         text-align: center;
     }
 
-    & .assistance__block-form {
+    .assistance__block-form {
         display: flex;
         align-items: center;
-        width: 90%;
+        justify-content: space-between;
+        width: 80%;
         margin: 0 auto;
     }
 
     .assistance__block-btn {
         & > button {
-
             background-color: #9A41FE;
             color: white;
             border: none;
@@ -231,18 +267,32 @@ const addAssistance = () => {
 }
 
 .assistance__list {
-    width: 80%;
-    margin: 0 auto;
+    font-size: 14px;
+    width: 100%;
+    margin: 20px auto;
     padding: 0;
     list-style: none;
 
+
     .assistance__list-item {
-        text-align: center;
-        width: 60%;
+        width: 95%;
+        margin: 5px auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+
 
         &:last-child {
             margin-bottom: 20px;
         }
     }
+}
+
+.assistance__list-item-position {
+    text-align: center;
+}
+
+.assistance__list-item-name {
+    text-align: left;
 }
 </style>

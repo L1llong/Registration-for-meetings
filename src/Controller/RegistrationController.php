@@ -3,33 +3,42 @@
 namespace App\Controller;
 
 use App\Entity\User;
-use App\Form\RegistrationFormType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use App\Repository\UserRepository;
 
 class RegistrationController extends AbstractController
 {
-    #[Route('/register', name: 'app_register_form', methods: 'GET')]
+    #[Route('/admin/register', name: 'app_register_form', methods: 'GET')]
     public function login(Request $request): Response
     {
         return $this->render('registration/register.html.twig');
     }
+
+    //#[Route('/admin/register', name: 'app_register')]
     #[Route('/register', name: 'app_register', methods: 'POST')]
-    public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher, EntityManagerInterface $entityManager, UserRepository $userRepository): Response
+    public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher, EntityManagerInterface $entityManager, UserRepository $userRepository, SessionInterface $session): Response
     {
-        $user = new User();
         $data = json_decode($request->getContent(), true);
+
+//        $data = [
+//            'login' => 'qwerty',
+//            'password' => 'qwerty',
+//            'username' => 'QWERTY'
+//        ];
+
+        $user = new User();
         if ($userRepository->isExistUserByLogin($data['login'])){
             return new JsonResponse([
                 'status' => 'error',
                 'message' => 'User with this login already exist'
-            ], 401);
+            ], 400);
         }
         $user->setLogin($data['login']);
         $user->setUsername($data['username']);
@@ -38,13 +47,16 @@ class RegistrationController extends AbstractController
                 $user,
                 $data['password']
             ));
-
+        $user->setRoles(['ROLE_USER']);
         $entityManager->persist($user);
         $entityManager->flush();
+
+        //$session->set('userId', $user->getId());
+
 
         return new JsonResponse([
             'status' => 'success',
             'message' => 'Data received successfully'
-        ]);
+        ], 201);
     }
 }
