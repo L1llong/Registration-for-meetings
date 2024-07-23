@@ -92,10 +92,6 @@ const props = defineProps({
     },
 });
 
-let participants = ref(props.participants.map(el => {
-    el
-}));
-
 let activeTab = ref('all');
 let markedParticipants = ref([]);
 const isHiddenModal = ref(false);
@@ -204,94 +200,93 @@ const displayedParticipants = computed(() => {
   }
 })
 
-
-// let participants = ref([
-//   {
-//     id: 1,
-//     name: 'Смирнов Федор Васильевич',
-//     checked: false,
-//     isBeingEdited: false,
-//     assistants: [
-//       {id: 1, name: 'Имя Фамилия 1'},
-//       {id: 2, name: 'Имя Фамилия 2'},
-//       {id: 3, name: 'Имя Фамилия 3'}
-//     ],
-//     holidayDate: '',
-//     selectedAssistants: [],
-//     tripPlace: '',
-//     otherCity: '',
-//     comment: '',
-//     lastActiveTab: ''
-//   },
-//   {
-//     id: 2,
-//     name: 'Иванов Иван Иванович',
-//     checked: false,
-//     isBeingEdited: false,
-//     assistants: [
-//       {id: 1, name: 'Имя Фамилия 4'},
-//       {id: 2, name: 'Имя Фамилия 5'},
-//       {id: 3, name: 'Имя Фамилия 6'}
-//     ],
-//     holidayDate: '',
-//     selectedAssistants: [],
-//     tripPlace: '',
-//     otherCity: '',
-//     comment: '',
-//     lastActiveTab: ''
-//   },
-//   {
-//     id: 3,
-//     name: 'Петров Петр Петрович',
-//     checked: false,
-//     isBeingEdited: false,
-//     assistants: [
-//       {id: 1, name: 'Имя Фамилия 7'},
-//       {id: 2, name: 'Имя Фамилия 8'},
-//       {id: 3, name: 'Имя Фамилия 9'}
-//     ],
-//     holidayDate: '',
-//     selectedAssistants: [],
-//     tripPlace: '',
-//     otherCity: '',
-//     comment: '',
-//     lastActiveTab: ''
-//   },
-//   {
-//     id: 4,
-//     name: 'Сидоров Сидор Сидорович',
-//     checked: false,
-//     isBeingEdited: false,
-//     assistants: [
-//       {id: 1, name: 'Имя Фамилия 10'},
-//       {id: 2, name: 'Имя Фамилия 11'},
-//       {id: 3, name: 'Имя Фамилия 12'}
-//     ],
-//     holidayDate: '',
-//     selectedAssistants: [],
-//     otherCity: '',
-//     tripPlace: '',
-//     comment: '',
-//     lastActiveTab: ''
-//   },
-//   {
-//     id: 5,
-//     name: 'Кузнецов Кузьма Кузнецович',
-//     checked: false,
-//     isBeingEdited: false,
-//     assistants: [
-//       {id: 1, name: 'Имя Фамилия 13'},
-//       {id: 2, name: 'Имя Фамилия 14'},
-//       {id: 3, name: 'Имя Фамилия 15'}
-//     ],
-//     holidayDate: '',
-//     selectedAssistants: [],
-//     tripPlace: '',
-//     otherCity: '',
-//     comment: '',
-//     lastActiveTab: 'holiday'
-//   },
-// ]);
+let participants = ref([
+  {
+    id: 1,
+    name: 'Смирнов Федор Васильевич',
+    checked: false,
+    isBeingEdited: false,
+    assistants: [
+      {id: 1, name: 'Имя Фамилия 1'},
+      {id: 2, name: 'Имя Фамилия 2'},
+      {id: 3, name: 'Имя Фамилия 3'}
+    ],
+    holidayDate: '',
+    selectedAssistants: [],
+    tripPlace: '',
+    otherCity: '',
+    comment: '',
+    lastActiveTab: ''
+  },
+  {
+    id: 2,
+    name: 'Иванов Иван Иванович',
+    checked: false,
+    isBeingEdited: false,
+    assistants: [
+      {id: 1, name: 'Имя Фамилия 4'},
+      {id: 2, name: 'Имя Фамилия 5'},
+      {id: 3, name: 'Имя Фамилия 6'}
+    ],
+    holidayDate: '',
+    selectedAssistants: [],
+    tripPlace: '',
+    otherCity: '',
+    comment: '',
+    lastActiveTab: ''
+  },
+  {
+    id: 3,
+    name: 'Петров Петр Петрович',
+    checked: false,
+    isBeingEdited: false,
+    assistants: [
+      {id: 1, name: 'Имя Фамилия 7'},
+      {id: 2, name: 'Имя Фамилия 8'},
+      {id: 3, name: 'Имя Фамилия 9'}
+    ],
+    holidayDate: '',
+    selectedAssistants: [],
+    tripPlace: '',
+    otherCity: '',
+    comment: '',
+    lastActiveTab: ''
+  },
+  {
+    id: 4,
+    name: 'Сидоров Сидор Сидорович',
+    checked: false,
+    isBeingEdited: false,
+    assistants: [
+      {id: 1, name: 'Имя Фамилия 10'},
+      {id: 2, name: 'Имя Фамилия 11'},
+      {id: 3, name: 'Имя Фамилия 12'}
+    ],
+    holidayDate: '',
+    selectedAssistants: [],
+    otherCity: '',
+    tripPlace: '',
+    comment: '',
+    lastActiveTab: ''
+  },
+  {
+    id: 5,
+    name: 'Кузнецов Кузьма Кузнецович',
+    checked: false,
+    isBeingEdited: false,
+    assistants: [
+      {id: 1, name: 'Имя Фамилия 13'},
+      {id: 2, name: 'Имя Фамилия 14'},
+      {id: 3, name: 'Имя Фамилия 15'}
+    ],
+    holidayDate: '',
+    selectedAssistants: [],
+    tripPlace: '',
+    otherCity: '',
+    comment: '',
+    lastActiveTab: 'holiday'
+  },
+]);
 
 const handleClick = (tab) => {
   activeTab.value = tab
