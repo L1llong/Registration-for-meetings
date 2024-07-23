@@ -38,7 +38,7 @@ class RegistrationController extends AbstractController
             return new JsonResponse([
                 'status' => 'error',
                 'message' => 'User with this login already exist'
-            ], 200);
+            ], 400);
         }
         $user->setLogin($data['login']);
         $user->setUsername($data['username']);
