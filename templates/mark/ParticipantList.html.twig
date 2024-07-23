@@ -24,9 +24,18 @@
             {% endfor %}
         ];
 
+        const info = {
+            {% for key, value in basicInfo %}
+            "{{ key }}": "{{ value }}",
+            {% endfor %}
+        };
+
+        console.log(info)
+
         window.mountMarkParticipants('#app', {
             username: "{{ username }}",
             participants: participants,
+            info: info,
         });
     </script>
 {% endblock %}

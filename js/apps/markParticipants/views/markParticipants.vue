@@ -3,10 +3,10 @@
   <div class="markParticipants">
     <div class="markParticipants__header">
       <h1>
-          Совещание у Раиса Республики Алтынстан
+          {{ info.name }}
       </h1>
-      <span>01.07.24</span>
-      <span>08:00</span>
+      <span>{{ info.date }}</span>
+      <span>{{ info.time }}</span>
     </div>
     <input
         class="input-search"
@@ -20,17 +20,13 @@
             :class="{ 'active': activeTab === 'all' }"
             @click="handleClick('all')"
         >
-            <h4>
-                Все
-            </h4>
+            <h4>Отметить</h4>
         </span>
         <span
             :class="{ 'active': activeTab === 'marked' }"
             @click="handleClick('marked')"
         >
-            <h4>
-                Отмечены
-            </h4>
+            <h4>Готово</h4>
         </span>
       </div>
       <div class="markParticipants__content-body">
@@ -86,7 +82,19 @@ const socket = io('http://localhost:3000');
 
 const props = defineProps({
     username: String,
+    participants: {
+        type: Array,
+        default: () => [],
+    },
+    info: {
+        type: Object,
+        default: () => {},
+    },
 });
+
+let participants = ref(props.participants.map(el => {
+    el
+}));
 
 let activeTab = ref('all');
 let markedParticipants = ref([]);
@@ -197,93 +205,93 @@ const displayedParticipants = computed(() => {
 })
 
 
-let participants = ref([
-  {
-    id: 1,
-    name: 'Смирнов Федор Васильевич',
-    checked: false,
-    isBeingEdited: false,
-    assistants: [
-      {id: 1, name: 'Имя Фамилия 1'},
-      {id: 2, name: 'Имя Фамилия 2'},
-      {id: 3, name: 'Имя Фамилия 3'}
-    ],
-    holidayDate: '',
-    selectedAssistants: [],
-    tripPlace: '',
-    otherCity: '',
-    comment: '',
-    lastActiveTab: ''
-  },
-  {
-    id: 2,
-    name: 'Иванов Иван Иванович',
-    checked: false,
-    isBeingEdited: false,
-    assistants: [
-      {id: 1, name: 'Имя Фамилия 4'},
-      {id: 2, name: 'Имя Фамилия 5'},
-      {id: 3, name: 'Имя Фамилия 6'}
-    ],
-    holidayDate: '',
-    selectedAssistants: [],
-    tripPlace: '',
-    otherCity: '',
-    comment: '',
-    lastActiveTab: ''
-  },
-  {
-    id: 3,
-    name: 'Петров Петр Петрович',
-    checked: false,
-    isBeingEdited: false,
-    assistants: [
-      {id: 1, name: 'Имя Фамилия 7'},
-      {id: 2, name: 'Имя Фамилия 8'},
-      {id: 3, name: 'Имя Фамилия 9'}
-    ],
-    holidayDate: '',
-    selectedAssistants: [],
-    tripPlace: '',
-    otherCity: '',
-    comment: '',
-    lastActiveTab: ''
-  },
-  {
-    id: 4,
-    name: 'Сидоров Сидор Сидорович',
-    checked: false,
-    isBeingEdited: false,
-    assistants: [
-      {id: 1, name: 'Имя Фамилия 10'},
-      {id: 2, name: 'Имя Фамилия 11'},
-      {id: 3, name: 'Имя Фамилия 12'}
-    ],
-    holidayDate: '',
-    selectedAssistants: [],
-    otherCity: '',
-    tripPlace: '',
-    comment: '',
-    lastActiveTab: ''
-  },
-  {
-    id: 5,
-    name: 'Кузнецов Кузьма Кузнецович',
-    checked: false,
-    isBeingEdited: false,
-    assistants: [
-      {id: 1, name: 'Имя Фамилия 13'},
-      {id: 2, name: 'Имя Фамилия 14'},
-      {id: 3, name: 'Имя Фамилия 15'}
-    ],
-    holidayDate: '',
-    selectedAssistants: [],
-    tripPlace: '',
-    otherCity: '',
-    comment: '',
-    lastActiveTab: 'holiday'
-  },
-]);
+// let participants = ref([
+//   {
+//     id: 1,
+//     name: 'Смирнов Федор Васильевич',
+//     checked: false,
+//     isBeingEdited: false,
+//     assistants: [
+//       {id: 1, name: 'Имя Фамилия 1'},
+//       {id: 2, name: 'Имя Фамилия 2'},
+//       {id: 3, name: 'Имя Фамилия 3'}
+//     ],
+//     holidayDate: '',
+//     selectedAssistants: [],
+//     tripPlace: '',
+//     otherCity: '',
+//     comment: '',
+//     lastActiveTab: ''
+//   },
+//   {
+//     id: 2,
+//     name: 'Иванов Иван Иванович',
+//     checked: false,
+//     isBeingEdited: false,
+//     assistants: [
+//       {id: 1, name: 'Имя Фамилия 4'},
+//       {id: 2, name: 'Имя Фамилия 5'},
+//       {id: 3, name: 'Имя Фамилия 6'}
+//     ],
+//     holidayDate: '',
+//     selectedAssistants: [],
+//     tripPlace: '',
+//     otherCity: '',
+//     comment: '',
+//     lastActiveTab: ''
+//   },
+//   {
+//     id: 3,
+//     name: 'Петров Петр Петрович',
+//     checked: false,
+//     isBeingEdited: false,
+//     assistants: [
+//       {id: 1, name: 'Имя Фамилия 7'},
+//       {id: 2, name: 'Имя Фамилия 8'},
+//       {id: 3, name: 'Имя Фамилия 9'}
+//     ],
+//     holidayDate: '',
+//     selectedAssistants: [],
+//     tripPlace: '',
+//     otherCity: '',
+//     comment: '',
+//     lastActiveTab: ''
+//   },
+//   {
+//     id: 4,
+//     name: 'Сидоров Сидор Сидорович',
+//     checked: false,
+//     isBeingEdited: false,
+//     assistants: [
+//       {id: 1, name: 'Имя Фамилия 10'},
+//       {id: 2, name: 'Имя Фамилия 11'},
+//       {id: 3, name: 'Имя Фамилия 12'}
+//     ],
+//     holidayDate: '',
+//     selectedAssistants: [],
+//     otherCity: '',
+//     tripPlace: '',
+//     comment: '',
+//     lastActiveTab: ''
+//   },
+//   {
+//     id: 5,
+//     name: 'Кузнецов Кузьма Кузнецович',
+//     checked: false,
+//     isBeingEdited: false,
+//     assistants: [
+//       {id: 1, name: 'Имя Фамилия 13'},
+//       {id: 2, name: 'Имя Фамилия 14'},
+//       {id: 3, name: 'Имя Фамилия 15'}
+//     ],
+//     holidayDate: '',
+//     selectedAssistants: [],
+//     tripPlace: '',
+//     otherCity: '',
+//     comment: '',
+//     lastActiveTab: 'holiday'
+//   },
+// ]);
 
 const handleClick = (tab) => {
   activeTab.value = tab

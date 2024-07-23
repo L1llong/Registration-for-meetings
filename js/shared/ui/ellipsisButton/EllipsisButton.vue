@@ -13,8 +13,8 @@ const emit = defineEmits(['togglePopup']);
 
 <style scoped lang="scss">
 .item__btn-img {
-    width: 25px;
-    height: 25px;
+    width: 28px;
+    height: 28px;
     cursor: pointer;
     background-color: transparent;
 

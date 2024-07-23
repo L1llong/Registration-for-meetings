@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\Meeting;
 use App\Service\MarkServ;
 use App\Service\MeetingsServ;
 use App\Service\ParticipantServ;
@@ -97,10 +98,21 @@ class MarkController extends AbstractController
         } else {
             $username = $user->getUsername();
         }
+        $meeting = $entityManager->getRepository(Meeting::class)->find($meeting_id);
+        $basicInfo = [
+            'name' => $meeting->getName(),
+            'date' => $meeting->getDatetime()->format('d-m-y'),
+            'time' => $meeting->getDatetime()->format('H:i'),
+            'place' => $meeting->getPlace()
+        ];
 
-        //return $this->json($data);
+//        return $this->json([
+//            'data' => $data,
+//            'basicInfo' => $basicInfo,
+//        ]);
         return $this->render('mark/ParticipantList.html.twig', [
             'data' => $data,
+            'basicInfo' => $basicInfo,
             'username' => $username,
         ]);
 

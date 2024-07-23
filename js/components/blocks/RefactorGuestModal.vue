@@ -41,7 +41,6 @@
                 </div>
                 <div >
                     <button
-                        :disabled="!newAssistance.fullname>0 || !newAssistance.post>0"
                         @click="addAssistance"
                         class="modal-content__add-btn"
                     >
@@ -52,11 +51,12 @@
 
             <div class="modal-content__assistance-list">
                 <div
-                    v-for="assistance in visibleAssistance"
+                    v-for="(assistance, index) in visibleAssistance"
                     :key="assistance.id"
                     class="modal-content__assistance-item"
                 >
                     <div>
+                        {{index+1}}.
                         {{assistance.fullname}}
                     </div>
                     <div>
@@ -69,7 +69,7 @@
             <div class="modal-content__btn">
                 <button
                     @click="updateGuest"
-                    :disabled="!newAssistance.fullname && !newAssistance.post"
+                    :disabled="newAssistance.fullname.length > 0 || newAssistance.post.length > 0"
                 >
                     Сохранить
                 </button>
@@ -84,7 +84,7 @@
 </template>
 
 <script setup>
-import {ref, defineProps, watch, computed,toRaw} from 'vue';
+import {ref, defineProps, watch, computed, toRaw} from 'vue';
 
 const props = defineProps({
     hidden: Boolean,
@@ -95,10 +95,10 @@ const emit = defineEmits(['toggleHidden', 'update-guest']);
 
 const localGuest = ref({ ...props.guest });
 const newAssistance = ref({
-    id:0,
+    id: 0,
     fullname: '',
-    post:'',
-    isDeleted:false
+    post: '',
+    isDeleted: false
 });
 
 watch(() => props.guest, (newGuest) => {
@@ -122,7 +122,6 @@ const addAssistance = () => {
     localGuest.value.assistance.push(newAssistantObject);
     newAssistance.value.fullname = '';
     newAssistance.value.post = '';
-    console.log(localGuest.value.assistance);
 };
 
 const deepToRaw = (obj) => {
@@ -141,6 +140,9 @@ const deepToRaw = (obj) => {
 };
 
 const updateGuest = () => {
+    if (newAssistance.value.fullname.length > 0 || newAssistance.value.post.length > 0) {
+        addAssistance();
+    }
     const rawGuest = deepToRaw(localGuest.value);
     console.log('Данные перед отправкой:', rawGuest);
     emit('update-guest', rawGuest);
@@ -225,9 +227,12 @@ const visibleAssistance = computed(() => {
         .modal-content__add-form {
             display: flex;
             align-items: center;
-            width: 90%;
+            width: 75%;
             margin: 0 auto;
             justify-content: space-between;
+            input{
+                width: 100%;
+            }
 
             .modal-content__input-group {
                 display: flex;

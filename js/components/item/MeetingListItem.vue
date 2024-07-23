@@ -12,21 +12,22 @@
                 @click.stop
             >
         </td>
-        <td class="meeting-list-item__name">
-            {{ meeting.name }}
+        <td class="meeting-list-item__name" :class="{ 'empty-field': !meeting.name }">
+            {{ meeting.name || 'Название пустое' }}
         </td>
-        <td>
-            {{ meeting.place }}
+        <td :class="{ 'empty-field': !meeting.place }">
+            {{ meeting.place || 'Место пустое' }}
         </td>
-        <td>
-            {{ meeting.date }}
+        <td :class="{ 'empty-field': !meeting.date }">
+            {{ meeting.date || 'Дата пустая' }}
         </td>
-        <td>
-            {{ meeting.time }}
+        <td :class="{ 'empty-field': !meeting.time }">
+            {{ meeting.time || 'Время пустое' }}
         </td>
-        <td>
-            {{ meeting.guest_count }}
+        <td :class="{ 'empty-field': !meeting.guest_count }">
+            {{ meeting.guest_count || 'Кол-во пустое' }}
         </td>
+
         <td class="meeting-list-item__btn">
             <span
                 v-if="hasQueryParams"
@@ -67,6 +68,7 @@
             :meeting-id="meeting.id"
             :is-visible="isPopupVisible"
             @delete-meeting="deleteMeeting"
+            @stop-meeting ='stopMeeting'
             @toggle-popup="togglePopup"
         />
     </tr>
@@ -116,13 +118,22 @@ const deleteMeeting = async () => {
         console.error('Ошибка удаления одного:', error);
     }
 };
-
-
-const openMeetingDetails = () => {
-    if(currentTab.value === null){
-        window.location.href = `/mark/${props.meeting.id}`;
+const stopMeeting = async () => {
+    emit('meeting-stop', props.meeting.id);
+    try {
+        await MeetingsApi.finishMeeting([props.meeting.id]);
+    } catch (error) {
+        console.error('Ошибка удаления одного:', error);
     }
-    window.location.href = `/main_page/meeting_${props.meeting.id}`
+};
+const openMeetingDetails = () => {
+    if (!hasQueryParams.value) {
+        window.location.href = `/mark/${props.meeting.id}`;
+    } else {
+        if (currentTab.value !== 'basket') {
+            window.location.href = `/main_page/meeting_${props.meeting.id}`;
+        }
+    }
 };
 
 const hasQueryParams = computed(() => {
@@ -154,6 +165,7 @@ const currentTab = computed(() => {
     display: flex;
     justify-content: right;
     gap: 10px;
+    padding:0 5px ;
 }
 .item__btn-values{
     display: flex;
@@ -163,5 +175,8 @@ const currentTab = computed(() => {
         align-items: center;
         gap: 20px;
     }
+}
+.empty-field{
+    color:gray;
 }
 </style>
