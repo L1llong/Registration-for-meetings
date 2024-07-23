@@ -5,6 +5,10 @@ export default class GuestsApi extends AxiosWrapper {
         const url = `/guestlist/newguest`;
         return this.post(url, data);
     }
+    static refactorGuest(id,data) {
+        const url = `/guestlist/edit_${id}`;
+        return this.post(url, data);
+    }
 
 
     static getRefactorGuest(id) {

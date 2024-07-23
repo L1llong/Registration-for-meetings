@@ -57,13 +57,14 @@ const newGuestData = ref({
     assistance: []
 });
 const guestData = ref({});
+
 const editGuest = async (id) => {
     try {
         const guest = await getInfoAboutGuestAjax(id);
         if (guest.assistance && guest.assistance.length > 0) {
             guest.assistance = guest.assistance.map(a => ({
                 ...a,
-                isDeleted: a.isDeleted !== undefined ? a.isDeleted : false
+                isdeleted: a.isdeleted !== undefined ? a.isdeleted : false
             }));
         }
         guestData.value = guest;
@@ -73,6 +74,7 @@ const editGuest = async (id) => {
         console.error('Ошибка при получении данных о госте:', error);
     }
 };
+
 const deleteGuest = (id) => {
     const index = props.guest_list.findIndex(item => item.id === id);
     if (index !== -1) {
@@ -118,6 +120,21 @@ const getInfoAboutGuestAjax = async (id) => {
     } catch (error) {
         console.error('Ошибка при получении данных о госте:', error);
         throw error;
+    }
+};
+
+const updateGuest = async (updatedGuest) => {
+    console.log('Полученные данные для обновления:', updatedGuest);
+    try {
+        await GuestsApi.refactorGuest(updatedGuest.id, updatedGuest);
+        const index = props.guest_list.findIndex(item => item.id === updatedGuest.id);
+        if (index !== -1) {
+            props.guest_list[index] = updatedGuest;
+        }
+        editHidden.value = false;
+        window.location.reload();
+    } catch (error) {
+        console.error('Ошибка при обновлении данных о госте:', error);
     }
 };
 
