@@ -16,11 +16,10 @@
 
 <script setup>
 import {ref, computed} from "vue";
-/*import MainLayout from "@layouts/MainLayout.vue";*/
-import MainLayout from "../../../shared/layouts/mainLayout/MainLayout.vue";
 import MeetingMainPage from "../../../components/blocks/MeetingMainPage.vue";
 import DefaultMainPage from "../../../components/blocks/DefaultMainPage.vue";
 import SecondLevelHeader from "../../../components/blocks/SecondLevelHeader.vue";
+import MainLayout from "../../../components/blocks/MainLayout.vue";
 
 const props = defineProps({
     meetings: {
