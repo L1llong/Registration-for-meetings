@@ -28,7 +28,6 @@
             <label>
               Дата отпуска:
             </label>
-            <!--<input type="date" v-model="participantData.holidayDate">-->
             <input type="text" ref="dateRangeInput" v-model="participantData.holidayDate"/>
           </div>
           <div class="assistant__select">
@@ -260,6 +259,10 @@ onMounted(() => {
   $(dateRangeInput.value).daterangepicker({
     showDropdowns: true, // Показывает выпадающие списки для выбора года и месяца
     linkedCalendars: false, // Отключает связь между календарями, что позволяет отображать два месяца
+  });
+
+  $(dateRangeInput.value).on('apply.daterangepicker', (event, picker) => {
+    props.participantData.holidayDate = picker.startDate.format('MM/DD/YYYY') + ' - ' + picker.endDate.format('MM/DD/YYYY');
   });
 });
 

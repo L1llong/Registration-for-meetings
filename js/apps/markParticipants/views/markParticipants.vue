@@ -94,6 +94,7 @@ const isHiddenModal = ref(false);
 let selectedParticipantName = ref('');
 let selectedParticipantIndex = ref('');
 const searchQuery = ref('');
+let participantData = ref({});
 
 onMounted(() => {
   socket.on('updateParticipant', (participant) => {
@@ -168,7 +169,6 @@ const markParticipantInList = (participantName) => {
   isHiddenModal.value = false;
 }
 
-let participantData = ref({});
 let assistants = ref([]);
 const openModal = (participant, index) => {
   participant.isBeingEdited = true;
