@@ -49,6 +49,7 @@ class MarkController extends AbstractController
             $participant = $participantRepository->getRowsByColumn('id',$participant_id)[0];
             $participant->setReason($data['reason']);
 
+
             if ($data['reason'] == 'Отпуск'){
                 $participant->setDate($data['date']);
                 $participant->setComment($data['comment']);
