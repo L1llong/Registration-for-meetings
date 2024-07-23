@@ -12,11 +12,13 @@ const props = defineProps({
 });
 </script>
 
-<style lang="scss" scoped>
+<style lang="scss" >
+@import "../../assets/styles/scss/reset.scss";
 .container {
-    font-size: 14px;
+    font-size: 16px;
     margin-left: 20px;
     margin-right: 20px;
     color: black;
+    font-weight: bold;
 }
 </style>

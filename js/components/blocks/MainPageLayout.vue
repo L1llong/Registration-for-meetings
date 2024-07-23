@@ -1,0 +1,112 @@
+<template>
+    <div class="main-page-layout">
+        <div class="main-page-layout__input-container input-container">
+            <div class="input-container__search">
+                <input
+                    v-model="localSearchQuery"
+                    class="input-container__search-input"
+                    type="text"
+                    placeholder="Найти собрание"
+                >
+                <img
+                    src="/js/assets/img/search.png"
+                    alt=""
+                >
+            </div>
+            <div class="input-container__btn">
+                <button
+                    class="input-container__btn-add"
+                    @click="createNewMeeting"
+                >
+                    <div>
+                        +
+                    </div>
+                    <div>
+                        Добавить
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script setup>
+import {ref, watch} from "vue";
+
+const props = defineProps({
+    searchQuery: String,
+    isHidden: Boolean
+});
+const emit = defineEmits(['update-search-query', 'toggleHidden']);
+
+const localSearchQuery = ref(props.searchQuery);
+
+watch(localSearchQuery, (newValue) => {
+    emit('update-search-query', newValue);
+});
+
+const createNewMeeting = () => {
+    window.location.href = '/new_meeting';
+};
+</script>
+
+<style scoped lang="scss">
+.main-page-layout {
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    .main-page-layout__title {
+        text-align: center;
+        margin: 20px 0;
+    }
+}
+
+.main-page-layout__input-container {
+    width: 70%;
+    margin: 0 auto 30px auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+}
+
+.input-container__search {
+    width: 70%;
+    height: 50px;
+    border-radius: 5px;
+    position: relative;
+
+    .input-container__search-input {
+        width: 100%;
+        border-radius: 5px;
+        height: 100%;
+        margin: 0 auto;
+        border: 1px solid #CFCED4;
+        padding-left: 10px;
+        outline: none;
+    }
+
+    img {
+        position: absolute;
+        top: 50%;
+        right: 0;
+        transform: translateY(-50%);
+        width: 24px;
+        height: 24px;
+    }
+}
+
+.input-container__btn {
+    .input-container__btn-add {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        background-color: #6C11C9;
+        color: white;
+    }
+}
+</style>

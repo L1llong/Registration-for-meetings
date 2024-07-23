@@ -2,86 +2,100 @@
 
 namespace App\Controller;
 
-use AllowDynamicProperties;
+use App\Service\MarkServ;
+use App\Service\MeetingsServ;
+use App\Service\ParticipantServ;
+use App\Entity\Assistance;
 use App\Entity\Participant;
-use App\Repository\ParticipantRepository;
-use App\Repository\PersonRepository;
-use Doctrine\ORM\EntityManager;
+use App\Entity\Replacement;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Tests\Models\Cache\Person;
-use http\Client\Request;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Doctrine\Persistence\ManagerRegistry as PersistenceManagerRegistry;
+use Symfony\Component\Serializer\SerializerInterface;
 use SymfonyBundleFrameworkBundleControllerAbstractController;
 use SymfonyComponentHttpFoundationResponse;
 use SymfonyComponentRoutingAnnotationRoute;
 use DoctrineORMEntityManagerInterface;
 use AppEntityPerson;
-use Symfony\Component\Form\Extension\HttpFoundation\HttpFoundationExtension;
-use Symfony\Component\Form\Forms;
+use App\Entity\Category;
+use App\Entity\Limit;
+use App\Entity\MoneyOperation;
+use App\Service\CategoryService;
+use App\Service\MoneyOperationService;
+use App\Service\LimitService;
+
+
+
+
 class MarkController extends AbstractController
 {
 
-    #[Route('/mark', name: 'app_mark')]
-    public function ParticipantList(ParticipantRepository $participantRepository, PersonRepository $personRepository, \Symfony\Component\HttpFoundation\Request $request):Response
+    #[Route('/mark/{meeting_id}', name: 'app_mark', methods: ['GET','POST'])]
+    public function ParticipantList(MarkServ $markServ,int $meeting_id, \Symfony\Component\HttpFoundation\Request $request, EntityManagerInterface $entityManager, SerializerInterface $serializerInterface):Response
     {
-        $meeting_id = $request->query->get('meeting_id');
+        $participantRepository = $entityManager -> getRepository(Participant::class);
+        $personRepository = $entityManager -> getRepository(\App\Entity\Person::class);
+        $assistanceRepository = $entityManager -> getRepository(Assistance::class);
+
         $here_id = $request->query->get('here_id');
 
+        if($request->isMethod('POST')){
 
-        $participants = $participantRepository->getRowsByColumn($meeting_id);
+            $data = json_decode($request->getContent(), true);
+            $participant_id = $data['participant_id'];
+            $participant = $participantRepository->getRowsByColumn('id',$participant_id)[0];
+            $participant->setReason($data['reason']);
 
-        $data = [];
-        if ($here_id == null){
-            foreach ($participants as $part){
-                $data[] = [
-                    'position' => $part->getPosition(),
-                    'id' => $part->getId(),
-                    'name' => $personRepository->findBy(["id"=>$part->getPerson()])[0]->getName(),
-                    'post' => $personRepository->findBy(["id"=>$part->getPerson()])[0]->getPost(),
-                    'isPresent'=>$part->isPresent(),
-                    'isHere'=>$here_id
-                ];
+            if ($data['reason'] == 'Отпуск'){
+                $participant->setDate($data['date']);
+                $participant->setComment($data['comment']);
+
+                foreach($data['assistant'] as $assistant_id)
+                    $markServ -> AddNewReplacement($participant_id, $assistant_id, $entityManager);
+
+                $participant->setReplaced(true);
             }
-        }
-        elseif ($here_id == 1){
-            foreach ($participants as $part) {
-                if ($part->isPresent()) {
-                    $data[] = [
-                        'position' => $part->getPosition(),
-                        'id' => $part->getId(),
-                        'name' => $personRepository->findBy(["id"=>$part->getPerson()])[0]->getName(),
-                        'post' => $personRepository->findBy(["id"=>$part->getPerson()])[0]->getPost(),
-                        'isPresent'=>$part->isPresent(),
-                        'isHere'=>$here_id
-                    ];
-                }
+            elseif($data['reason']  == 'Командировка'){
+                $participant->setCity($data['city']);
+                $participant->setComment($data['comment']);
+
+                foreach($data['assistant'] as $assistant_id)
+                    $markServ -> AddNewReplacement($participant_id, $assistant_id, $entityManager);
+
+                $participant->setReplaced(true);
             }
-        }
-        else {
-            foreach ($participants as $part) {
-                if (!$part->isPresent())
-                    $data[] = [
-                        'position' => $part->getPosition(),
-                        'id' => $part->getId(),
-                        'name' => $personRepository->findBy(["id"=>$part->getPerson()])[0]->getName(),
-                        'post' => $personRepository->findBy(["id"=>$part->getPerson()])[0]->getPost(),
-                        'isPresent'=>$part->isPresent(),
-                        'isHere'=>$here_id
-                    ];
+            elseif($data['reason'] == 'Болен'){
+                $participant->setComment($data['comment']);
+
+                foreach($data['assistant'] as $assistant_id)
+                    $markServ -> AddNewReplacement($participant_id, $assistant_id, $entityManager);
+
+                $participant->setReplaced(true);
             }
+            elseif ($data['reason'] == 'Другое'){
+
+                if ($data['anotherReason'] == 'Нет варианта')
+                    $participant->setComment($data['comment']);
+                else
+                    $participant->setComment($data['anotherReason'].'\n'.$data['comment']);
+            }
+            elseif ($data['isPresent'])
+                $participant->setPresent(true);
         }
-//        return $this->json($data);
-        return $this->render('mark/ParticipantList.html.twig',[
-            'data' => $data,
+        $data = $markServ -> getParticipantList($here_id, $meeting_id, $entityManager);
+        usort($data, function ($a, $b) {
+            return $a['position'] <=> $b['position'];
+        });//Сортировка по position - месту в группе
+
+
+        //return $this->json($data);
+        return $this->render('mark/ParticipantList.html.twig', [
+            'data' => $data
         ]);
-    }
-    #[Route('/mark/{participant_id}', name: 'ap_mark')]
-    public function EditParticipant(ParticipantRepository $participantRepository, PersonRepository $personRepository, \Symfony\Component\HttpFoundation\Request $request){
-        ;
+
     }
 
 }

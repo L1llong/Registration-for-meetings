@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+{% block javascripts %}
+    <script type="text/javascript" src="{{ asset('editMeetingPage.bundle.js') }}"></script>
+{% endblock %}
+{% block body %}
+    <div id="app"></div>
+    <script>
+        const meeting = [];
+
+        meeting['id'] = {{ meeting['id'] }};
+        meeting['name'] = "{{ meeting['name'] }}";
+        meeting['date'] = "{{ meeting['date'] }}";
+        meeting['time'] = "{{ meeting['time'] }}";
+        meeting['place'] = "{{ meeting['place'] }}";
+        meeting['status'] = "{{ meeting['status'] }}";
+
+        meeting['participants'] = [
+            {% for group in meeting['participants'] %}
+            {
+                {% for key, value in group %}
+                    {% if value is iterable %}
+                        '{{ key }}': [
+                            {% for k, v in value %}
+                            {
+                                {% for ke, va in v %}
+                                "{{ ke }}": "{{ va|join('; ') }}",
+                                {% endfor %}
+                            },
+                            {% endfor %}
+                        ]
+                    {% else %}
+                        "{{ key }}": "{{ value|join('; ') }}",
+                    {% endif %}
+                {% endfor %}
+            },
+            {% endfor %}
+        ];
+
+        const persons = [
+            {% for person in persons %}
+            {
+                "id": "{{ person.id }}",
+                "name": "{{ person.name }}",
+                "post": "{{ person.post }}",
+            },
+            {% endfor %}
+        ]
+
+        window.mountEditMeetingPage('#app', {
+            username: "{{ username }}",
+            meeting: meeting,
+            persons: persons,
+        });
+    </script>
+{% endblock %}

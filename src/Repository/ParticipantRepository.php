@@ -2,7 +2,9 @@
 
 namespace App\Repository;
 
+use App\Entity\Meeting;
 use App\Entity\Participant;
+use App\Entity\WorkGroup;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
@@ -18,8 +20,7 @@ class ParticipantRepository extends ServiceEntityRepository
         parent::__construct($registry, Participant::class);
     }
 
-
-    public function getParticipantFromMeeting($id)
+    public function getParticipantsFromMeeting($id)
     {
         return $this->createQueryBuilder('p')
             ->innerJoin('p.person', 'pers')
@@ -28,14 +29,29 @@ class ParticipantRepository extends ServiceEntityRepository
             ->innerJoin('wg.meetingWorkGroups', 'mwg')
             ->where('m.id = :meetingId')
             ->setParameter('meetingId', $id)
-            ->orderBy('mwg.position', 'ASC');
+            ->orderBy('mwg.position', 'ASC')
+            ->addOrderBy('p.position', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 
-    public function getRowsByColumn($meeting_id)
+    public function getRowsByColumn($column,$value)
+    {
+        return $this->createQueryBuilder('par')
+            ->andWhere('par.'.$column.' = :value')
+            ->setParameter('value', $value)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function getParticipants(Meeting $meeting, WorkGroup $workGroup)
     {
         return $this->createQueryBuilder('p')
-            ->andWhere("p.meeting = :value")
-            ->setParameter('value', $meeting_id)
+            ->where('p.meeting = :meeting')
+            ->andWhere('p.workGroup = :workGroup')
+            ->setParameter('meeting', $meeting)
+            ->setParameter('workGroup', $workGroup)
+            ->orderBy('p.position', 'ASC')
             ->getQuery()
             ->getResult();
     }

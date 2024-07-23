@@ -1,0 +1,43 @@
+<html>
+<head>
+    <title>Главная</title>
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+        }
+        th {
+            background-color: #f2f2f2;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+<h1>Current username: {{ username }}</h1>
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>login</th>
+        <th>password</th>
+        <th>username</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for dat in data %}
+        <tr>
+            <td>{{ dat.id }}</td>
+            <td>{{ dat.login }}</td>
+            <td>{{ dat.password }}</td>
+            <td>{{ dat.username }}</td>
+        </tr>
+    {% endfor %}
+
+    </tbody>
+</table>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+{% block javascripts %}
+    <script type="text/javascript" src="{{ asset('guestPage.bundle.js') }}"></script>
+{% endblock %}
+{% block body %}
+    <div id="app"></div>
+    <script>
+        const data = [
+            {% for guest in guest_list %}
+            {
+                {% for key, value in guest %}
+                "{{ key }}": {{ value|json_encode()|raw }},
+                {% endfor %}
+            },
+            {% endfor %}
+        ];
+        console.log('Backend:');
+        console.log(data);
+        window.mountGuestPage('#app', {
+            username: 'Test Name',
+            guest_list : data,
+        });
+    </script>
+{% endblock %}

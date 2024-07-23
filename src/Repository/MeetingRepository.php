@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\Meeting;
 use App\Entity\Status;
+use App\Entity\WorkGroup;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -34,37 +35,64 @@ class MeetingRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-    public function getDraftMeeting()
+    public function getPastWeekMeetings()
     {
-        return $this->createQueryBuilder('m')
-            ->innerJoin('m.status', 's')
-            ->where('s.id = :statusId')
-            ->setParameter('statusId', 2)
-            ->orderBy('m.id', 'DESC')
-            ->getQuery()
-            ->getResult();
-    }
+        $now = (new \DateTime())->setTime(23, 59, 59);
+        $datetime = (new \DateTime())->setTime(0, 0, 0)->modify('-7 days');
 
-    public function getBasketMeeting()
-    {
         return $this->createQueryBuilder('m')
             ->innerJoin('m.status', 's')
-            ->where('s.id = :statusId')
-            ->setParameter('statusId', 3)
-            ->orderBy('m.id', 'DESC')
-            ->getQuery()
-            ->getResult();
-    }
-
-    public function getCompletedMeeting()
-    {
-        return $this->createQueryBuilder('m')
-            ->innerJoin('m.status', 's')
-            ->where('s.id = :statusId')
+            ->where('m.datetime >= :datetime')
+            ->andWhere('m.datetime < :now')
+            ->andWhere('s.id = :statusId')
+            ->setParameter('datetime', $datetime)
+            ->setParameter('now', $now)
             ->setParameter('statusId', 4)
             ->orderBy('m.datetime', 'DESC')
             ->getQuery()
             ->getResult();
+    }
+
+    public function getMeetings(int $status)
+    {
+        return $this->createQueryBuilder('m')
+            ->innerJoin('m.status', 's')
+            ->where('s.id = :statusId')
+            ->setParameter('statusId', $status)
+            ->orderBy('m.datetime', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function getMeetingsForPeriod(int $status, \DateTime $start, \DateTime $finish)
+    {
+        if ($status == 1){
+            $orderBy = 'ASC';
+        }
+        else {
+            $orderBy = 'DESC';
+        }
+        return $this->createQueryBuilder('m')
+            ->innerJoin('m.status', 's')
+            ->where('s.id = :statusId')
+            ->andWhere('m.datetime BETWEEN :start AND :finish')
+            ->setParameter('statusId', $status)
+            ->setParameter('start', $start)
+            ->setParameter('finish', $finish)
+            ->orderBy('m.datetime', $orderBy)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function getMeetingsCount(int $status)
+    {
+        return $this->createQueryBuilder('m')
+            ->innerJoin('m.status', 's')
+            ->where('s.id = :statusId')
+            ->setParameter('statusId', $status)
+            ->select('COUNT(m.id)')
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 
 

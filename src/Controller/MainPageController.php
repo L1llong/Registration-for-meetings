@@ -2,70 +2,78 @@
 
 namespace App\Controller;
 
-use App\Entity\Person;
-use App\Entity\Participant;
-use App\Repository\MeetingRepository;
-use App\Repository\ParticipantRepository;
+
+use App\Entity\Meeting;
+use App\Entity\Status;
+use App\Service\MeetingsServ;
+use App\Service\ParticipantServ;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
 
 class MainPageController extends AbstractController
 {
     #[Route('/main_page', name: 'app_all_meetings')]
-    public function index(MeetingRepository $meetingRepository, Request $request): Response
+    public function index(MeetingsServ $meetingsServ, Request $request): Response
     {
+        $user = $this->getUser();
+        if (!$user) {
+            $username = 'No name';
+            //throw $this->createAccessDeniedException('You are not logged in.');
+        }
+        else{
+            $username = $user->getUsername();
+        }
+
         $active_tab = $request->query->get('tab');
-        switch ($active_tab){
-            case "drafts":
-                $meetings = $meetingRepository->getDraftMeeting();
-                break;
-            case "basket":
-                $meetings = $meetingRepository->getBasketMeeting();
-                break;
-            case "completed":
-                $meetings = $meetingRepository->getCompletedMeeting();
-                break;
-            default:
-                $meetings = $meetingRepository->getPlannedWeekMeeting();
-                $active_tab = "planned";
-                break;
+        $period = json_decode($request->getContent(), true);
+        if ($active_tab !== null) {
+            $data = $meetingsServ->getAllMeetings($active_tab, $period);
+        } else {
+            $data = $meetingsServ->getAllMeetings('planned', $period);
         }
-        $data = [];
-        foreach ($meetings as $meeting) {
-            $data[] = [
-                'id' => $meeting->getId(),
-                'name' => $meeting->getName(),
-                'date' => $meeting->getDatetime()->format('Y-m-d H:i:s'),
-                'place' => $meeting->getPlace(),
-                'status' => $meeting->getStatus()->getName(),
-            ];
-        }
-//        return $this->render('main_page/index.html.twig', [
-//            'controller_name' => 'MainPageController',
-//        ]);
+        $counts = $meetingsServ->getCountsMeeting();
         return $this->render('main_page/index.html.twig', [
             'meetings' => $data,
             'tab' => $active_tab,
+            'username' => $username,
+            'counts' => $counts
         ]);
+//        return $this->json([
+//            'meetings' => $data,
+//            'tab' => $active_tab,
+//            'username' => $username,
+//            'counts' => $counts
+//        ]);
     }
-    #[Route('/main_page/meeting_{id}', name: 'meeting_details.html.twig')]
-    public function meetingDetails(int $id, ParticipantRepository $participantRepository): Response
+    #[Route('/main_page/meeting_{id}', name: 'meeting_details')]
+    public function meetingDetails(int $id, MeetingsServ $meetingsServ): Response
     {
-        $participants = $participantRepository->getParticipantFromMeeting($id);
-        $data = [];
-        foreach ($participants as $participant) {
-            $data[] = [
-                'id' => $participant->getId(),
-                'name' => $participant->getPerson()->getName(),
-                'post' => $participant->getPerson()->getPost(),
-                'workGroup' => $participant->getWorkGroup()->getName(),
-            ];
+        $data = $meetingsServ->getMeetingInfo($id);
+        $user = $this->getUser();
+        if (!$user) {
+            $username = 'No name';
+            //throw $this->createAccessDeniedException('You are not logged in.');
+        } else {
+            $username = $user->getUsername();
         }
         return $this->render('main_page/meeting_details.html.twig', [
-            'meeting_id' => $id,
-            'participants' => $data,
+            'data' => $data,
+            'username' => $username,
         ]);
+    }
+
+    #[Route('/complete/{id}', name: 'complete_meeting', methods: ['POST'])]
+    public function completeMeeting(int $id, MeetingsServ $meetingsServ, EntityManagerInterface $entityManager): Response
+    {
+        $meeting = $entityManager->getRepository(Meeting::class)->find($id);
+        $status = $entityManager->getRepository(Status::class)->find(4);
+        $meeting->setStatus($status);
+        $entityManager->persist($meeting);
+        $entityManager->flush();
+        return new JsonResponse(['message' => 'Operation completed successfully'], 201);
     }
 }

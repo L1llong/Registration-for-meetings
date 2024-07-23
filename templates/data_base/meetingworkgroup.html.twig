@@ -1,0 +1,43 @@
+<html>
+<head>
+    <title>Главная</title>
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+        }
+        th {
+            background-color: #f2f2f2;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+<h1></h1>
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>meeting_id</th>
+        <th>workgroup_id</th>
+        <th>position</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for dat in data %}
+        <tr>
+            <td>{{ dat.id }}</td>
+            <td>{{ dat.meeting_id }}</td>
+            <td>{{ dat.workgroupid }}</td>
+            <td>{{ dat.position }}</td>
+        </tr>
+    {% endfor %}
+
+    </tbody>
+</table>
+</body>
+</html>
