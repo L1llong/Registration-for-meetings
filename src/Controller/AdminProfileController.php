@@ -34,7 +34,7 @@ class AdminProfileController extends AbstractController
         ]);
     }
 
-    #[Route('/admin/edit_{id}', name: 'admin_edit', methods: ['POST'])]
+    #[Route('/admin/edit/{id}', name: 'admin_edit', methods: ['POST'])]
     public function editUser(int $id, Request $request,  EntityManagerInterface $entityManager, UserRepository $userRepository, UserPasswordHasherInterface $userPasswordHasher): Response
     {
         $data = json_decode($request->getContent(), true);
@@ -53,7 +53,7 @@ class AdminProfileController extends AbstractController
         ], 201);
     }
 
-    #[Route('/admin/edit_password_{id}', name: 'admin_edit_password', methods: ['POST'])]
+    #[Route('/admin/edit_password/{id}', name: 'admin_edit_password', methods: ['POST'])]
     public function editPasswordUser(int $id, Request $request,  EntityManagerInterface $entityManager, UserRepository $userRepository, UserPasswordHasherInterface $userPasswordHasher): Response
     {
         $data = json_decode($request->getContent(), true);
@@ -80,12 +80,16 @@ class AdminProfileController extends AbstractController
         ], 201);
     }
 
-    #[Route('/admin/delete_{id}', name: 'admin_delete', methods: ['POST'])]
-    public function deleteUser(Request $request,  EntityManagerInterface $entityManager, UserRepository $userRepository, UserPasswordHasherInterface $userPasswordHasher): Response
+    #[Route('/admin/delete/{id}', name: 'admin_delete', methods: ['DELETE'])]
+    public function deleteUser(Request $request,  EntityManagerInterface $entityManager, UserRepository $userRepository, int $id): Response
     {
-        $data = json_decode($request->getContent(), true);
-        $user = $userRepository->find($data['id']);
-
+        $user = $userRepository->find($id]);
+        if (!$user) {
+            return new JsonResponse([
+                'status' => 'error',
+                'message' => 'User not found',
+            ], 404);
+        }
         $entityManager->remove($user);
         $entityManager->flush();
 
