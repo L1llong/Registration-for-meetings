@@ -48,7 +48,7 @@
                   <input
                       type="checkbox"
                       :id="assistant.name"
-                      :value="assistant.name"
+                      :value="assistant.id"
                       v-model="participantData.selectedAssistants"
                   >
                   <label :for="assistant.name">
@@ -137,7 +137,7 @@
                   <input
                       type="checkbox"
                       :id="assistant.name"
-                      :value="assistant.name"
+                      :value="assistant.id"
                       v-model="participantData.selectedAssistants"
                   >
                   <label :for="assistant.name">
@@ -189,7 +189,7 @@
                   <input
                       type="checkbox"
                       :id="assistant.name"
-                      :value="assistant.name"
+                      :value="assistant.id"
                       v-model="participantData.selectedAssistants"
                   >
                   <label :for="assistant.name">
