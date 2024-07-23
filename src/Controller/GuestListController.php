@@ -146,6 +146,7 @@ class GuestListController extends AbstractController
 
             $boss->setName($data['fullname']);
             $boss->setPost($data['post']);
+            //$entityManager->flush();
 
 
             foreach ($data['assistance'] as $assistant) {
@@ -169,6 +170,7 @@ class GuestListController extends AbstractController
                     } else {
                         $ass->setName($assistant['fullname']);
                         $ass->setPost($assistant['post']);
+                        $entityManager->flush();
                     }
                 } else {
                     $relationId = $assistanceServ->getRelationId($boss, $ass);
@@ -177,6 +179,8 @@ class GuestListController extends AbstractController
                     $entityManager->flush();
                 }
             }
+            $entityManager->flush();
+
             return new JsonResponse([
                 'status' => 'success',
                 'message' => 'Data received successfully',
