@@ -54,6 +54,12 @@ const defaultShow = computed(() =>
 <style lang="scss" scoped>
 @import "../../../assets/styles/reset.css";
 
+@media (max-width: 1031px) {
+  .main-page{
+    font-size: xxx-large !important;
+  }
+}
+
 .main-page {
     margin-bottom: 32px;
     font-size: 16px;

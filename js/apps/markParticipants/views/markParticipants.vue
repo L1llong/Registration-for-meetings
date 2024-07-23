@@ -295,7 +295,6 @@ const handleClick = (tab) => {
 
 @media (max-width: 1031px) {
 
-
   .markParticipants {
     width: 100%;
     font-size: 25px;
@@ -344,7 +343,6 @@ const handleClick = (tab) => {
   align-items: center;
   margin-bottom: 20px;
 }
-
 
 .markParticipants__content {
   overflow-y: auto;

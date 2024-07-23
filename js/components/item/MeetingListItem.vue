@@ -136,6 +136,21 @@ const currentTab = computed(() => {
 </script>
 
 <style scoped lang="scss">
+
+@media (max-width: 1031px) {
+
+  .meeting-list-item{
+    text-align: unset !important;
+    display: block !important;
+    td:nth-child(1),
+    td:nth-child(3),
+    td:nth-child(6),
+    td:nth-child(7) {
+      display: none;
+    }
+  }
+}
+
 .meeting-list-item {
     position: relative;
     cursor: pointer;

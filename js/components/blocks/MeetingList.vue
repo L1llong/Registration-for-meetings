@@ -168,6 +168,17 @@ const sortedMeetings = computed(() => {
 </script>
 
 <style scoped lang="scss">
+
+@media (max-width: 1031px) {
+  .meeting-list {
+    display: unset !important;
+  }
+
+  thead {
+    display: none !important;
+  }
+}
+
 .meeting-list {
     display: flex;
     justify-content: center;
