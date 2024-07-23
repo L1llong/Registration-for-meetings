@@ -78,7 +78,7 @@ const props = defineProps({
         required: true
     },
 });
-const emit = defineEmits(['allMeetingsDeleted','allMeetingsRebuild','meetingDeleted', 'meetingRebuild']);
+const emit = defineEmits(['allMeetingsDeleted', 'allMeetingsRebuild', 'meetingDeleted', 'meetingRebuild']);
 
 const sortByField = ref('');
 const sortOrder = ref('asc');
@@ -170,13 +170,21 @@ const sortedMeetings = computed(() => {
 <style scoped lang="scss">
 
 @media (max-width: 1031px) {
-  .meeting-list {
-    display: unset !important;
-  }
+    .meeting-list {
+        display: unset !important;
+    }
 
-  thead {
-    display: none !important;
-  }
+    thead {
+        display: none !important;
+    }
+
+    .meeting-list__table {
+        border: #CFCED4 1px solid !important;
+        height: 83vh !important;
+        overflow-y: auto;
+    }
+
+
 }
 
 .meeting-list {

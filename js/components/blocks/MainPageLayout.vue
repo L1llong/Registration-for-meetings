@@ -51,6 +51,32 @@ const createNewMeeting = () => {
 </script>
 
 <style scoped lang="scss">
+
+@media (max-width: 1031px) {
+    .main-page-layout {
+        margin-bottom: 50px !important;
+        display: unset !important;
+    }
+
+    .main-page-layout__input-container {
+        width: unset !important;
+        margin: unset !important;
+        display: block !important;
+    }
+
+    .input-container__search {
+        width: 99% !important;
+        height: 100px !important;
+        margin-bottom: 50px !important;
+        border: #888888 1px solid !important;
+    }
+
+    .input-container__search img[data-v-4eaff6ac] {
+        width: 50px !important;
+        height: 50px !important;
+    }
+}
+
 .main-page-layout {
     margin-bottom: 20px;
     display: flex;

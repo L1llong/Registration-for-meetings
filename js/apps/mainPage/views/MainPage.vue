@@ -1,5 +1,6 @@
 <template>
     <MainLayout :username="username">
+        <h1 style="display: none">Запланированные собрания</h1>
         <div class="main-page">
             <SecondLevelHeader :countArray="meetingsCountArray"/>
             <DefaultMainPage
@@ -9,7 +10,7 @@
                 v-else
                 :meeting-list="meetingsArray"
                 @meeting-deleted="sortMeetingsAfterDeleteAndRebuild"
-                @meeting-rebuild = "sortMeetingsAfterDeleteAndRebuild"
+                @meeting-rebuild="sortMeetingsAfterDeleteAndRebuild"
                 @all-meetings-deleted="sortMeetingsAfterAllDeleteAndRebuild"
                 @all-meetings-rebuild="sortMeetingsAfterAllDeleteAndRebuild"
             />
@@ -30,9 +31,9 @@ const props = defineProps({
         default: () => []
     },
     username: String,
-    meetingsCountArray:{
+    meetingsCountArray: {
         type: Array,
-        default: () => [1,2,3,4]
+        default: () => [1, 2, 3, 4]
     }
 });
 
@@ -40,7 +41,8 @@ const meetingsArray = ref(props.meetings);
 
 const sortMeetingsAfterDeleteAndRebuild = (id) => {
     meetingsArray.value = meetingsArray.value.filter(meeting => meeting.id !== id);
-};const sortMeetingsAfterAllDeleteAndRebuild = (ids) => {
+};
+const sortMeetingsAfterAllDeleteAndRebuild = (ids) => {
     meetingsArray.value = meetingsArray.value.filter(meeting => !ids.includes(meeting.id));
 };
 
@@ -55,9 +57,17 @@ const defaultShow = computed(() =>
 @import "../../../assets/styles/reset.css";
 
 @media (max-width: 1031px) {
-  .main-page{
-    font-size: xxx-large !important;
-  }
+
+    h1 {
+        display: block !important;
+        font-size: 60px !important;
+        text-align: center;
+    }
+
+    .main-page {
+        font-size: xxx-large !important;
+    }
+
 }
 
 .main-page {
