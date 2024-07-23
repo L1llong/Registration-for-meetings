@@ -14,7 +14,7 @@
                     placeholder="Найти по названию"
                     v-model="search"
                 >
-                <a href="/new_meeting?type=templ">
+                <a href="/new_meeting">
                     <button class="templates-container__create-button">
                         Создать новый шаблон
                     </button>

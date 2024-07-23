@@ -24,7 +24,7 @@ class MeetingsServ
         $this->entityManager = $entityManager;
     }
 
-    public function getAllMeetings(string $status){
+    public function getAllMeetings(string $status, $period = null){
         switch ($status){
             case "drafts":
                 $num = 2;
@@ -40,19 +40,42 @@ class MeetingsServ
                 break;
             default:
                 $num = 1;
-                $meetings = $this->meetingRepository->getPlannedWeekMeeting();
+                //$meetings = $this->meetingRepository->getPlannedWeekMeeting();
                 break;
         }
-        if ($num != 1)
-            $meetings = $this->meetingRepository->getMeetings($num);
+        if ($period)
+        {
+            $start = \DateTime::createFromFormat('d-m-Y H:i:s', $period['start'] . ' 00:00:00');
+            if (!$start) {
+                throw new \InvalidArgumentException('Invalid start date format');
+            }
+
+            $finish = \DateTime::createFromFormat('d-m-Y H:i:s', $period['finish'] . ' 23:59:59');
+            if (!$finish) {
+                throw new \InvalidArgumentException('Invalid finish date format');
+            }
+            $meetings = $this->meetingRepository->getMeetingsForPeriod($num, $start, $finish);
+        }
+        else
+        {
+            if ($num == 1)
+                $meetings = $this->meetingRepository->getPlannedWeekMeeting();
+            elseif ($num == 4)
+                $meetings = $this->meetingRepository->getPastWeekMeetings();
+            else
+                $meetings = $this->meetingRepository->getMeetings($num);
+        }
+
         $data = [];
         foreach ($meetings as $meeting) {
             $datetime = $meeting->getDatetime();
+            $date = $datetime ? $datetime->format('d-m-y') : null;
+            $time = $datetime ? $datetime->format('H:i') : null;
             $data[] = [
                 'id' => $meeting->getId(),
                 'name' => $meeting->getName(),
-                'date' => $datetime->format('d-m-y'),
-                'time' => $datetime->format('H:i'),
+                'date' => $date,
+                'time' => $time,
                 'place' => $meeting->getPlace(),
                 'status' => $meeting->getStatus()->getName(),
                 'guest_count' => count($meeting->getParticipants())
@@ -65,11 +88,14 @@ class MeetingsServ
     {
         $meeting = $this->entityManager->getRepository(Meeting::class)->find($id);
         $participants_info = $this->participantServ->getParticipantsFromMeeting($id);
+        $datetime = $meeting->getDatetime();
+        $date = $datetime ? $datetime->format('d-m-y') : null;
+        $time = $datetime ? $datetime->format('H:i') : null;
         $meeting_info = [
             'id' => $meeting->getId(),
             'name'=> $meeting->getName(),
-            'date' => $meeting->getDatetime()->format('d-m-y'),
-            'time' => $meeting->getDatetime()->format('H:i'),
+            'date' => $date,
+            'time' => $time,
             'place' => $meeting->getPlace(),
             'status' => $meeting->getStatus()->getName(),
             'status_id' => $meeting->getStatus()->getId(),
@@ -196,8 +222,11 @@ class MeetingsServ
         $meeting->setPlace($data['place']);
         $status = $this->entityManager->getRepository(Status::class)->find($status_id);
         $meeting->setStatus($status);
-        $dateTime = new \DateTime($data['date'] . ' ' . $data['time']);
-        $meeting->setDatetime($dateTime);
+        if ($data['date'] != null or $data['time'] != null)
+        {
+            $dateTime = new \DateTime($data['date'] . ' ' . $data['time']);
+            $meeting->setDatetime($dateTime);
+        }
         $this->entityManager->persist($meeting);
         $this->entityManager->flush();
 
