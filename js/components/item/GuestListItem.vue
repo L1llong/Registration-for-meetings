@@ -13,22 +13,19 @@
             {{ item.post }}
         </td>
         <td class="guest-list-item__assistance assistance">
-            <ul
-                v-if="item.assistance.length>0"
-                class="assistance__ul"
-            >
+            <ul v-if="item.assistance.length > 0" class="assistance__ul">
                 <li
-                    v-for="assistant in item.assistance"
+                    v-for="(assistant, index) in item.assistance"
                     :key="assistant.id"
                     class="assistance__ul-item"
                 >
                     <a :href="`#${assistant.id}`">
-                        {{ assistant.fullname }} - {{ assistant.post }}
+                        {{ index + 1 }}. {{ assistant.fullname }} - {{ assistant.post }}
                     </a>
                 </li>
             </ul>
-            <div v-else>
-                Пока нет заместителей
+            <div v-else class="assistance__none">
+                Нет заместителей
             </div>
         </td>
         <td class="guest-list-item__cell refactor-icon" >
@@ -39,15 +36,6 @@
                 @click="$emit('refactorGuest', item.id)"
             >
         </td>
-
-
-<!--        <td class="guest-list-item__cell">
-            <img
-                src="/js/assets/img/delete.png"
-                alt=""
-                @click="$emit('deleteGuest', item.id)"
-            >
-        </td>-->
     </tr>
 </template>
 
@@ -106,5 +94,8 @@ const emit = defineEmits(['deleteGuest','refactorGuest']);
 
 .guest-list-item:hover{
     border-top: #EFEBF4 solid 1px;
+}
+.assistance__none{
+    color: gray;
 }
 </style>

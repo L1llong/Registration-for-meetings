@@ -6,7 +6,10 @@
         />
         <MeetingList
             :meetings="filteredGuests"
-            @meeting-deleted="$emit('meeting-deleted', $event)"
+            @meeting-deleted="$emit('meetingDeleted', $event)"
+            @meeting-rebuild="$emit('meetingRebuild', $event)"
+            @all-meetings-deleted="$emit('allMeetingsDeleted',$event)"
+            @all-meetings-rebuild="$emit('allMeetingsRebuild',$event)"
         />
     </div>
 </template>
@@ -22,7 +25,7 @@ const props = defineProps({
         required: true,
     }
 });
-const emit = defineEmits(['meeting-deleted']);
+const emit = defineEmits(['allMeetingsDeleted','allMeetingsRebuild','meetingDeleted', 'meetingRebuild']);
 
 const searchQuery = ref('');
 
