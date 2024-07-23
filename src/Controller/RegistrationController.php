@@ -21,7 +21,7 @@ class RegistrationController extends AbstractController
         return $this->render('registration/register.html.twig');
     }
 
-    //#[Route('/register', name: 'app_register')]
+    //#[Route('/admin/register', name: 'app_register')]
     #[Route('/register', name: 'app_register', methods: 'POST')]
     public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher, EntityManagerInterface $entityManager, UserRepository $userRepository, SessionInterface $session): Response
     {
