@@ -47,6 +47,27 @@ const toggleMenu = () => {
 </script>
 
 <style lang="scss" scoped>
+
+@media (max-width: 1031px) {
+  .default-header {
+    width: 100%;
+    font-size: 50px !important;
+
+    nav.header-menu {
+      display: unset;
+      margin-left: unset;
+    }
+
+    ul li:nth-child(n+2) {
+      display: none;
+    }
+
+    img.user-menu__img {
+      width: 50px;
+    }
+  }
+}
+
 .default-header {
     font-size: 24px;
     box-shadow: 0 3px 5px grey;
@@ -56,32 +77,36 @@ const toggleMenu = () => {
 }
 
 nav.header-menu {
-    display: flex;
-    margin-left: auto;
+  display: flex;
+  margin-left: auto;
 }
 
 nav.header-menu ul {
-    display: flex;
-    gap: 120px;
-    margin: 0;
-    padding: 0;
-    align-items: center;
-    li {
-        list-style: none;
-        padding: 8px 28px;
-        transition: 0.5s;
-        border-radius: 16px;
-        a {
-            text-decoration: none;
-            color: black;
-        }
+  display: flex;
+  gap: 120px;
+  margin: 0;
+  padding: 0;
+  align-items: center;
+
+  li {
+    list-style: none;
+    padding: 8px 28px;
+    transition: 0.5s;
+    border-radius: 16px;
+
+    a {
+      text-decoration: none;
+      color: black;
     }
-    li:hover {
-        background-color: #EFEBF4;
-        a {
-            color: #3A0078;
-        }
+  }
+
+  li:hover {
+    background-color: #EFEBF4;
+
+    a {
+      color: #3A0078;
     }
+  }
 }
 
 div.user-menu {
@@ -96,7 +121,7 @@ img.user-menu__img {
 }
 
 img.user-menu__expand {
-    cursor: pointer;
+  cursor: pointer;
 }
 
 .dropdown-menu {

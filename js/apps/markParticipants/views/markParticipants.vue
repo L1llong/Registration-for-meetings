@@ -294,23 +294,7 @@ const handleClick = (tab) => {
 @import "../../../assets/styles/scss/reset.scss";
 
 @media (max-width: 1031px) {
-  .default-header {
-    width: 100%;
-    font-size: 50px !important;
 
-    nav.header-menu {
-      display: unset;
-      margin-left: unset;
-    }
-
-    ul li:nth-child(n+2) {
-      display: none;
-    }
-
-    img.user-menu__img {
-      width: 50px;
-    }
-  }
 
   .markParticipants {
     width: 100%;
