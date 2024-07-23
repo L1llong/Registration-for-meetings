@@ -3,12 +3,16 @@
 namespace App\Controller;
 
 
+use App\Entity\Meeting;
+use App\Entity\Status;
 use App\Service\MeetingsServ;
 use App\Service\ParticipantServ;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
 
 class MainPageController extends AbstractController
 {
@@ -60,5 +64,16 @@ class MainPageController extends AbstractController
             'data' => $data,
             'username' => $username,
         ]);
+    }
+
+    #[Route('/complete/{id}', name: 'complete_meeting', methods: ['POST'])]
+    public function completeMeeting(int $id, MeetingsServ $meetingsServ, EntityManagerInterface $entityManager): Response
+    {
+        $meeting = $entityManager->getRepository(Meeting::class)->find($id);
+        $status = $entityManager->getRepository(Status::class)->find(4);
+        $meeting->setStatus($status);
+        $entityManager->persist($meeting);
+        $entityManager->flush();
+        return new JsonResponse(['message' => 'Operation completed successfully'], 201);
     }
 }
