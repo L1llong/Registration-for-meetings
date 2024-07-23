@@ -76,14 +76,17 @@ class CreateNewMeetingController extends AbstractController
 //            'time' => '......',
 //        ];
 
-        $csrfToken = $request->request->get('_csrf_token');
-
-        if (!$this->csrfTokenManager->isTokenValid(new CsrfToken('meeting_form', $csrfToken))) {
-            throw $this->createAccessDeniedException('Invalid CSRF token');
-        }
-
         $data = json_decode($request->getContent(), true);
-        //VarDumper::dump($data);
+
+        //$csrfToken = $data['csrf_token'];
+
+        if (!isset($data['csrf_token']))
+        {
+            return new JsonResponse(['error' => 'Нет доступа...'], 403);
+        }
+        elseif (!$this->csrfTokenManager->isTokenValid(new CsrfToken('create_new_meeting_form', $data['csrf_token']))) {
+            return new JsonResponse(['error' => 'Нет доступа...'], 403);
+        }
 
         $active_type = $request->query->get('type');
 
