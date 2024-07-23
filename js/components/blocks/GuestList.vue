@@ -51,8 +51,16 @@ const emit = defineEmits(['deleteGuest','refactorGuest']);
 .guest-list__table {
     width: 100%;
     border-collapse: collapse;
+    thead tr{
+        display: grid;
+        align-items: center;
+        grid-template-columns: 5% 20% 40% 30% 5%;
+    }
     tbody tr{
         border-top: #CFCED4 solid 1px;
+        display: grid;
+        align-items: center;
+        grid-template-columns: 5% 20% 40% 30% 5%;
     }
     tbody tr:hover {
         background-color: #EFEBF4;

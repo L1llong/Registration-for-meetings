@@ -96,6 +96,6 @@ const emit = defineEmits(['deleteGuest','refactorGuest']);
     border-top: #EFEBF4 solid 1px;
 }
 .assistance__none{
-    color: gray;
+    color: #9995AA;
 }
 </style>
