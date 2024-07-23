@@ -24,8 +24,18 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 
+use Symfony\Component\Security\Csrf\CsrfToken;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+
 class CreateNewMeetingController extends AbstractController
 {
+    private $csrfTokenManager;
+
+    public function __construct(CsrfTokenManagerInterface $csrfTokenManager)
+    {
+        $this->csrfTokenManager = $csrfTokenManager;
+    }
+
     #[Route('/new_meeting', name: 'create_new_meeting_form', methods: ['GET'])]
     public function GetForm(MeetingRepository $meetingRepository, SerializerInterface $serializer, MeetingsServ $meetingsServ): Response
     {
@@ -39,10 +49,14 @@ class CreateNewMeetingController extends AbstractController
         }
         $templs = $meetingsServ->getAllMeetings('templates');
         //return $this->json($templs);
+
+        $csrfToken = $this->container->get('security.csrf.token_manager')->getToken('create_new_meeting_form')->getValue();
+
         return $this->render('create_new_meeting/index.html.twig', [
             'controller_name' => 'CreateNewMeetingController',
             'templs' => $templs,
             'username' => $username,
+            'csrf_token' => $csrfToken,
         ]);
     }
     #[Route('/new_meeting/get_templ_{id}', name: 'get_templ_id', methods: ['GET'])]
@@ -61,6 +75,12 @@ class CreateNewMeetingController extends AbstractController
 //            'date => '....',
 //            'time' => '......',
 //        ];
+
+        $csrfToken = $request->request->get('_csrf_token');
+
+        if (!$this->csrfTokenManager->isTokenValid(new CsrfToken('meeting_form', $csrfToken))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token');
+        }
 
         $data = json_decode($request->getContent(), true);
         //VarDumper::dump($data);
