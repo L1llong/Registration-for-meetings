@@ -78,6 +78,7 @@ const onSubmit = () => {
     margin-right: 20px;
     color: black;
     font-weight: bold;
+    font-family:sans-serif
 }
 
 input[type=text], input[type=password] {
