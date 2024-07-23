@@ -17,6 +17,28 @@ use App\Repository\ParticipantRepository;
 use App\Repository\PersonRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
+use Dompdf\Dompdf;
+use Dompdf\Options;
+//require 'vendor/autoload.php';
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\HttpKernel\KernelInterface;
+
+use PhpOffice\PhpWord\TemplateProcessor;
+use PhpOffice\PhpWord\PhpWord;
+use PhpOffice\PhpWord\IOFactory;
+use PhpOffice\PhpWord\Element\Table;
+use PhpOffice\PhpWord\Element\Cell;
+use PhpOffice\PhpWord\Shared\Converter;
+use PhpOffice\PhpWord\Shared\ZipArchive;
+use PhpOffice\PhpWord\Style\PageMargin;
+use PhpOffice\PhpWord\Writer\Word2007;
+use PhpOffice\PhpWord\Settings;
+use TCPDF;
+
 class DocumentServ
 {
     private $assistanceRepository;
@@ -138,6 +160,26 @@ class DocumentServ
         }
 
         return $data;
+    }
+    function convertDocToHtml($docFilePath)
+    {
+        $phpWord = IOFactory::load($docFilePath);
+        return IOFactory::createWriter($phpWord, 'HTML')->save('php://memory');
+    }
+
+    function convertHtmlToPdf($html, $pdfFilePath)
+    {
+        $options = new Options();
+        $options->set('isHtml5ParserEnabled', true);
+        $options->set('isPhpEnabled', true);
+
+        $dompdf = new Dompdf($options);
+        $dompdf->loadHtml($html);
+        $dompdf->setPaper('A4', 'portrait');
+
+        $dompdf->render();
+
+        file_put_contents($pdfFilePath, $dompdf->output());
     }
 
 

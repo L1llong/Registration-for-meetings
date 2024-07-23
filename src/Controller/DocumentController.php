@@ -4,95 +4,52 @@
 namespace App\Controller;
 
 
-
-
 use App\Service\DocumentServ;
 use App\Service\MarkServ;
 use App\Service\MeetingsServ;
 use App\Service\ParticipantServ;
 
-
 use Doctrine\ORM\EntityManagerInterface;
 use Dompdf\Dompdf;
 use Dompdf\Options;
-use PhpOffice\PhpWord\TemplateProcessor;
+
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\HttpKernel\KernelInterface;
+
+use PhpOffice\PhpWord\TemplateProcessor;
 use PhpOffice\PhpWord\PhpWord;
 use PhpOffice\PhpWord\IOFactory;
-//use PhpOffice\PhpWord\Shared\ZipArchive;
 use PhpOffice\PhpWord\Element\Table;
 use PhpOffice\PhpWord\Element\Cell;
 use PhpOffice\PhpWord\Shared\Converter;
 use PhpOffice\PhpWord\Shared\ZipArchive;
 use PhpOffice\PhpWord\Style\PageMargin;
+use PhpOffice\PhpWord\Writer\Word2007;
+use PhpOffice\PhpWord\Settings;
+use TCPDF;
+use DOMDocument;
 
-
-
+//require 'vendor/autoload.php';
 
 class DocumentController extends AbstractController
 {
-    #[Route('/document', name: 'app_document')]
-    public function index(): JsonResponse
+    #[Route('/document/file/{meeting_id}', name: 'app_document')]
+    public function generateDocument(int $meeting_id, Request $request, MeetingsServ $meetingsServ, ParticipantServ $participantServ, DocumentServ $documentServ, EntityManagerInterface $em): Response
     {
-        return $this->json([
-            'message' => 'Welcome to your new controller!',
-            'path' => 'src/Controller/DocumentController.php',
-        ]);
-    }
+//        $meeting_id = $request->query->get('meeting_id');
+        $type = $request->query->get('type');
 
-
-
-    #[Route('/document/pdf', name: 'app_document_pdf')]
-    public function generatePdf(Request $request): Response
-    {
-//        $data = $request->request->all();
-        $data = array('name' => 'Мое собрание в пдф', 'count' => 42);
-
-        $html = $this->renderView('template.html.twig', $data);
-
-        $options = new Options();
-//        $options->set('defaultFont', 'DejaVu Sans'); Надо установить шрифт, поддерживающий кириллицу
-//        $options->set('font_cache', realpath(''),); Положить шрифт в папку fonts в корне и сюда указать путь
-        $options->set('isHtml5ParserEnabled', true);
-        $options->set('isRemoteEnabled', true);
-        $options->set('chroot', realpath('.'));
-
-        $dompdf = new Dompdf($options);
-        $dompdf->loadHtml($html, 'UTF-8');
-        $dompdf->render();
-
-        $filename = 'document_' . uniqid() . '.pdf';
-        $out = $dompdf->output();
-
-        file_put_contents('..\\..\\public\\documents\\' . $filename, $out);
-
-        return $this->json([
-            'message' => 'Success pdf',
-        ]);
-    }
-    #[Route('/document/word/{meeting_id}', name: 'app_document_pdf')]
-    public function generateWord(int $meeting_id,Request $request, MeetingsServ $meetingsServ, ParticipantServ $participantServ, DocumentServ $documentServ, EntityManagerInterface $em): Response
-    {
         //Getting info
-        $meeting_info = $documentServ -> MeetingInfo($em,$meeting_id,$meetingsServ)[0];
-        $participant_info = $documentServ -> ParticipantsInfo($em,$meeting_id,$meetingsServ);
-
-
+        $meeting_info = $documentServ->MeetingInfo($em, $meeting_id, $meetingsServ)[0];
+        $participant_info = $documentServ->ParticipantsInfo($em, $meeting_id, $meetingsServ);
 
 
         $phpWord = new PhpWord();
 
-        // Create a new section
-//        $sectionStyle = array('orientation' => 'portrait',
-//            'marginLeft' => '60px', //Левое поле равно 15 мм
-//            'marginRight' => '60px',
-//            'marginTop' => '60px',
-//            'marginBottom' => '60px',
-//            );
 
         $section = $phpWord->addSection();
 
@@ -102,62 +59,53 @@ class DocumentController extends AbstractController
         $section->getStyle()->setMarginBottom(Converter::cmToTwip(2)); // bottom margin in twips
         $section->getStyle()->setMarginLeft(Converter::cmToTwip(2)); // left margin in twips
 
-
+        $fontName = 'Times New Roman';
         //add font and style
         $fontStyle = new \PhpOffice\PhpWord\Style\Font();
         $fontStyle->setSize(12);
-        $fontStyle->setName('Times New Roman');
+        $fontStyle->setName($fontName);
         $fontStyle->setLineHeight(0.994);
 
         $fontStyleBold = new \PhpOffice\PhpWord\Style\Font();
         $fontStyleBold->setSize(12);
-        $fontStyleBold->setName('Times New Roman');
+        $fontStyleBold->setName($fontName);
         $fontStyleBold->setBold(true);
         $fontStyleBold->setLineHeight(0.994);
 
 
-
         $fontStyleRed = new \PhpOffice\PhpWord\Style\Font();
         $fontStyleRed->setSize(12);
-        $fontStyleRed->setName('Times New Roman');
+        $fontStyleRed->setName($fontName);
         $fontStyleRed->setLineHeight(0.994);
         $fontStyleRed->setColor('FF0000');
 
 
         $fontStyleRedBold = new \PhpOffice\PhpWord\Style\Font();
         $fontStyleRedBold->setSize(12);
-        $fontStyleRedBold->setName('Times New Roman');
+        $fontStyleRedBold->setName($fontName);
         $fontStyleRedBold->setBold(true);
         $fontStyleRedBold->setLineHeight(0.994);
         $fontStyleRedBold->setColor('FF0000');
 
 
-
         $headerFontStyle = new \PhpOffice\PhpWord\Style\Font();
         $headerFontStyle->setSize(12);
-        $headerFontStyle->setName('Times New Roman');
+        $headerFontStyle->setName($fontName);
         $headerFontStyle->setLineHeight(0.994);
 
         $headerFontStyleBold = new \PhpOffice\PhpWord\Style\Font();
         $headerFontStyleBold->setSize(12);
-        $headerFontStyleBold->setName('Times New Roman');
+        $headerFontStyleBold->setName($fontName);
         $headerFontStyleBold->setBold(true);
-        $headerFontStyleBold->setLineHeight(0.994);
-
-
-
-
+        $headerFontStyleBold->setLineHeight(0.994);;
+        $phpWord->setDefaultFontSize(12);
+        $phpWord->setDefaultFontName($fontName);
 
         //Загловок
-        $header = $section -> addTextRun(array('align' => 'center'));
-        $header -> addText("СПИСОК<w:br/>",$headerFontStyleBold, array('align' => 'center'));
-        $header -> addText("лиц, приглашённых на совещание<w:br/>",$headerFontStyle, array('align' => 'center'));
-        $header -> addText("«".$meeting_info['meeting_name']."»",$headerFontStyle, array('align' => 'center'));
-
-
-
-
-
+        $header = $section->addTextRun(array('align' => 'center'));
+        $header->addText("СПИСОК\n", $headerFontStyleBold, array('align' => 'center'));
+        $header->addText("people, приглашённых на совещание<w:br/>", $headerFontStyle, array('align' => 'center'));
+        $header->addText("«" . $meeting_info['meeting_name'] . "»", $headerFontStyle, array('align' => 'center'));
 
 
         //Add date and place
@@ -167,59 +115,58 @@ class DocumentController extends AbstractController
         $dateANDplace->addRow();
         $cell = $dateANDplace->addCell(Converter::cmToTwip(8.75))->addTextRun(array('align' => 'left'));
 
-        $datee = explode(" ",$meeting_info['meeting_datetime'])[0];
-        $time = explode(" ",$meeting_info['meeting_datetime'])[1];
+        $datee = explode(" ", $meeting_info['meeting_datetime'])[0];
+        $time = explode(" ", $meeting_info['meeting_datetime'])[1];
 
-        $dayMonthYear = explode("-",$datee);
+        $dayMonthYear = explode("-", $datee);
 
         switch ($dayMonthYear[1]) {
             case "01":
-                $cell -> addText($dayMonthYear[0]." января ".$dayMonthYear[2].'<w:br/>',$fontStyle);
+                $cell->addText($dayMonthYear[0] . " января " . $dayMonthYear[2] . '<w:br/>', $fontStyle);
                 break;
             case "02":
-                $cell -> addText($dayMonthYear[0]." февраля ".$dayMonthYear[2].'<w:br/>',$fontStyle);
+                $cell->addText($dayMonthYear[0] . " февраля " . $dayMonthYear[2] . '<w:br/>', $fontStyle);
                 break;
             case "03":
-                $cell -> addText($dayMonthYear[0]." марта ".$dayMonthYear[2].'<w:br/>',$fontStyle);
+                $cell->addText($dayMonthYear[0] . " марта " . $dayMonthYear[2] . '<w:br/>', $fontStyle);
                 break;
             case "04":
-                $cell -> addText($dayMonthYear[0]." апреля ".$dayMonthYear[2].'<w:br/>',$fontStyle);
+                $cell->addText($dayMonthYear[0] . " апреля " . $dayMonthYear[2] . '<w:br/>', $fontStyle);
                 break;
             case "05":
-                $cell -> addText($dayMonthYear[0]." мая ".$dayMonthYear[2].'<w:br/>',$fontStyle);
+                $cell->addText($dayMonthYear[0] . " мая " . $dayMonthYear[2] . '<w:br/>', $fontStyle);
                 break;
             case "06":
-                $cell -> addText($dayMonthYear[0]." июня ".$dayMonthYear[2].'<w:br/>',$fontStyle);
+                $cell->addText($dayMonthYear[0] . " июня " . $dayMonthYear[2] . '<w:br/>', $fontStyle);
                 break;
             case "07":
-                $cell -> addText($dayMonthYear[0]." июля ".$dayMonthYear[2].'<w:br/>',$fontStyle);
+                $cell->addText($dayMonthYear[0] . " июля " . $dayMonthYear[2] . '<w:br/>', $fontStyle);
                 break;
             case "08":
-                $cell -> addText($dayMonthYear[0]." августа ".$dayMonthYear[2].'<w:br/>',$fontStyle);
+                $cell->addText($dayMonthYear[0] . " августа " . $dayMonthYear[2] . '<w:br/>', $fontStyle);
                 break;
             case "09":
-                $cell -> addText($dayMonthYear[0]." сентября ".$dayMonthYear[2].'<w:br/>',$fontStyle);
+                $cell->addText($dayMonthYear[0] . " сентября " . $dayMonthYear[2] . '<w:br/>', $fontStyle);
                 break;
             case "10":
-                $cell -> addText($dayMonthYear[0]." октября ".$dayMonthYear[2].'<w:br/>',$fontStyle);
+                $cell->addText($dayMonthYear[0] . " октября " . $dayMonthYear[2] . '<w:br/>', $fontStyle);
                 break;
             case "11":
-                $cell -> addText($dayMonthYear[0]." ноября ".$dayMonthYear[2].'<w:br/>',$fontStyle);
+                $cell->addText($dayMonthYear[0] . " ноября " . $dayMonthYear[2] . '<w:br/>', $fontStyle);
                 break;
             case "12":
-                $cell -> addText($dayMonthYear[0]." декабря ".$dayMonthYear[2].'<w:br/>',$fontStyle);
+                $cell->addText($dayMonthYear[0] . " декабря " . $dayMonthYear[2] . '<w:br/>', $fontStyle);
                 break;
         }
 
-        $cell -> addText($time.' ч.',$fontStyle);
-        $dateANDplace->addCell(Converter::cmToTwip(8.75))->addText($meeting_info['meeting_place']."<w:br/>",$fontStyle,array('align' => 'right'));
+        $cell->addText($time . ' ч.', $fontStyle);
+        $dateANDplace->addCell(Converter::cmToTwip(8.75))->addText($meeting_info['meeting_place'] . "<w:br/>", $fontStyle, array('align' => 'right'));
 
-        $section -> addTextBreak();
+        $section->addTextBreak();
 
 
         // Create a new table
         $table = $section->addTable(array('cellMargin' => Converter::cmToTwip(0.18)));
-
 
 
         // Set table properties
@@ -227,98 +174,512 @@ class DocumentController extends AbstractController
 
         // Add table headers
         $table->addRow();
-        $table->addCell(Converter::cmToTwip(0.92))->addText("№ п/п",$fontStyle);
-        $table->addCell(Converter::cmToTwip(4.87))->addText("Фамилия Имя Отчество",$fontStyle);
-        $table->addCell(Converter::cmToTwip(8.02))->addText("Должность",$fontStyle);
-        $table->addCell(Converter::cmToTwip(3.69))->addText("Примечание",$fontStyle);
+        $table->addCell(Converter::cmToTwip(0.92))->addText("№<w:br/>п/п", $fontStyle);
+        $table->addCell(Converter::cmToTwip(4.87))->addText("Фамилия Имя Отчество", $fontStyle);
+        $table->addCell(Converter::cmToTwip(8.02))->addText("Должность", $fontStyle);
+        $table->addCell(Converter::cmToTwip(3.69))->addText("Примечание", $fontStyle);
 
         // Add table data
         $prev_group = "";
         $i = 0;
-        foreach ($participant_info as $p_i){
-            $i ++;
-            if ($p_i['group'] != $prev_group){
+        foreach ($participant_info as $p_i) {
+            $i++;
+            if ($p_i['group'] != $prev_group) {
                 $prev_group = $p_i['group'];
                 $table->addRow();
-                $table->addCell(Converter::cmToTwip(17.5), array('gridSpan' => 4))->addText($p_i['group'],$fontStyleBold,array('align' => 'center'));
+                $table->addCell(Converter::cmToTwip(17.5), array('gridSpan' => 4))->addText($p_i['group'], $fontStyleBold, array('align' => 'center'));
             }
-            if($p_i['fileReason'] == "Присутствует"){
+            if ($p_i['fileReason'] == "Присутствует") {
                 $table->addRow();
-                $table->addCell(Converter::cmToTwip(0.92))->addText($i.'.',$fontStyle);
-                $table->addCell(Converter::cmToTwip(4.87))->addText($p_i['firstName']."<w:br/>".$p_i['secondName'],$fontStyle);
-                $table->addCell(Converter::cmToTwip(8.02))->addText($p_i['post'],$fontStyle);
+                $table->addCell(Converter::cmToTwip(0.92))->addText($i . '.', $fontStyle);
+                $table->addCell(Converter::cmToTwip(4.87))->addText($p_i['firstName'] . "<w:br/>" . $p_i['secondName'], $fontStyle);
+                $table->addCell(Converter::cmToTwip(8.02))->addText($p_i['post'], $fontStyle);
                 $cell = $table->addCell(Converter::cmToTwip(3.69));
-                $cell ->addTextRun()-> addText('Присутствует',$fontStyleBold);
-            }
-            elseif($p_i['fileReason'] == "Другое"){
+                $cell->addTextRun()->addText('Присутствует', $fontStyleBold);
+            } elseif ($p_i['fileReason'] == "Другое") {
                 $table->addRow();
-                $table->addCell(Converter::cmToTwip(0.92))->addText($i.'.',$fontStyle);
-                $table->addCell(Converter::cmToTwip(4.87))->addText($p_i['firstName']."<w:br/>".$p_i['secondName'],$fontStyle);
-                $table->addCell(Converter::cmToTwip(8.02))->addText($p_i['post'],$fontStyle);
+                $table->addCell(Converter::cmToTwip(0.92))->addText($i . '.', $fontStyle);
+                $table->addCell(Converter::cmToTwip(4.87))->addText($p_i['firstName'] . "<w:br/>" . $p_i['secondName'], $fontStyle);
+                $table->addCell(Converter::cmToTwip(8.02))->addText($p_i['post'], $fontStyle);
 
-                if ($p_i['anotherReason'] == 'null')
-                    if($p_i['comment'] != '')
-                        $table->addCell(Converter::cmToTwip(3.69)) -> addText($p_i['comment'],$fontStyleRed);
-                else{
+                if ($p_i['anotherReason'] == 'null') {
+                    if ($p_i['comment'] != '')
+                        $table->addCell(Converter::cmToTwip(3.69))->addText($p_i['comment'], $fontStyleRed);
+                } else {
                     $cell = $table->addCell(Converter::cmToTwip(3.69))->addTextRun();
                     $cell->addText($p_i['anotherReason'] . "<w:br/>", $fontStyleRedBold);
-                    if($p_i['comment'] != '') {
+                    if ($p_i['comment'] != '') {
                         $cell->addText($p_i['comment'], $fontStyleRed);
-                        foreach($p_i['assists'] as $repl){
+                        foreach ($p_i['assists'] as $repl) {
                             $parts = explode(' ', $repl['assistant_name']);
                             $familia = $parts[0];
-                            $initials = substr($parts[1], 0, 1). '.'. substr($parts[2], 0, 1). '.';
+                            $initials = substr($parts[1], 0, 1) . '.' . substr($parts[2], 0, 1) . '.';
 
-                            $result = $familia.' '. $initials;
-                            $cell -> addText(', '.$result.'-зам.',$fontStyleRed);
+                            $result = $familia . ' ' . $initials;
+                            $cell->addText(', ' . $result . '-зам.', $fontStyleRed);
                         }
-                    }
-                    else{
+                    } else {
                         $i = 0;
-                        foreach($p_i['assists'] as $repl){
+                        foreach ($p_i['assists'] as $repl) {
                             if ($i < 1)
-                                $cell -> addText($result.'-зам.',$fontStyleRed);
+                                $cell->addText($result . '-зам.', $fontStyleRed);
                             else
-                                $cell -> addText(', '.$result.'-зам.',$fontStyleRed);
+                                $cell->addText(', ' . $result . '-зам.', $fontStyleRed);
 
                         }
                     }
                 }
-            }
-            else{
-                $table->addRow();
-                $table->addCell(Converter::cmToTwip(0.92))->addText($i.'.',$fontStyle);
-                $table->addCell(Converter::cmToTwip(4.87))->addText($p_i['firstName']."<w:br/>".$p_i['secondName'],$fontStyle);
-                $table->addCell(Converter::cmToTwip(8.02))->addText($p_i['post'],$fontStyle);
 
-                $cell = $table->addCell(Converter::cmToTwip(3.69)) -> addTextRun();
-                $cell -> addText($p_i['fileReason']."<w:br/>",$fontStyleRedBold);
-                if($p_i['comment'] != '')
-                    $cell -> addText($p_i['comment'],$fontStyleRed);
+            } else {
+                $table->addRow();
+                $table->addCell(Converter::cmToTwip(0.92))->addText($i . '.', $fontStyle);
+                $table->addCell(Converter::cmToTwip(4.87))->addText($p_i['firstName'] . "<w:br/>" . $p_i['secondName'], $fontStyle);
+                $table->addCell(Converter::cmToTwip(8.02))->addText($p_i['post'], $fontStyle);
+
+                $cell = $table->addCell(Converter::cmToTwip(3.69))->addTextRun();
+                $cell->addText($p_i['fileReason'] . "<w:br/>", $fontStyleRedBold);
+                if ($p_i['comment'] != '')
+                    $cell->addText($p_i['comment'], $fontStyleRed);
 
 
             }
         }
 
 
+        $localFile = $this->getParameter('kernel.project_dir') . '/public/documents/' . $meeting_info['meeting_name'] . ' ' . $datee . ' ' . $time . '.docx';
+        $localFilePdf = $this->getParameter('kernel.project_dir') . '/public/documents/' . $meeting_info['meeting_name'] . ' ' . $datee . ' ' . $time . '.pdf';
+        $localFileHTML = $this->getParameter('kernel.project_dir') . '/public/documents/' . $meeting_info['meeting_name'] . ' ' . $datee . ' ' . $time . '.html';
+
+
+        $type = 3;
+
+        if ($type == 1) {
+            $tempFile = tempnam(sys_get_temp_dir(), 'word');
+            $phpWord->save($tempFile, 'Word2007');
+            $response = new Response();
+            $response->headers->set('Content-Type', 'application/msword');
+            $response->headers->set('Content-Disposition', 'attachment; filename="' . $meeting_info['meeting_name'] . ' ' . $datee . ' ' . $time . ' .docx"');
+            $response->setContent(file_get_contents($tempFile));
+            unlink($tempFile);
+            return $response;
+        } elseif ($type == 2) {
+            $tempFile = tempnam(sys_get_temp_dir(), 'word');
+            $phpWord->save($tempFile, 'Word2007');
+            rename($tempFile, $localFile);
+
+            $tcpdfPath = $this->getParameter('kernel.project_dir') . '/vendor/tecnickcom/tcpdf';
+            \PhpOffice\PhpWord\Settings::setPdfRendererPath($tcpdfPath);
+            \PhpOffice\PhpWord\Settings::setPdfRendererName('TCPDF');
+
+            $phpWord = \PhpOffice\PhpWord\IOFactory::load($localFile);
+            $phpWord->setDefaultFontSize(12);
+            $phpWord->setDefaultFontName($fontName);
+            $xmlWriter = \PhpOffice\PhpWord\IOFactory::createWriter($phpWord, 'PDF');
+            $xmlWriter->save($localFilePdf);
+
+            $response = new Response();
+            $response->headers->set('Content-Type', 'application/pdf');
+            $response->headers->set('Content-Disposition', 'attachment; filename="' . $meeting_info['meeting_name'] . ' ' . $datee . ' ' . $time . ' .pdf"');
+            $response->headers->set('Content-Length', filesize($localFilePdf));
+            $response->setContent(file_get_contents($localFilePdf));
+            return $response;
+//            return $this->json("this is doing");
+        } elseif ($type == 3) {
+            $tempFile = tempnam(sys_get_temp_dir(), 'html');
+            $phpWord->save($tempFile, 'HTML');
+            rename($tempFile, $localFileHTML);
+
+            $localFilePdf = $this->getParameter('kernel.project_dir') . '/public/documents/' . $meeting_info['meeting_name'] . ' ' . $datee . ' ' . $time . '.pdf';
+
+            $dompdf = new Dompdf();
+            $html = file_get_contents($localFileHTML);
+            $dompdf->loadHtml($html);
+            $dompdf->render();
+
+            $output = $dompdf->output();
+            file_put_contents($localFilePdf, $output);
+            $response = new Response();
+            $response->headers->set('Content-Type', 'application/pdf');
+            $response->headers->set('Content-Disposition', 'attachment; filename="' . $meeting_info['meeting_name'] . ' ' . $datee . ' ' . $time . ' .pdf"');
+            $response->headers->set('Content-Length', filesize($localFilePdf));
+            $response->setContent(file_get_contents($localFilePdf));
+            return $response;
+        }
+
+        return $this->json("No type");
+    }
+
+    #[Route('/document/html/{meeting_id}', name: 'app_document')]
+    public function generateHTML(int $meeting_id, Request $request, MeetingsServ $meetingsServ, ParticipantServ $participantServ, DocumentServ $documentServ, EntityManagerInterface $em): Response
+    {
+        $dom = new DOMDocument();
+
+
+        $meeting_info = $documentServ->MeetingInfo($em, $meeting_id, $meetingsServ)[0];
+        $participant_info = $documentServ->ParticipantsInfo($em, $meeting_id, $meetingsServ);
+
+        $datee = explode(" ", $meeting_info['meeting_datetime'])[0];
+        $time = explode(" ", $meeting_info['meeting_datetime'])[1];
+
+        $dayMonthYear = explode("-", $datee);
+
+        switch ($dayMonthYear[1]) {
+            case "01":
+                $dateTime_span_date = $dom->createElement('span', $dayMonthYear[0] . " января " . $dayMonthYear[2]);
+                $dateTime_span_date->appendChild($dom->createElement('br'));
+                break;
+            case "02":
+                $dateTime_span_date = $dom->createElement('span', $dayMonthYear[0] . " февраля " . $dayMonthYear[2]);
+                $dateTime_span_date->appendChild($dom->createElement('br'));
+                break;
+            case "03":
+                $dateTime_span_date = $dom->createElement('span', $dayMonthYear[0] . " марта " . $dayMonthYear[2]);
+                $dateTime_span_date->appendChild($dom->createElement('br'));
+                break;
+            case "04":
+                $dateTime_span_date = $dom->createElement('span', $dayMonthYear[0] . " апреля " . $dayMonthYear[2]);
+                $dateTime_span_date->appendChild($dom->createElement('br'));
+                break;
+            case "05":
+                $dateTime_span_date = $dom->createElement('span', $dayMonthYear[0] . " мая " . $dayMonthYear[2]);
+                $dateTime_span_date->appendChild($dom->createElement('br'));
+                break;
+            case "06":
+                $dateTime_span_date = $dom->createElement('span', $dayMonthYear[0] . " июня " . $dayMonthYear[2]);
+                $dateTime_span_date->appendChild($dom->createElement('br'));
+                break;
+            case "07":
+                $dateTime_span_date = $dom->createElement('span', $dayMonthYear[0] . " июля " . $dayMonthYear[2]);
+                $dateTime_span_date->appendChild($dom->createElement('br'));
+                break;
+            case "08":
+                $dateTime_span_date = $dom->createElement('span', $dayMonthYear[0] . " августа " . $dayMonthYear[2]);
+                $dateTime_span_date->appendChild($dom->createElement('br'));
+                break;
+            case "09":
+                $dateTime_span_date = $dom->createElement('span', $dayMonthYear[0] . " сентября " . $dayMonthYear[2]);
+                $dateTime_span_date->appendChild($dom->createElement('br'));
+                break;
+            case "10":
+                $dateTime_span_date = $dom->createElement('span', $dayMonthYear[0] . " октября " . $dayMonthYear[2]);
+                $dateTime_span_date->appendChild($dom->createElement('br'));
+                break;
+            case "11":
+                $dateTime_span_date = $dom->createElement('span', $dayMonthYear[0] . " ноября " . $dayMonthYear[2]);
+                $dateTime_span_date->appendChild($dom->createElement('br'));
+                break;
+            case "12":
+                $dateTime_span_date = $dom->createElement('span', $dayMonthYear[0] . " декабря " . $dayMonthYear[2]);
+                $dateTime_span_date->appendChild($dom->createElement('br'));
+                break;
+        }
+
+
+        $html = $dom->createElement('html');
+        $body = $dom->createElement('body');
+        $body->setAttribute('style', 'align-items: center; padding: 2cm; padding-right: 1.5cm;');
+        $head = $dom->createElement('head');
+
+        $meta = $dom->createElement('meta');
+        $meta->setAttribute('charset', 'Windows-1251');
+
+
+        //Heaader
+        $header_div = $dom->createElement('div');
+        $header_p = ($dom->createElement('p'));
+
+        $header_p->setAttribute('style', 'text-align: center;');
+        $header_span_1 = $dom->createElement('span', 'СПИСОК');
+        $header_span_1->setAttribute('style', 'font-weight: bold;');
+        $header_span_2 = $dom->createElement('span', 'лиц, приглашённых на собрание');
+        $header_span_3 = $dom->createElement('span', 'собрание');
+
+
+        //DateTime and Place
+        $tableDateTimePlace = $dom->createElement('table');
+        $tableDateTimePlace->setAttribute('style', 'width: 100%; border: none;');
+
+        ///DateTime
+        $dateTimePlace_tr = $dom->createElement('tr');
+        $dateTime_td = $dom->createElement('td');
+        $dateTime_td->setAttribute('style', 'width: 50%; text-align: left; padding-top: 0.35cm; padding-left: 0.18cm; padding-right: 0.18cm;');
+        $dateTime_p = $dom->createElement('p');
+
+        $dateTime_span_time = $dom->createElement('span', $time . ' ч.');
+
+        $dateTime_p->appendChild($dateTime_span_date);
+        $dateTime_p->appendChild($dateTime_span_time);
+        $dateTime_td->appendChild($dateTime_p);
+
+        ///Place
+        $place_td = $dom->createElement('td');
+        $place_td->setAttribute('style', 'width: 50%; text-align: right; padding-top: 0.35cm; padding-left: 0.18cm; padding-right: 0.18cm;');
+        $place_p = $dom->createElement('p');
+        $place_span = $dom->createElement('span', $meeting_info['meeting_place']);
+        $place_p->appendChild($place_span);
+        $place_td->appendChild($place_p);
+
+        $dateTimePlace_tr->appendChild($dateTime_td);
+        $dateTimePlace_tr->appendChild($place_td);
+        $tableDateTimePlace->appendChild($dateTimePlace_tr);
+
+        $participantTable = $dom->createElement('table');
+        $participantTable -> setAttribute('style','text-align: left');
+
+        $tableHeaderPosition_td = $dom->createElement('td');
+        $tableHeaderPosition_td->setAttribute('style', 'width: 5.2%; padding: 0.18cm;');
+        $tableHeaderPosition_td->appendChild($dom->createElement('p','№ п/п'));
+
+        $tableHeaderName_td = $dom->createElement('td');
+        $tableHeaderName_td->setAttribute('style', 'width: 27.8%; padding: 0.18cm;');
+        $tableHeaderName_td->appendChild($dom->createElement('p','Фамилия Имя Отчество'));
+
+        $tableHeaderPost_td = $dom->createElement('td');
+        $tableHeaderPost_td->setAttribute('style', 'width: 45.8%; padding: 0.18cm;');
+        $tableHeaderPost_td->appendChild($dom->createElement('p','Должность'));
+
+        $tableHeaderComment_td = $dom->createElement('td');
+        $tableHeaderComment_td->setAttribute('style', 'width: 21%; padding: 0.18cm;');
+        $tableHeaderComment_td->appendChild($dom->createElement('p','Примечание'));
+
+        $participantHeader_tr = $dom->createElement('tr');
+        $participantHeader_tr -> appendChild($tableHeaderPosition_td);
+        $participantHeader_tr -> appendChild($tableHeaderName_td);
+        $participantHeader_tr -> appendChild($tableHeaderPost_td);
+        $participantHeader_tr -> appendChild($tableHeaderComment_td);
+
+        $participantTable->appendChild($participantHeader_tr);
+        $i = 0;
+        $prev_group = '';
+        foreach ($participant_info as $p_i) {
+            $i++;
+            $group_tr = $dom->createElement('tr');
+            $group_tr->setAttribute('style', 'font-weight: bold;');
+            if ($p_i['group'] != $prev_group) {
+                $prev_group = $p_i['group'];
+                $group_td = $dom->createElement('p');
+                $group_td->setAttribute('style', 'width: 100%; text-align: center; padding: 0.18cm;');
+                $group_td->appendChild($dom->createElement('p', $p_i['group']));
+                $group_tr->appendChild($group_td);
+                $participantTable->appendChild($group_tr);
+            }
+            $participant_tr = $dom->createElement('tr');
+
+            $pos_td = $dom->createElement('td');
+            $pos_td->setAttribute('style', 'width: 5.2%; padding: 0.18cm;');
+            $pos_td->appendChild($dom->createElement('p', $i));
+
+            $name_td = $dom->createElement('td');
+            $name_td->setAttribute('style', 'width: 27.8%; padding: 0.18cm;');
+
+            $post_td = $dom->createElement('td');
+            $post_td->setAttribute('style', 'width: 45.8%; padding: 0.18cm;');
+
+            $comment_td = $dom->createElement('td');
+            $comment_td->setAttribute('style', 'width: 21%; padding: 0.18cm;');
+
+            if ($p_i['fileReason'] == "Присутствует") {
+
+                $name_span_first = $dom->createElement('span', $p_i['firstName']);
+                $name_span_second = $dom->createElement('span', $p_i['secondName']);
+                $post_p = $dom->createElement('p', $p_i['post']);
+                $comment_p = $dom->createElement('p', 'Присутствует');
+                $comment_p->setAttribute('style', 'font-weight: bold;');
+                $comment_td->appendChild($comment_p);
+            } elseif ($p_i['fileReason'] == "Другое") {
+                $name_span_first = $dom->createElement('span', $p_i['firstName']);
+                $name_span_second = $dom->createElement('span', $p_i['secondName']);
+                $post_p = $dom->createElement('p', $p_i['post']);
+
+                if ($p_i['anotherReason'] == 'null') {
+                    if ($p_i['comment'] != '') {
+                        $comment_p = $dom->createElement('p', $p_i['comment']);
+                        $comment_p->setAttribute('style','color: red');
+                        $comment_td->appendChild($comment_p);
+                    }
+                } else {
+                    $comment_span_1 = $dom->createElement('span',$p_i['anotherReason']);
+                    $comment_span_1 ->setAttribute('style','font-weight: bold; color: red;');
+                    $comment_td->appendChild($comment_span_1);
+                    if ($p_i['comment'] != '') {
+                        $comment_span_2 = $dom->createElement('span',$p_i['comment']);
+                        $comment_span_2 ->setAttribute('style','color: red;');
+                        $comment_td->appendChild($comment_span_2);
+//                        foreach ($p_i['assists'] as $repl) {
+//                            $parts = explode(' ', $repl['assistant_name']);
+//                            $familia = $parts[0];
+//                            $initials = substr($parts[1], 0, 1) . '.' . substr($parts[2], 0, 1) . '.';
+//
+//                            $result = $familia . ' ' . $initials;
+//                            $cell->addText(', ' . $result . '-зам.', $fontStyleRed);
+//                        }
+//                    } else {
+//                        $i = 0;
+//                        foreach ($p_i['assists'] as $repl) {
+//                            if ($i < 1)
+//                                $cell->addText($result . '-зам.', $fontStyleRed);
+//                            else
+//                                $cell->addText(', ' . $result . '-зам.', $fontStyleRed);
+//
+//                        }
+                    }
+                }
+            } else {
+                $name_span_first = $dom->createElement('span', $p_i['firstName']);
+                $name_span_second = $dom->createElement('span', $p_i['secondName']);
+                $post_p = $dom->createElement('p', $p_i['post']);
+
+
+                $comment_span_1_reason = $dom->createElement('span', $p_i['fileReason']);
+                $comment_span_1_reason->setAttribute('style', 'font-weight: bold; color: red;');
+                $comment_td->appendChild($comment_span_1_reason);
+                if ($p_i['comment'] != '') {
+                    $comment_span_2_reason = $dom->createElement('span', $p_i['fileReason']);
+                    $comment_span_2_reason->setAttribute('style', 'color: red;');
+                    $comment_td->appendChild($comment_span_2_reason);
+                }
+
+
+            }
+            $name_td->appendChild($name_span_first);
+            $name_td->appendChild($dom->createElement('br'));
+            $name_td->appendChild($name_span_second);
+            $post_td->appendChild($post_p);
+
+            $participant_tr->appendChild($pos_td);
+            $participant_tr->appendChild($name_td);
+            $participant_tr->appendChild($post_td);
+            $participant_tr->appendChild($comment_td);
+            $participantTable->appendChild($participant_tr);
+        }
 
 
 
-        $objWriter = IOFactory::createWriter($phpWord, 'Word2007');
-        $objWriter->save('..\\documents\\helloWorld.docx');
+        //Final append
+        $head->appendChild($meta);
+        $html->appendChild($head);
 
-//        $tempFile = tempnam(sys_get_temp_dir(), 'word');
-//        $phpWord->save($tempFile, 'Word2007');
-//        // Return the document as a response
-//        $response = new Response();
-//        $response->headers->set('Content-Type', 'application/msword');
-//        $response->headers->set('Content-Disposition', 'attachment; filename="'.$meeting_info['meeting_name'].'.docx"');
-//        $response->setContent(file_get_contents($tempFile));
-//        unlink($tempFile);
+        $header_span_1->appendChild($dom->createElement('br'));
+        $header_p->appendChild($header_span_1);
+        $header_span_2->appendChild($dom->createElement('br'));
+        $header_p->appendChild($header_span_2);
+        $header_p->appendChild($header_span_3);
+        $header_div->appendChild($header_p);
+        $body->appendChild($header_div);
+        $body->appendChild($tableDateTimePlace);
+        $body->appendChild($participantTable);
+        $html->appendChild($body);
+
+        $html->setAttribute('style', 'width: 210mm; height: 297mm; font-family: "Times New Roman"; font-size: 12pt;');
+        $dom->appendChild($html);
 
 
-//        return $response;
-        return $this->json('Ready');
-
+        file_put_contents($this->getParameter('kernel.project_dir') . '/public/documents/собрание.html', $dom->saveHTML());
+        return $this->json($participant_info);
     }
 }
+
+
+
+//    #[Route('/document/pdf', name: 'app_document')]
+//    public function generatePDF(Request $request, MeetingsServ $meetingsServ, ParticipantServ $participantServ, DocumentServ $documentServ, EntityManagerInterface $em): Response
+//    {
+//        $pdf = new TCPDF(PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8', false);
+//
+//
+//        //Getting info
+//        $meeting_id = 8;
+//        $meeting_info = $documentServ->MeetingInfo($em, $meeting_id, $meetingsServ)[0];
+//        $participant_info = $documentServ->ParticipantsInfo($em, $meeting_id, $meetingsServ);
+//
+//
+//        $datee = explode(" ", $meeting_info['meeting_datetime'])[0];
+//        $time = explode(" ", $meeting_info['meeting_datetime'])[1];
+//
+//        $fontName = 'Times New Roman';
+//        //add font and style
+//        $fontStyle = new \PhpOffice\PhpWord\Style\Font();
+//        $fontStyle->setSize(12);
+//        $fontStyle->setName($fontName);
+//        $fontStyle->setLineHeight(0.994);
+//
+//        $fontStyleBold = new \PhpOffice\PhpWord\Style\Font();
+//        $fontStyleBold->setSize(12);
+//        $fontStyleBold->setName($fontName);
+//        $fontStyleBold->setBold(true);
+//        $fontStyleBold->setLineHeight(0.994);
+//
+//
+//        $fontStyleRed = new \PhpOffice\PhpWord\Style\Font();
+//        $fontStyleRed->setSize(12);
+//        $fontStyleRed->setName($fontName);
+//        $fontStyleRed->setLineHeight(0.994);
+//        $fontStyleRed->setColor('FF0000');
+//
+//
+//        $fontStyleRedBold = new \PhpOffice\PhpWord\Style\Font();
+//        $fontStyleRedBold->setSize(12);
+//        $fontStyleRedBold->setName($fontName);
+//        $fontStyleRedBold->setBold(true);
+//        $fontStyleRedBold->setLineHeight(0.994);
+//        $fontStyleRedBold->setColor('FF0000');
+//
+//
+//        $headerFontStyle = new \PhpOffice\PhpWord\Style\Font();
+//        $headerFontStyle->setSize(12);
+//        $headerFontStyle->setName($fontName);
+//        $headerFontStyle->setLineHeight(0.994);
+//
+//        $headerFontStyleBold = new \PhpOffice\PhpWord\Style\Font();
+//        $headerFontStyleBold->setSize(12);
+//        $headerFontStyleBold->setName($fontName);
+//        $headerFontStyleBold->setBold(true);
+//        $headerFontStyleBold->setLineHeight(0.994);
+//
+//        $pdf->AddPage();
+//        $pdf->SetFont('helvetica', '', 12);
+//
+//        $pdf->SetMargins(20, 20, 15, 20);
+//
+//        $pdf -> Cell(0,0,"Список\nлиц, приглашённых на совещание\r"."«" . $meeting_info['meeting_name'] . "»",0,'C',false);
+//
+//
+////        $header = $section->addTextRun(array('align' => 'center'));
+////        $header->addText("СПИСОК<w:br/>", $headerFontStyleBold, array('align' => 'center'));
+////        $header->addText("people, приглашённых на совещание<w:br/>", $headerFontStyle, array('align' => 'center'));
+////        $header->addText("«" . $meeting_info['meeting_name'] . "»", $headerFontStyle, array('align' => 'center'));
+//
+//
+//        $localFilePdf = $this->getParameter('kernel.project_dir').'/public/documents/' . $meeting_info['meeting_name'] . ' ' . $datee . ' ' . $time . '.pdf';
+//        $pdf->Output($localFilePdf, 'F');
+//
+//        $response = new Response();
+//        $response->headers->set('Content-Type', 'application/pdf');
+//        $response->headers->set('Content-Disposition', 'attachment; filename="' . $meeting_info['meeting_name'] . ' ' . $datee . ' ' . $time . ' .pdf"');
+//
+//        $response->setContent(file_get_contents($localFilePdf));
+//
+//        return $response;
+////        return $this -> json('Fuck this shit');
+//    }
+
+
+//    #[Route('/document/wor/{meeting_id}', name: 'app_document_pdf')]
+//    public function generateWord(int $meeting_id,Request $request, MeetingsServ $meetingsServ, ParticipantServ $participantServ, DocumentServ $documentServ, EntityManagerInterface $em): Response
+
+
+//            $tempFile = tempnam(sys_get_temp_dir(), 'word');
+//            $phpWord->save($tempFile, 'Word2007');
+//            $localFile = $this->getParameter('kernel.project_dir').'/public/documents/' . $meeting_info['meeting_name'] . ' ' . $datee . ' ' . $time . '.docx';
+//            $localFilePdf = $this->getParameter('kernel.project_dir').'/public/documents/' . $meeting_info['meeting_name'] . ' ' . $datee . ' ' . $time . '.pdf';
+//            rename($tempFile, $localFile);
+//
+//            $tcpdfPath = $this->getParameter('kernel.project_dir').'/vendor/tecnickcom/tcpdf';
+//            \PhpOffice\PhpWord\Settings::setPdfRendererPath($tcpdfPath);
+//            \PhpOffice\PhpWord\Settings::setPdfRendererName('TCPDF');
+//
+//            $phpWord = \PhpOffice\PhpWord\IOFactory::load($localFile);
+//            $phpWord->setDefaultFontSize(12);
+//            $phpWord->setDefaultFontName($fontName);
+//            $xmlWriter = \PhpOffice\PhpWord\IOFactory::createWriter($phpWord , 'PDF');
+//            $xmlWriter->save($localFilePdf);

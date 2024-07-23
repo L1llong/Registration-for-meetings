@@ -48,9 +48,15 @@ class MarkServ
     public function AddNewReplacement($participant_id,$assistant_id, EntityManagerInterface $em){
         $participantRepository = $em -> getRepository(Participant::class);
         $personRepository = $em -> getRepository(Person::class);
+        $replacementRepository = $em -> getRepository(Replacement::class);
         $participant = $participantRepository->getRowsByColumn('id',$participant_id)[0];
         $assistant = $personRepository -> getRowsByColumn('id',$assistant_id)[0];
 
+        $replacements = $replacementRepository -> getRowsByColumn('assistant',$assistant_id);
+        foreach($replacements as $repl){
+            if ($repl -> getParticipant() -> getId() == $participant_id)
+                return;
+        }
         $repl = new Replacement();
         $repl -> setParticipant($participant);
         $repl -> setAssistant($assistant);
