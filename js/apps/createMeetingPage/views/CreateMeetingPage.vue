@@ -118,6 +118,10 @@ const useTemplate = () => {
     MeetingsApi.getTemplateDetails(templateToBeUsed.value)
         .then(response => {
             participants.value = response.data;
+            participants.value.forEach(group => {
+                group.position = group.group_position;
+            })
+            console.log(participants.value);
         }).catch(error => {
             console.log(error);
     })
