@@ -1,45 +1,32 @@
-<html>
-<head>
-    <title>Главная</title>
-    <style>
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 8px;
-        }
-        th {
-            background-color: #f2f2f2;
-            text-align: left;
-        }
-    </style>
-</head>
-<body>
-<h1></h1>
-<table>
-    <thead>
-    <tr>
-        <th>Position</th>
-        <th>ID</th>
-        <th>Name</th>
-        <th>Post</th>
-        <th>isPresent</th>
-    </tr>
-    </thead>
-    <tbody>
-    {% for dat in data %}
-        <tr>
-            <td>{{ dat.position }}</td>
-            <td>{{ dat.id }}</td>
-            <td>{{ dat.name }}</td>
-{#            <td>{{ dat.post }}</td>#}
-            <td>{{ dat.isPresent }}</td>
-        </tr>
-    {% endfor %}
-    </tbody>
-</table>
-</body>
-</html>
+{% extends 'base.html.twig' %}
+{% block javascripts %}
+    <script type="text/javascript" src="{{ asset('markParticipants.bundle.js') }}"></script>
+{% endblock %}
+{% block body %}
+    <div id="app"></div>
+    <script>
+        const participants = [
+            {% for participant in data %}
+            {
+                "position": "{{ participant.position }}",
+                "id": "{{ participant.id }}",
+                "name": "{{ participant.name }}",
+                "isPresent": "{{ participant.isPresent }}",
+                "isMarked": "{{ participant.isMarked }}",
+                "assistants": [
+                    {% for key, value in participant.assistants %}
+                    {
+                        "{{ key }}": "{{ value }}",
+                    },
+                    {% endfor %}
+                ]
+            },
+            {% endfor %}
+        ];
 
+        window.mountMarkParticipants('#app', {
+            username: "{{ username }}",
+            participants: participants,
+        });
+    </script>
+{% endblock %}

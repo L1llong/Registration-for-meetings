@@ -90,10 +90,18 @@ class MarkController extends AbstractController
             return $a['position'] <=> $b['position'];
         });//Сортировка по position - месту в группе
 
+        $user = $this->getUser();
+        if (!$user) {
+            $username = 'No name';
+            //throw $this->createAccessDeniedException('You are not logged in.');
+        } else {
+            $username = $user->getUsername();
+        }
 
         //return $this->json($data);
         return $this->render('mark/ParticipantList.html.twig', [
-            'data' => $data
+            'data' => $data,
+            'username' => $username,
         ]);
 
     }
