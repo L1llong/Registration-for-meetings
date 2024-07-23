@@ -1,7 +1,7 @@
 <template>
     <a
         class="refact_button"
-        :href="`/edit?id=${id}`"
+        :href="`/edit_meeting_${id}`"
         @click.stop
     >
         <img src="/js/assets/img/pen.svg" alt="Редактировать">
