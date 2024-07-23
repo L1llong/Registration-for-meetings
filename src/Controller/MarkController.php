@@ -91,7 +91,10 @@ class MarkController extends AbstractController
         });//Сортировка по position - месту в группе
 
 
-        return $this->json($data);
+        //return $this->json($data);
+        return $this->render('mark/ParticipantList.html.twig', [
+            'data' => $data
+        ]);
 
     }
 
