@@ -9,14 +9,14 @@
         </h1>
       </div>
       <div class="markModal__nav">
-                <span
-                    v-for="(item, index) in nav_items"
-                    :key="nav_items[index].id"
-                    :class="{ 'active': nav_active === item.value }"
-                    @click="nav_active = item.value"
-                >
-                    {{ item.name }}
-                </span>
+        <span
+            v-for="(item, index) in nav_items"
+            :key="nav_items[index].id"
+            :class="{ 'active': nav_active === item.value }"
+            @click="nav_active = item.value"
+        >
+            {{ item.name }}
+        </span>
       </div>
       <div class="markModal__body">
         <div
@@ -59,9 +59,9 @@
             </div>
           </div>
           <div class="comment">
-                        <span>
-                            Комментарий:
-                        </span>
+            <span>
+                Комментарий:
+            </span>
             <input
                 type="text"
                 placeholder="Введите комментарий"
@@ -83,9 +83,9 @@
             class="markModal__body-trip"
         >
           <div class="trip-place">
-                        <span>
-                            Место командировки:
-                        </span>
+            <span>
+                Место командировки:
+            </span>
             <form action="" method="post">
               <p>
                 <select
@@ -148,9 +148,9 @@
             </div>
           </div>
           <div class="comment">
-                        <span>
-                            Комментарий:
-                        </span>
+            <span>
+                Комментарий:
+            </span>
             <input
                 type="text"
                 placeholder="Введите комментарий"
@@ -200,9 +200,9 @@
             </div>
           </div>
           <div class="comment">
-                        <span>
-                            Комментарий:
-                        </span>
+            <span>
+                Комментарий:
+            </span>
             <input
                 type="text"
                 placeholder="Введите комментарий"
@@ -224,9 +224,9 @@
             :key="'other'"
         >
           <div class="comment">
-                        <span>
-                            Согласовано с...
-                        </span>
+            <span>
+                Согласовано с...
+            </span>
             <input
                 type="text"
                 placeholder="Введите комментарий"

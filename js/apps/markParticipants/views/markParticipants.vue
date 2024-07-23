@@ -1,16 +1,12 @@
 <template>
-  <DefaultHeader/>
+  <DefaultHeader :username="username"/>
   <div class="markParticipants">
     <div class="markParticipants__header">
       <h1>
-        Совещание у Раиса Республики Алтынстан
+          Совещание у Раиса Республики Алтынстан
       </h1>
-      <span>
-                01.07.24
-            </span>
-      <span>
-                08:00
-            </span>
+      <span>01.07.24</span>
+      <span>08:00</span>
     </div>
     <input
         class="input-search"
@@ -20,22 +16,22 @@
     >
     <div class="markParticipants__content">
       <div class="markParticipants__content-header">
-                <span
-                    :class="{ 'active': activeTab === 'all' }"
-                    @click="handleClick('all')"
-                >
-                    <h4>
-                        Все
-                    </h4>
-                </span>
+        <span
+            :class="{ 'active': activeTab === 'all' }"
+            @click="handleClick('all')"
+        >
+            <h4>
+                Все
+            </h4>
+        </span>
         <span
             :class="{ 'active': activeTab === 'marked' }"
             @click="handleClick('marked')"
         >
-                    <h4>
-                        Отмечены
-                    </h4>
-                </span>
+            <h4>
+                Отмечены
+            </h4>
+        </span>
       </div>
       <div class="markParticipants__content-body">
         <div
@@ -69,7 +65,7 @@
       </div>
     </div>
   </div>
-  <markModal
+  <MarkModal
       v-if="isHiddenModal"
       :participant-name="selectedParticipantName"
       :participant-index="selectedParticipantIndex"
@@ -83,10 +79,14 @@
 <script setup>
 import DefaultHeader from "../../../components/blocks/DefaultHeader.vue";
 import MarkModal from "../../../components/forms/MarkModal.vue";
-import {ref, onMounted, onUnmounted, computed} from 'vue';
+import { ref, onMounted, onUnmounted, computed, defineProps } from 'vue';
 import io from 'socket.io-client';
 
 const socket = io('http://localhost:3000');
+
+const props = defineProps({
+    username: String,
+});
 
 let activeTab = ref('all');
 let markedParticipants = ref([]);
