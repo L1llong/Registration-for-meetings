@@ -89,7 +89,7 @@ class MeetingsServ
         $meeting = $this->entityManager->getRepository(Meeting::class)->find($id);
         $participants_info = $this->participantServ->getParticipantsFromMeeting($id);
         $datetime = $meeting->getDatetime();
-        $date = $datetime ? $datetime->format('d-m-y') : null;
+        $date = $datetime ? $datetime->format('d-m-Y') : null;
         $time = $datetime ? $datetime->format('H:i') : null;
         $meeting_info = [
             'id' => $meeting->getId(),
