@@ -52,7 +52,7 @@ class MarkServ
         $data = [];
         foreach ($replacements as $repl){
             $date[] = [
-                'id' => $repl->getAssistant()->getId();
+                'id' => $repl->getAssistant()->getId(),
             ];
         }
         return $data;
@@ -101,8 +101,8 @@ class MarkServ
                 'isPresent' => $part->isPresent(),
                 'reason' => $reason,
                 'assistants' => $this -> giveMeAssistans($part -> getPerson() -> getId(), $assistanceRepository),
-                'holidayDate' => $part->getDate() ? $dat->getDate()->format('d-m') : null,
-                'selectedAssistants' => $part -> takeReplacements($em,$part);
+                'holidayDate' => $part->getDate() ? $part->getDate()->format('d-m') : null,
+                'selectedAssistants' => $part -> takeReplacements($em,$part),
                 'city' => $part -> getCity() ? $part->getCity() : null,
                 'comment' => $part -> getComment() ? $part->getComment() : null,
             ];
