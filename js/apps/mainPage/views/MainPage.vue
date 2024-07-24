@@ -40,7 +40,8 @@ const meetingsArray = ref(props.meetings);
 
 const sortMeetingsAfterDeleteAndRebuild = (id) => {
     meetingsArray.value = meetingsArray.value.filter(meeting => meeting.id !== id);
-};const sortMeetingsAfterAllDeleteAndRebuild = (ids) => {
+};
+const sortMeetingsAfterAllDeleteAndRebuild = (ids) => {
     meetingsArray.value = meetingsArray.value.filter(meeting => !ids.includes(meeting.id));
 };
 

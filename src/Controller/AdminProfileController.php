@@ -43,7 +43,7 @@ class AdminProfileController extends AbstractController
         $user->setLogin($data['login']);
         $user->setUsername($data['username']);
         if ($data['admin']){
-            $user->addRole(['ROLE_ADMIN']);
+            $user->addRole('ROLE_ADMIN');
         }
         $entityManager->flush();
 

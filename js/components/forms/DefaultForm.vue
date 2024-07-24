@@ -7,14 +7,13 @@
 </script>
 
 <style lang="scss">
-.register-container div, .login-container div {
+.register-container div, .login-container div .edit-container div {
     width: 250px;
     border-radius: 20px;
     border: 1px solid #b6b6b6;
     display: flex;
     flex-direction: column;
     align-items: center;
-    position: absolute;
     top: 25%;
     padding: 16px;
     box-shadow: 0 3px 5px grey;
