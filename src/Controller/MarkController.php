@@ -103,7 +103,7 @@ class MarkController extends AbstractController
         $meeting = $entityManager->getRepository(Meeting::class)->find($meeting_id);
         $basicInfo = [
             'name' => $meeting->getName(),
-            'date' => $meeting->getDatetime()->format('d-m-Y')
+            'date' => $meeting->getDatetime()->format('d-m-Y'),
             'time' => $meeting->getDatetime()->format('H:i'),
             'place' => $meeting->getPlace()
         ];

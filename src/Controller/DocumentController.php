@@ -588,9 +588,28 @@ class DocumentController extends AbstractController
         $html->setAttribute('style', 'width: 21cm; height: 29.7cm; font-family: "Times New Roman"; font-size: 12pt;');
         $dom->appendChild($html);
 
+        $localFileHTML = $this->getParameter('kernel.project_dir').'/public/documents/' . $meeting_info['meeting_name'] . ' ' . $datee . ' ' . $time . '.html';
 
-        file_put_contents($this->getParameter('kernel.project_dir') . '/public/documents/собрание.html', $dom->saveHTML());
-        return $this->json($participant_info);
+        file_put_contents($localFileHTML, $dom->saveHTML());
+
+
+
+        $localFile = $this->getParameter('kernel.project_dir') . '/public/documents/' . $meeting_info['meeting_name'] . ' ' . $datee . ' ' . $time . '.docx';
+        $localFilePdf = $this->getParameter('kernel.project_dir') . '/public/documents/' . $meeting_info['meeting_name'] . ' ' . $datee . ' ' . $time . '.pdf';
+        $localFileHTML = $this->getParameter('kernel.project_dir') . '/public/documents/' . $meeting_info['meeting_name'] . ' ' . $datee . ' ' . $time . '.html';
+
+        $dompdf = new DOMPDF();
+        $htmlFile = file_get_contents($localFileHTML);
+        $dompdf->load_html($html);
+        $dompdf->render();
+        $pdf = $dompdf->output();
+        file_put_contents();
+
+        $response = new Response();
+        $response->headers->set('Content-Type', 'application/pdf');
+        $response->headers->set('Content-Disposition', 'attachment; filename="' . $meeting_info['meeting_name'] . ' ' . $datee . ' ' . $time . ' .pdf"');
+        $response->setContent(file_get_contents($localFilePdf));
+        return $response;
     }
 }
 
