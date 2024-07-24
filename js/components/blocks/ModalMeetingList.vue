@@ -2,32 +2,36 @@
 <template>
     <div v-if="isVisible" class="popup">
         <span class="popup__close" @click="closePopup">
-            <img src="/js/assets/img/exit.png" alt="">
+            <img
+                src="/js/assets/img/exit.png"
+                alt=""
+            >
         </span>
         <div class="popup-content">
             <span>
                 Выбрано собраний: {{ selectedItemsCount }}
             </span>
-            <div v-if="currentTab === 'basket'" class="popup-content__basket">
+            <div
+                v-if="currentTab === 'basket'"
+                class="popup-content__basket"
+            >
                 <button
-
                     class="popup-content__recover-btn"
                     @click="recoverSelected"
                 >
                     Восстановить
                 </button>
                 <button
-                    @click="deleteSelected"
                     class="popup-content__delete-btn"
+                    @click="deleteSelected"
                 >
                     Удалить
                 </button>
             </div>
-
             <button
                 v-else
-                @click="deleteSelected"
                 class="popup-content__delete-btn"
+                @click="deleteSelected"
             >
                 Удалить
             </button>
@@ -36,7 +40,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import {computed} from 'vue';
 
 const props = defineProps({
     isVisible: {

@@ -1,13 +1,18 @@
 <template>
     <aside>
-        <h1>Шаблоны</h1>
+        <h1>
+            Шаблоны
+        </h1>
         <div
-            class="templates__item"
             v-for="template in props.templates"
             :key="template.id"
+            class="templates__item"
             @click="emit('open', template.id)"
         >
-            <img src="/js/assets/img/eyes.svg" alt="">
+            <img
+                src="/js/assets/img/eyes.svg"
+                alt=""
+            >
             <span class="templates__name">
                 {{ template.name }}
             </span>

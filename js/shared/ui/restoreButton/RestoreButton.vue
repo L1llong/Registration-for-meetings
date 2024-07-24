@@ -3,7 +3,10 @@
         @click.stop="$emit('meetingRebuild')"
         class="rebuild_button"
     >
-        <img src="/js/assets/img/return.svg" alt="Вернуть">
+        <img
+            src="/js/assets/img/return.svg"
+            alt="Вернуть"
+        >
     </button>
 </template>
 

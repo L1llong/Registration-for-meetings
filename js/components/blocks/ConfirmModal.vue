@@ -2,7 +2,11 @@
     <div class="modal-mask">
         <div class="modal-wrapper">
             <div class="modal-container">
-                <p>Подтвердите ваше действие. <br> Отменить его будет невозможно.</p>
+                <p>
+                    Подтвердите ваше действие.
+                    <br>
+                    Отменить его будет невозможно.
+                </p>
                 <div class="modal-footer">
                     <button @click="$emit('cancel')">
                         Отменить
@@ -50,9 +54,11 @@
     text-align: center;
     font-weight: normal;
 }
+
 .modal-footer {
     display: flex;
     justify-content: space-between;
+
     button {
         background-color: #EFEBF4;
         color: #3A0078;
@@ -61,6 +67,7 @@
         padding: 10px 20px;
         transition: 0.3s;
     }
+
     button:hover {
         background-color: #e7e3f5;
     }

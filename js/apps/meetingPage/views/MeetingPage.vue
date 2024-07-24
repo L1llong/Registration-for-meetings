@@ -1,8 +1,12 @@
 <template>
     <MainLayout>
         <div>
-            <h1>Предпросмотр</h1>
-            <h2>Тут будет документ .html</h2>
+            <h1>
+                Предпросмотр
+            </h1>
+            <h2>
+                Тут будет документ .html
+            </h2>
         </div>
     </MainLayout>
 </template>
