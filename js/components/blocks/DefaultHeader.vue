@@ -1,48 +1,48 @@
 <template>
-    <header class="default-header">
-        <img src="/js/assets/img/logo.png" alt="" class="logo__image">
-        <nav class="header-menu">
-            <ul>
-                <li><a href="/main_page">Собрания</a></li>
-                <li><a href="/guestlist">Список гостей</a></li>
-                <li><a href="/templs">Шаблоны</a></li>
-            </ul>
-        </nav>
-        <div class="user-menu">
-            <img src="/js/assets/img/User.svg" alt="user" class="user-menu__img">
-            <p>{{ username }}</p>
-            <img
-                src="/js/assets/img/Vector.svg"
-                alt="user"
-                class="user-menu__img user-menu__expand"
-                @click="toggleMenu"
-            >
-            <div class="dropdown-menu" v-show="showMenu">
-                <a href="/admin" class="dropdown-item" v-show="isAdmin">Панель администратора</a>
-                <a href="/logout" class="dropdown-item">Выйти</a>
-            </div>
-        </div>
-    </header>
+  <header class="default-header">
+    <img src="/js/assets/img/logo.png" alt="" class="logo__image">
+    <nav class="header-menu">
+      <ul>
+        <li><a href="/main_page">Собрания</a></li>
+        <li><a href="/guestlist">Список гостей</a></li>
+        <li><a href="/templs">Шаблоны</a></li>
+      </ul>
+    </nav>
+    <div class="user-menu">
+      <img src="/js/assets/img/User.svg" alt="user" class="user-menu__img">
+      <p>{{ username }}</p>
+      <img
+          src="/js/assets/img/Vector.svg"
+          alt="user"
+          class="user-menu__img user-menu__expand"
+          @click="toggleMenu"
+      >
+      <div class="dropdown-menu" v-show="showMenu">
+        <a href="/admin" class="dropdown-item" v-show="isAdmin">Панель администратора</a>
+        <a href="/logout" class="dropdown-item">Выйти</a>
+      </div>
+    </div>
+  </header>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import {ref} from 'vue';
 
 const props = defineProps({
-    username: {
-        type: String,
-        default: () => 'Фамилия И.О.'
-    },
-    isAdmin: {
-        type: Boolean,
-        default: () => false,
-    },
+  username: {
+    type: String,
+    default: () => 'Фамилия И.О.'
+  },
+  isAdmin: {
+    type: Boolean,
+    default: () => false,
+  },
 });
 
 const showMenu = ref(false);
 
 const toggleMenu = () => {
-    showMenu.value = !showMenu.value;
+  showMenu.value = !showMenu.value;
 };
 </script>
 
@@ -68,12 +68,22 @@ const toggleMenu = () => {
   }
 }
 
+@media (min-width: 1032px) {
+  .default-header {
+    top: 0;
+    position: fixed;
+    background: white;
+    z-index: 1000;
+    width: 98%;
+  }
+}
+
 .default-header {
-    font-size: 24px;
-    box-shadow: 0 3px 5px grey;
-    display: flex;
-    align-items: center;
-    padding: 0 20px;
+  font-size: 24px;
+  box-shadow: 0 3px 5px grey;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
 }
 
 nav.header-menu {
@@ -110,14 +120,14 @@ nav.header-menu ul {
 }
 
 div.user-menu {
-    display: flex;
-    align-items: center;
-    margin-left: auto;
+  display: flex;
+  align-items: center;
+  margin-left: auto;
 }
 
 img.user-menu__img {
-    width: 24px;
-    margin: 8px;
+  width: 24px;
+  margin: 8px;
 }
 
 img.user-menu__expand {
@@ -125,26 +135,26 @@ img.user-menu__expand {
 }
 
 .dropdown-menu {
-    position: absolute;
-    background-color: white;
-    box-shadow: 0 3px 5px grey;
-    z-index: 1;
-    top: 85px;
-    right: 30px;
-    font-size: 16px;
-    min-width: 180px;
-    text-align: center;
+  position: absolute;
+  background-color: white;
+  box-shadow: 0 3px 5px grey;
+  z-index: 1;
+  top: 85px;
+  right: 30px;
+  font-size: 16px;
+  min-width: 180px;
+  text-align: center;
 }
 
 .dropdown-menu .dropdown-item {
-    display: block;
-    padding: 12px 16px;
-    text-decoration: none;
-    color: black;
-    transition-duration: 0.25s;
+  display: block;
+  padding: 12px 16px;
+  text-decoration: none;
+  color: black;
+  transition-duration: 0.25s;
 }
 
 .dropdown-menu .dropdown-item:hover {
-    background-color: #EFEBF4;
+  background-color: #EFEBF4;
 }
 </style>
