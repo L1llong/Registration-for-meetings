@@ -4,7 +4,12 @@
             <ul class="header-list">
                 <li class="header-list__item test">
                     <div class="list__item-content ">
-                        <a href="#" class="content__link active ">Запланированные</a>
+                        <a
+                            href="#"
+                            class="content__link active "
+                        >
+                            Запланированные
+                        </a>
                     </div>
                     <div class="list__item-content-count none">
                         4
@@ -12,7 +17,12 @@
                 </li>
                 <li class="header-list__item">
                     <div class="list__item-content">
-                        <a href="#" class="content__link">Черновики</a>
+                        <a
+                            href="#"
+                            class="content__link"
+                        >
+                            Черновики
+                        </a>
                     </div>
                     <div class="list__item-content-count">
                         4
@@ -20,7 +30,12 @@
                 </li>
                 <li class="header-list__item">
                     <div class="list__item-content">
-                        <a href="#" class="content__link">Корзина</a>
+                        <a
+                            href="#"
+                            class="content__link"
+                        >
+                            Корзина
+                        </a>
                     </div>
                     <div class="list__item-content-count">
                         4
@@ -28,25 +43,30 @@
                 </li>
                 <li class="header-list__item">
                     <div class="list__item-content">
-                        <a href="#" class="content__link">Завершенные</a>
+                        <a
+                            href="#"
+                            class="content__link"
+                        >
+                            Завершенные
+                        </a>
                     </div>
                     <div class="list__item-content-count">
                         4
                     </div>
                 </li>
             </ul>
-<!--            <div class="sort-block">
-                <div class="header-sort">
-                    <div class="header-sort__item">|</div>
-                    <img @click="onSortedItem" src="/js/assets/img/sort.png" alt="" class="header-sort__icon">
-                    <div class="header-sort__item">Фильтр</div>
-                </div>
-                <ul class="sort__list sorted" id="sort__list">
-                    <li>Имя</li>
-                    <li>Дата</li>
-                    <li>Статус</li>
-                </ul>
-            </div>-->
+            <!--            <div class="sort-block">
+                            <div class="header-sort">
+                                <div class="header-sort__item">|</div>
+                                <img @click="onSortedItem" src="/js/assets/img/sort.png" alt="" class="header-sort__icon">
+                                <div class="header-sort__item">Фильтр</div>
+                            </div>
+                            <ul class="sort__list sorted" id="sort__list">
+                                <li>Имя</li>
+                                <li>Дата</li>
+                                <li>Статус</li>
+                            </ul>
+                        </div>-->
         </div>
     </div>
 </template>
@@ -130,15 +150,18 @@ body {
     align-items: center;
     position: relative;
 }
-.sort-block{
+
+.sort-block {
     position: relative;
 }
-.sorted{
+
+.sorted {
     position: absolute;
-    top:20px;
-    left:10px;
+    top: 20px;
+    left: 10px;
     list-style-type: none;
 }
+
 .none {
     display: none;
 }

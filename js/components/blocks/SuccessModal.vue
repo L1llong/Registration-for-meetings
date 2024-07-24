@@ -2,7 +2,9 @@
     <div class="modal-mask">
         <div class="modal-wrapper">
             <div class="modal-container">
-                <p>{{ props.message }}</p>
+                <p>
+                    {{ props.message }}
+                </p>
                 <div class="modal-footer">
                     <button @click="emit('cancel')">
                         OK
@@ -14,7 +16,7 @@
 </template>
 
 <script setup>
-import { defineProps, defineEmits } from "vue";
+import {defineProps, defineEmits} from "vue";
 
 const emit = defineEmits('cancel');
 const props = defineProps({
@@ -55,8 +57,10 @@ const props = defineProps({
     text-align: center;
     font-weight: normal;
 }
+
 .modal-footer {
     align-items: center;
+
     button {
         background-color: #EFEBF4;
         color: #3A0078;
@@ -65,6 +69,7 @@ const props = defineProps({
         padding: 10px 20px;
         transition: 0.3s;
     }
+
     button:hover {
         background-color: #e7e3f5;
     }

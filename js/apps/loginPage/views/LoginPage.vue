@@ -1,40 +1,53 @@
 <template>
-  <div class="container">
-    <ErrorModal
-        :message="errorModalMessage"
-        v-show="errorModalIsOpen"
-        @cancel="errorModalIsOpen = false"
-    />
-    <DefaultForm>
-      <div class="login-container">
-        <div>
-          <h1>Вход</h1>
-
-          <label for="username"><b>Логин</b></label>
-          <input
-              type="text"
-              placeholder="Введите логин"
-              name="username"
-              id="username"
-              v-model="login"
-              required
-          >
-
-          <label for="password"><b>Пароль</b></label>
-          <input
-              type="password"
-              placeholder="Введите пароль"
-              name="password"
-              id="password"
-              v-model="password"
-              required
-          >
-
-          <button type="submit" class="login-btn" @click="onSubmit">Войти</button>
-        </div>
-      </div>
-    </DefaultForm>
-  </div>
+    <div class="container">
+        <ErrorModal
+            v-show="errorModalIsOpen"
+            :message="errorModalMessage"
+            @cancel="errorModalIsOpen = false"
+        />
+        <DefaultForm>
+            <div class="login-container">
+                <div>
+                    <h1>
+                        Вход
+                    </h1>
+                    <label for="username">
+                        <b>
+                            Логин
+                        </b>
+                    </label>
+                    <input
+                        v-model="login"
+                        type="text"
+                        placeholder="Введите логин"
+                        name="username"
+                        id="username"
+                        required
+                    >
+                    <label for="password">
+                        <b>
+                            Пароль
+                        </b>
+                    </label>
+                    <input
+                        v-model="password"
+                        type="password"
+                        placeholder="Введите пароль"
+                        name="password"
+                        id="password"
+                        required
+                    >
+                    <button
+                        type="submit"
+                        class="login-btn"
+                        @click="onSubmit"
+                    >
+                        Войти
+                    </button>
+                </div>
+            </div>
+        </DefaultForm>
+    </div>
 </template>
 
 <script setup>
