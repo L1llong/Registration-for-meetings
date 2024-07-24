@@ -150,6 +150,7 @@ input[type="checkbox"]:checked {
     flex-direction: column;
     display: grid;
     grid-template-columns: 50% 50%;
+    height: 70vh;
 }
 
 h1 {
@@ -207,6 +208,8 @@ img {
     padding: 20px 20px 20px 0;
     border-top: #2C2C2D solid 1px;
     margin-top: auto;
+    bottom: 0;
+    background: white;
 }
 
 .footer__checkboxes {

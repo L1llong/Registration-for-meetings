@@ -104,6 +104,12 @@ const toggleMenu = () => {
             width: 50px;
         }
     }
+
+    .dropdown-menu {
+        top: 150px !important;
+        font-size: unset !important;
+        right: 0 !important;
+    }
 }
 
 @media (min-width: 1032px) {
