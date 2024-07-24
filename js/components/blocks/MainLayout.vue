@@ -21,7 +21,6 @@ const props = defineProps({
         color: unset !important;
         font-weight: unset !important;
     }
-
 }
 
 .container {
