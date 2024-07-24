@@ -4,9 +4,9 @@
             <div class="input-container__search">
                 <input
                     v-model="localSearchQuery"
-                    class="input-container__search-input"
                     type="text"
                     placeholder="Найти собрание"
+                    class="input-container__search-input"
                 >
                 <img
                     src="/js/assets/img/search.png"
