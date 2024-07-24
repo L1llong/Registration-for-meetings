@@ -4,11 +4,8 @@ namespace App\Controller;
 
 use App\Entity\Meeting;
 use App\Service\MarkServ;
-use App\Service\MeetingsServ;
-use App\Service\ParticipantServ;
 use App\Entity\Assistance;
 use App\Entity\Participant;
-use App\Entity\Replacement;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Tests\Models\Cache\Person;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -27,9 +24,7 @@ use App\Entity\MoneyOperation;
 use App\Service\CategoryService;
 use App\Service\MoneyOperationService;
 use App\Service\LimitService;
-
-
-
+use Symfony\Component\HttpFoundation\Request;
 
 class MarkController extends AbstractController
 {
@@ -43,15 +38,16 @@ class MarkController extends AbstractController
 
         $here_id = $request->query->get('here_id');
 
-        if($request->isMethod('POST')){
+        if ($request->isMethod('POST')) {
 
             $data = json_decode($request->getContent(), true);
             $participant_id = $data['participant_id'];
             $participant = $participantRepository->getRowsByColumn('id',$participant_id)[0];
             $participant->setReason($data['reason']);
 
-            if ($data['reason'] == 'Отпуск'){
-                $participant->setDate($data['date']);
+            if ($data['reason'] == 'Отпуск') {
+                $date = new \DateTime($data['date']);
+                $participant->setDate($date);
                 $participant->setComment($data['comment']);
 
                 foreach($data['assistant'] as $assistant_id)
@@ -83,9 +79,12 @@ class MarkController extends AbstractController
                 else
                     $participant->setComment($data['anotherReason'].'\n'.$data['comment']);
             }
-            elseif ($data['isPresent'])
+            elseif ($data['isPresent']) {
                 $participant->setPresent(true);
+            }
+            return new JsonResponse(['message' => 'Operation completed successfully'], 200);
         }
+
         $data = $markServ -> getParticipantList($here_id, $meeting_id, $entityManager);
         usort($data, function ($a, $b) {
             return $a['position'] <=> $b['position'];
@@ -98,18 +97,16 @@ class MarkController extends AbstractController
         } else {
             $username = $user->getUsername();
         }
+
         $meeting = $entityManager->getRepository(Meeting::class)->find($meeting_id);
         $basicInfo = [
+            'id' => $meeting_id,
             'name' => $meeting->getName(),
             'date' => $meeting->getDatetime()->format('d-m-y'),
             'time' => $meeting->getDatetime()->format('H:i'),
             'place' => $meeting->getPlace()
         ];
 
-//        return $this->json([
-//            'data' => $data,
-//            'basicInfo' => $basicInfo,
-//        ]);
         return $this->render('mark/ParticipantList.html.twig', [
             'data' => $data,
             'basicInfo' => $basicInfo,

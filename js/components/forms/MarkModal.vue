@@ -72,7 +72,7 @@
           <br>
           <button
               class="mark-btn"
-              @click="$emit('mark-participant', participantName) ;$emit('close-markModal')"
+              @click="markAbsence"
           >
             Отметить
           </button>
@@ -159,12 +159,12 @@
             >
           </div>
           <br>
-          <button
-              class="mark-btn"
-              @click="$emit('mark-participant', participantName) ;$emit('close-markModal')"
-          >
-            Отметить
-          </button>
+            <button
+                class="mark-btn"
+                @click="markAbsence"
+            >
+                Отметить
+            </button>
         </div>
         <div
             v-show="nav_active === 'illness'"
@@ -211,22 +211,71 @@
             >
           </div>
           <br>
-          <button
-              class="mark-btn"
-              @click="$emit('mark-participant', participantName) ;$emit('close-markModal')"
-          >
-            Отметить
-          </button>
+            <button
+                class="mark-btn"
+                @click="markAbsence"
+            >
+                Отметить
+            </button>
         </div>
         <div
             v-show="nav_active === 'other'"
             class="markModal__body-other"
             :key="'other'"
         >
+            <div class="assistant__select">
+                <div>
+                    <div
+                        class="assistant__select-row"
+                        @click="toggleAssistant"
+                    >
+                        Все заместители
+                        <img src="/js/assets/img/Vector.svg" alt="">
+                    </div>
+                    <div v-if="selectIsHidden">
+                        <div
+                            v-for="(assistant, index) in assistants"
+                            :key="index"
+                            class="select-row__item"
+                        >
+                            <input
+                                type="checkbox"
+                                :id="assistant.name"
+                                :value="assistant.id"
+                                v-model="participantData.selectedAssistants"
+                            >
+                            <label :for="assistant.name">
+                                {{ assistant.name }}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="another-reason__select">
+                <div>
+                    <input
+                        type="radio"
+                        :id="'agreed'"
+                        :value="'Согласовано.'"
+                        v-model="participantData.anotherReason"
+                    >
+                    <label :for="'agreed'">
+                        Согласовано
+                    </label>
+                </div>
+                <div>
+                    <input
+                        type="radio"
+                        :id="'agreedWithManagement'"
+                        :value="'Согласовано с руководством'"
+                        v-model="participantData.anotherReason"
+                    >
+                    <label :for="'agreedWithManagement'">
+                        Согласовано с руководством
+                    </label>
+                </div>
+            </div>
           <div class="comment">
-            <span>
-                Согласовано с...
-            </span>
             <input
                 type="text"
                 placeholder="Введите комментарий"
@@ -235,12 +284,12 @@
             >
           </div>
           <br>
-          <button
-              class="mark-btn"
-              @click="$emit('mark-participant', participantName) ;$emit('close-markModal')"
-          >
-            Отметить
-          </button>
+            <button
+                class="mark-btn"
+                @click="markAbsence"
+            >
+                Отметить
+            </button>
         </div>
       </div>
     </div>
@@ -252,6 +301,8 @@ import {ref, defineProps, onMounted} from 'vue';
 import $ from 'jquery';
 import 'daterangepicker/daterangepicker.js';
 import 'daterangepicker/daterangepicker.css';
+import FormatDate from "../../shared/utils/formatDate";
+import MarkApi from "../../shared/api/markApi";
 
 const dateRangeInput = ref(null);
 
@@ -282,7 +333,8 @@ const props = defineProps({
   participantName: String,
   participants: Array,
   assistants: Array,
-  participantData: Object
+  participantData: Object,
+  meetingId: Number,
 });
 
 let nav_active = ref('holiday');
@@ -292,6 +344,81 @@ let nav_items = ref([
   {id: 3, value: 'illness', name: 'Болезнь'},
   {id: 4, value: 'other', name: 'Другое'},
 ])
+
+const emit = defineEmits(['mark-participant', 'close-markModal']);
+
+const markAbsence = () => {
+    if (nav_active.value === 'holiday' && props.participantData.holidayDate !== '') {
+        try {
+            const date = FormatDate.formatForDatabase(props.participantData.holidayDate.split(' - ')[1]);
+            const markInfo = {
+                participant_id: props.participantData.id,
+                reason: 'Отпуск',
+                date: date,
+                comment: props.participantData.comment,
+                assistant: props.participantData.selectedAssistants,
+            };
+            MarkApi.markPresence(markInfo, props.meetingId)
+                .then((response) => {
+                console.log(response);
+            }).catch(error => {
+                console.log(error);
+            })
+        } catch (error) {
+            console.log(error);
+        }
+    } else if (nav_active.value === 'trip' && (
+        props.participantData.tripPlace !== '' || props.participantData.otherCity !== ''
+    )) {
+        const markInfo = {
+            participant_id: props.participantData.id,
+            reason: 'Командировка',
+            comment: props.participantData.comment,
+            assistant: props.participantData.selectedAssistants,
+            city: props.participantData.tripPlace || props.participantData.otherCity,
+        };
+        MarkApi.markPresence(markInfo, props.meetingId)
+            .then((response) => {
+                console.log(response);
+            }).catch(error => {
+            console.log(error);
+        })
+    } else if (nav_active.value === 'illness' && props.participantData.selectedAssistants.length > 0) {
+        const markInfo = {
+            participant_id: props.participantData.id,
+            reason: 'Болезнь',
+            comment: props.participantData.comment,
+            assistant: props.participantData.selectedAssistants,
+        };
+        MarkApi.markPresence(markInfo, props.meetingId)
+            .then((response) => {
+                console.log(response);
+            }).catch(error => {
+            console.log(error);
+        })
+    } else if (nav_active.value === 'other'
+        && props.participantData.comment !== ''
+        && props.participantData.anotherReason !== ''
+    ) {
+        const markInfo = {
+            participant_id: props.participantData.id,
+            reason: 'Другое',
+            anotherReason: props.participantData.anotherReason,
+            comment: props.participantData.comment,
+            assistant: props.participantData.selectedAssistants,
+        };
+        MarkApi.markPresence(markInfo, props.meetingId)
+            .then((response) => {
+                console.log(response);
+            }).catch(error => {
+            console.log(error);
+        })
+    } else {
+        return;
+    }
+    emit('mark-participant', props.participantName);
+    emit('close-markModal');
+}
 
 
 </script>
@@ -426,11 +553,12 @@ let nav_items = ref([
   margin-top: 100px;
 }
 
-.assistant__select {
+.assistant__select, .another-reason__select {
   display: inline-block;
   border: 1px solid #dddddd !important;
   border-radius: 10px;
   margin-top: 100px;
+    padding: 15px;
 
   div {
     img {
@@ -495,9 +623,13 @@ hr {
   border-color: #dddddd;
 }
 
-input[type=checkbox] {
+input[type=checkbox], .another-reason__select input[type=radio] {
   width: 50px;
   height: 50px;
+}
+
+.another-reason__select div {
+    padding: 20px;
 }
 
 

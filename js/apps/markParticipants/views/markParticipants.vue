@@ -67,6 +67,7 @@
       :participant-index="selectedParticipantIndex"
       :assistants="assistants"
       :participantData="participantData"
+      :meeting-id="info.id"
       @close-markModal="closeMarkModal"
       @mark-participant="markParticipantInList"
   />
@@ -77,6 +78,7 @@ import DefaultHeader from "../../../components/blocks/DefaultHeader.vue";
 import MarkModal from "../../../components/forms/MarkModal.vue";
 import { ref, onMounted, onUnmounted, computed, defineProps } from 'vue';
 import io from 'socket.io-client';
+import MarkApi from "../../../shared/api/markApi";
 
 const socket = io('http://localhost:3000');
 
@@ -158,20 +160,31 @@ onUnmounted(() => {
   socket.disconnect();
 });
 const markParticipant = (participant) => {
-  participant.checked = !participant.checked;
-  if (participant.checked) {
-    markedParticipants.value.unshift(participant);
-    participants.value.splice(participants.value.indexOf(participant), 1);
-  } else {
-    participants.value.unshift(participant);
-    markedParticipants.value.splice(markedParticipants.value.indexOf(participant), 1);
-    participant.holidayDate = '';
-    participant.selectedAssistants = [];
-    participant.comment = '';
-    participant.tripPlace = '';
-    participant.otherCity = '';
-  }
-  socket.emit('updateParticipant', participant); // Отправляем изменения на сервер
+    participant.checked = !participant.checked;
+
+    MarkApi.markPresence({
+        participant_id: participant.id,
+        isPresent: participant.checked,
+        reason: '',
+    }, props.info.id).then(response => {
+        console.log(response);
+    }).catch(error => {
+        console.log(error);
+    });
+
+    if (participant.checked) {
+        markedParticipants.value.unshift(participant);
+        participants.value.splice(participants.value.indexOf(participant), 1);
+    } else {
+        participants.value.unshift(participant);
+        markedParticipants.value.splice(markedParticipants.value.indexOf(participant), 1);
+        participant.holidayDate = '';
+        participant.selectedAssistants = [];
+        participant.comment = '';
+        participant.tripPlace = '';
+        participant.otherCity = '';
+    }
+    socket.emit('updateParticipant', participant); // Отправляем изменения на сервер
 }
 
 const closeMarkModal = () => {
