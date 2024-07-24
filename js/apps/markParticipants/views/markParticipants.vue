@@ -34,7 +34,7 @@
             v-for="(participant, index) in displayedParticipants"
             :key="index + '_' + participant.id"
             class="content-body__items"
-            :class="{ 'being-edited': participant.isBeingEdited }"
+            :class="{ 'being-edited': markInfo.find(el => el.id === participant.id).isBeingEdited }"
         >
           <div class="items__index"
                @click="openModal(participant, index+1)"
@@ -94,38 +94,43 @@ const props = defineProps({
     },
 });
 
-// let participants = computed(() => props.participants);
-// const markInfo = ref(participants.value.map(el => {
-//     return {
-//         isBeingEdited: false,
-//         lastActiveTab: '',
-//         tripPlace: ['Москва', 'Санкт-Петербург', 'Альметьевск'].includes(el.city) ? el.city : '',
-//         otherCity: ['Москва', 'Санкт-Петербург', 'Альметьевск'].includes(el.city) ? '' : el.city,
-//     }
-// }));
-
-let participants = ref([
-    {
-        id: 1,
-        name: 'Смирнов Федор Васильевич',
-        checked: false,
+let participants = computed(() => props.participants);
+const markInfo = ref(participants.value.map(el => {
+    return {
+        id: el.id,
         isBeingEdited: false,
-        assistants: [
-            {id: 1, name: 'Имя Фамилия 1'},
-            {id: 2, name: 'Имя Фамилия 2'},
-            {id: 3, name: 'Имя Фамилия 3'}
-        ],
-        holidayDate: '',
-        selectedAssistants: [],
-        tripPlace: '',
-        otherCity: '',
-        comment: '',
-        lastActiveTab: ''
-    },
-]);
+        lastActiveTab: '',
+        tripPlace: ['Москва', 'Санкт-Петербург', 'Альметьевск'].includes(el.city) ? el.city : '',
+        otherCity: ['Москва', 'Санкт-Петербург', 'Альметьевск'].includes(el.city) ? '' : el.city,
+    }
+}));
 
+// let participants = ref([
+//     {
+//         id: 1,
+//         name: 'Смирнов Федор Васильевич',
+//         checked: false,
+//         isBeingEdited: false, //
+//         assistants: [
+//             {id: 1, name: 'Имя Фамилия 1'},
+//             {id: 2, name: 'Имя Фамилия 2'},
+//             {id: 3, name: 'Имя Фамилия 3'}
+//         ],
+//         holidayDate: '',
+//         selectedAssistants: [],
+//         tripPlace: '', //
+//         otherCity: '', //
+//         comment: '',
+//         lastActiveTab: '' //
+//     },
+// ]);
+
+let markedParticipants = ref(participants.value.map(participant => {
+    if (participant.checked) {
+        return participant;
+    }
+}));
 let activeTab = ref('all');
-let markedParticipants = ref([]);
 const isHiddenModal = ref(false);
 let selectedParticipantName = ref('');
 let selectedParticipantIndex = ref('');
@@ -181,8 +186,8 @@ const markParticipant = (participant) => {
         participant.holidayDate = '';
         participant.selectedAssistants = [];
         participant.comment = '';
-        participant.tripPlace = '';
-        participant.otherCity = '';
+        markInfo.value.find(el => el.id === participant.id).tripPlace = '';
+        markInfo.value.find(el => el.id === participant.id).otherCity = '';
     }
     socket.emit('updateParticipant', participant); // Отправляем изменения на сервер
 }
@@ -190,14 +195,14 @@ const markParticipant = (participant) => {
 const closeMarkModal = () => {
   const participant = participants.value.find(p => p.name === selectedParticipantName.value);
   if (!participant) {
-    // Если участник не найден в "ВСЕ", ищем в "ОТМЕЧЕНЫ"
+    // Если участник не найден в "Отметить", ищем в "Готово"
     const markedParticipant = markedParticipants.value.find(p => p.name === selectedParticipantName.value);
     if (markedParticipant) {
-      markedParticipant.isBeingEdited = false;
+      markInfo.value.find(el => el.id === markedParticipant.id).isBeingEdited = false;
       socket.emit('updateParticipant', markedParticipant); // Отправляем изменения на сервер
     }
   } else {
-    participant.isBeingEdited = false;
+    markInfo.value.find(el => el.id === participant.id).isBeingEdited = false;
     socket.emit('updateParticipant', participant); // Отправляем изменения на сервер
   }
   isHiddenModal.value = false;
@@ -210,7 +215,7 @@ const markParticipantInList = (participantName) => {
     participants.value.splice(participants.value.indexOf(participant), 1);
     markedParticipants.value.unshift(participant);
     participant.checked = true;
-    participant.isBeingEdited = false;
+    markInfo.value.find(el => el.id === participant.id).isBeingEdited = false;
     socket.emit('updateParticipant', participant);
   }
   isHiddenModal.value = false;
@@ -218,7 +223,7 @@ const markParticipantInList = (participantName) => {
 
 let assistants = ref([]);
 const openModal = (participant, index) => {
-  participant.isBeingEdited = true;
+  markInfo.value.find(el => el.id === participant.id).isBeingEdited = true;
   socket.emit('updateParticipant', participant);
   selectedParticipantName.value = participant.name;
   selectedParticipantIndex.value = index + '.';
@@ -228,8 +233,8 @@ const openModal = (participant, index) => {
     comment: participant.comment || '',
     selectedAssistants: participant.selectedAssistants || [],
     holidayDate: participant.holidayDate || '',
-    tripPlace: participant.tripPlace || 'Москва',
-    otherCity: participant.otherCity || '',
+    tripPlace: markInfo.value.find(el => el.id === participant.id).tripPlace || 'Москва',
+    otherCity: markInfo.value.find(el => el.id === participant.id).otherCity || '',
   };
   isHiddenModal.value = true;
 }
