@@ -10,6 +10,6 @@ DataBaseController:
   path: /database/{base}
   controller: AppControllerDataBaseController::DataBase
 DocumentController:
-  path: /document/html/{meeting_id}
-  controller: AppControllerDocumentController::generateHTML
+  path: /document/file/{meeting_id}
+  controller: AppControllerDocumentController::generateDocument
 
