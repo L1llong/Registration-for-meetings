@@ -12,21 +12,32 @@
                 "id": "{{ participant.id }}",
                 "name": "{{ participant.name }}",
                 "isPresent": "{{ participant.isPresent }}",
-                "isMarked": "{{ participant.isMarked }}",
+                "checked": "{{ participant.checked }}",
+                "reason": "{{ participant.reason }}",
+                "holidayDate": "{{ participant.holidayDate }}",
+                "city": "{{ participant.city }}",
+                "comment": "{{ participant.comment }}",
                 "assistants": [
                     {% for key, value in participant.assistants %}
                     {
                         "{{ key }}": "{{ value }}",
                     },
                     {% endfor %}
-                ]
+                ],
+                "selectedAssistants": [
+                    {% for key, value in participant.selectedAssistants %}
+                    {
+                        "{{ key }}": "{{ value }}",
+                    },
+                    {% endfor %}
+                ],
             },
             {% endfor %}
         ];
 
         const info = {
             {% for key, value in basicInfo %}
-            "{{ key }}": "{{ value }}",
+                "{{ key }}": "{{ value }}",
             {% endfor %}
         };
 

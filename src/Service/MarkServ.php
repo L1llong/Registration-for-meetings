@@ -102,7 +102,7 @@ class MarkServ
                 'reason' => $reason,
                 'assistants' => $this -> giveMeAssistans($part -> getPerson() -> getId(), $assistanceRepository),
                 'holidayDate' => $part->getDate() ? $part->getDate()->format('d-m') : null,
-                'selectedAssistants' => $part -> takeReplacements($em,$part),
+                'selectedAssistants' => $this->takeReplacements($em,$part),
                 'city' => $part -> getCity() ? $part->getCity() : null,
                 'comment' => $part -> getComment() ? $part->getComment() : null,
             ];
