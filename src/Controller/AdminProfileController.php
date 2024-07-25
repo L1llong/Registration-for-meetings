@@ -45,6 +45,9 @@ class AdminProfileController extends AbstractController
         if ($data['admin']){
             $user->addRole('ROLE_ADMIN');
         }
+        else{
+            $user->setRoles(['ROLE_USER']);
+        }
         $entityManager->flush();
 
         return new JsonResponse([

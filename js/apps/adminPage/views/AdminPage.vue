@@ -2,7 +2,7 @@
     <MainLayout>
         <div class="admin-page">
             <RegistrationUserForm
-            @new-user="addUser"
+                @new-user="addUser"
             />
             <AdminUserList
                 :users="localUsers"
@@ -19,8 +19,8 @@ import AdminUserList from "../../../components/blocks/AdminUserList.vue";
 import {ref} from "vue";
 
 const props = defineProps({
-    users:{
-        type:Array,
+    users: {
+        type: Array,
         default: []
     }
 });
@@ -43,8 +43,8 @@ const sortUsers = (id) => {
 
 
 <style scoped lang="scss">
-.admin-page{
-    margin-top:50px;
+.admin-page {
+    margin-top: 50px;
     display: grid;
     grid-template-columns: 50% 50%;
 }

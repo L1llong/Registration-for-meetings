@@ -1,11 +1,11 @@
 <template>
     <div class="admin-user-list-item">
         <div class="admin-user-list-item__avatar">
-            {{ user.username[0] }}
+            {{ showedUser.username[0] }}
         </div>
         <div class="admin-user-list-item__username">
             <label>Имя:</label>
-            {{ user.username }}
+            {{ showedUser.username }}
         </div>
         <div class="admin-user-list-item__role">
             <label>Права:</label>
@@ -14,10 +14,10 @@
 
         <div class="admin-user-list-item__login">
             <label>Логин:</label>
-            {{ user.login }}
+            {{ showedUser.login }}
         </div>
         <div class="admin-user-list-item__btn-block">
-            <button @click="openModal">
+            <button @click="toggleModal">
                 <img src="/js/assets/img/edit.svg">
             </button>
             <button @click="deleteUser">
@@ -26,70 +26,78 @@
         </div>
         <EditUserModal
             :isOpen="isModalOpen"
-            :user="user"
-            @close="closeModal"
+            :user="showedUser"
+            @close="toggleModal"
             @updateUser="updateUser"
         />
     </div>
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, watch } from "vue";
 import UserApi from "../../shared/api/userApi";
 import EditUserModal from "../blocks/EditUserModal.vue";
-import GuestsApi from "../../shared/api/guestsApi";
 
 const props = defineProps({
     user: {
         type: Object,
+        required: true
     }
 });
+const emit = defineEmits(['deleteUser']);
 
-const emit = defineEmits(['deleteUser', 'updateUser']);
+const showedUser = ref({...props.user});
+const isModalOpen = ref(false);
 
 const userRoles = computed(() => {
-    return parseRoles(props.user.role);
+    return parseRoles(showedUser.value.role);
 });
 
 const deleteUser = async () => {
-    emit("deleteUser", props.user.id);
+    emit("deleteUser", showedUser.value.id);
     try {
-        await UserApi.deleteUser(props.user.id);
+        await UserApi.deleteUser(showedUser.value.id);
         console.log("Пользователь удален успешно");
     } catch (error) {
         console.error('Ошибка удаления:', error);
     }
 };
 
-const isModalOpen = ref(false);
-
-const openModal = () => {
-    isModalOpen.value = true;
-};
-
-const closeModal = () => {
-    isModalOpen.value = false;
+const toggleModal = () => {
+    isModalOpen.value = !isModalOpen.value;
 };
 
 const updateUser = async (updatedUser) => {
-    isModalOpen.value=! isModalOpen.value;
-    console.log('Полученные данные для обновления:', updatedUser);
+    toggleModal();
+
+    let roles = 'ROLE_USER';
+    if (updatedUser.admin) {
+        roles += ';ROLE_ADMIN';
+    }
+
+    const updatedUserData = {
+        ...updatedUser,
+        role: roles
+    };
+
     try {
-        await UserApi.refactorUser(updatedUser.id, updatedUser);
-        const index = props.guest_list.findIndex(item => item.id === updatedUser.id);
-        if (index !== -1) {
-            props.guest_list[index] = updatedGuest;
-        }
+        await UserApi.refactorUser(updatedUserData.id, updatedUserData);
+        showedUser.value = { ...updatedUserData }; // Обновляем showedUser
     } catch (error) {
         console.error('Ошибка при обновлении данных о юзере:', error);
     }
 };
+
 const parseRoles = (rolesString) => {
     if (!rolesString) return '';
     return rolesString.split(';')
         .map(role => role.trim().replace('ROLE_', ''))
         .join(', ');
 };
+
+watch(() => props.user, (newUser) => {
+    showedUser.value = { ...newUser };
+});
 </script>
 
 <style scoped lang="scss">

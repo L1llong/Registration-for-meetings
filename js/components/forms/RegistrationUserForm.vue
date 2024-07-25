@@ -85,6 +85,9 @@ div.register-container {
     display: flex;
     justify-content: center;
 }
+.register-container div{
+    width: 350px;
+}
 .registration-user-form{
 h2{
     text-align: center;

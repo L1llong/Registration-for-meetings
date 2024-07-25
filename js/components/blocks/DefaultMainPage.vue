@@ -1,7 +1,7 @@
 <template>
     <div class="default-main-page">
         <div class="default-main-page__content">
-            <img src="/js/assets/img/main-page-default.png" alt="Картинка с людьми">
+            <img src="/js/assets/img/main-page-default.svg" alt="Картинка с людьми">
             <div class="content__title">Создайте новое собрание</div>
             <div class="content__subtitle">
                 Добавьте гостей по одному или используйте шаблон,
