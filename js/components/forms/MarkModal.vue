@@ -28,7 +28,7 @@
             <label>
               Дата отпуска:
             </label>
-            <input type="text" ref="dateRangeInput" v-model="participantData.holidayDate"/>
+            <input type="date" v-model="participantData.holidayDate"/>
           </div>
           <div class="assistant__select">
             <div>
@@ -297,28 +297,9 @@
 </template>
 
 <script setup>
-import {ref, defineProps, onMounted} from 'vue';
-import $ from 'jquery';
-import 'daterangepicker/daterangepicker.js';
-import 'daterangepicker/daterangepicker.css';
-import FormatDate from "../../shared/utils/formatDate";
+import {ref, defineProps} from 'vue';
 import MarkApi from "../../shared/api/markApi";
 
-const dateRangeInput = ref(null);
-
-onMounted(() => {
-  $(dateRangeInput.value).daterangepicker({
-    showDropdowns: true, // Показывает выпадающие списки для выбора года и месяца
-    linkedCalendars: false, // Отключает связь между календарями, что позволяет отображать два месяца
-    endDate: props.participantData.holidayDate !== "" ? props.participantData.holidayDate : new Date(),
-  });
-
-  $(dateRangeInput.value).on('apply.daterangepicker', (event, picker) => {
-    props.participantData.holidayDate = picker.endDate.format('MM/DD/YYYY');
-  });
-});
-
-let selectedAssistants = ref([]);
 let showInput = ref(false);
 
 function handleSelectChange(event) {
@@ -351,7 +332,7 @@ const emit = defineEmits(['mark-participant', 'close-markModal']);
 const markAbsence = () => {
     if (nav_active.value === 'holiday' && props.participantData.holidayDate !== '') {
         try {
-            const date = FormatDate.formatForDatabase(props.participantData.holidayDate);
+            const date = props.participantData.holidayDate;
             const markInfo = {
                 participant_id: props.participantData.id,
                 reason: 'Отпуск',
