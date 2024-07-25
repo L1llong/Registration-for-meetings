@@ -92,7 +92,7 @@ class DocumentServ
 
                         'fileReason' => "Присутствует",
                     ];
-                } elseif ($part->getReason() == 'Болен') {
+                } elseif ($part['reason'] == 'Болен') {
                     $data[] = [
                         'firstName' => $firstName,
                         'secondName' => $secondName,
@@ -103,7 +103,7 @@ class DocumentServ
                         'assists' => $part['replacements'],
                         'comment' => $part['comment'],
                     ];
-                } elseif ($part->getReason() == 'Отпуск') {
+                } elseif ($part['reason'] == 'Отпуск') {
                     $data[] = [
                         'firstName' => $firstName,
                         'secondName' => $secondName,
@@ -115,7 +115,7 @@ class DocumentServ
                         'assists' => $part['replacements'],
                         'comment' => $part['comment'],
                     ];
-                } elseif ($part->getReason() == 'Командировка') {
+                } elseif ($part['reason'] == 'Командировка') {
                     $data[] = [
                         'firstName' => $firstName,
                         'secondName' => $secondName,
@@ -127,7 +127,7 @@ class DocumentServ
                         'assists' => $part['replacements'],
                         'comment' => $part['comment'],
                     ];
-                } elseif ($part->getReason() == 'Другое') {
+                } elseif ($part['reason'] == 'Другое') {
                     $temop = $part['comment'];
                     if(stristr($temop,"<w:br/>")) {
                         $temp2 = explode("<w:br/>", $temop);

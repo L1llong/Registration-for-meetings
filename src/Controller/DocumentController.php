@@ -59,7 +59,7 @@ class DocumentController extends AbstractController
         $section->getStyle()->setMarginBottom(Converter::cmToTwip(2)); // bottom margin in twips
         $section->getStyle()->setMarginLeft(Converter::cmToTwip(2)); // left margin in twips
 
-        $fontName = 'Times New Roman';
+        $fontName = 'Times New Roman Cyr';
         //add font and style
         $fontStyle = new \PhpOffice\PhpWord\Style\Font();
         $fontStyle->setSize(12);
@@ -292,7 +292,7 @@ class DocumentController extends AbstractController
             $localFilePdf = $this->getParameter('kernel.project_dir') . '/public/documents/' . $meeting_info['meeting_name'] . ' ' . $datee . ' ' . $time . '.pdf';
 
             $dompdf = new Dompdf();
-            $html = file_get_contents($localFileHTML);
+            $html = file_get_contents('/var/www/bahtiyarov/public/documents/собрание.html');
             $dompdf->loadHtml($html);
             $dompdf->render();
 
@@ -309,7 +309,7 @@ class DocumentController extends AbstractController
         return $this->json("No type");
     }
 
-    #[Route('/document/html/{meeting_id}', name: 'app_document')]
+    #[Route('/document/html/{meeting_id}', name: 'app_document_das')]
     public function generateHTML(int $meeting_id, Request $request, MeetingsServ $meetingsServ, ParticipantServ $participantServ, DocumentServ $documentServ, EntityManagerInterface $em): Response
     {
         $dom = new DOMDocument();
@@ -378,10 +378,17 @@ class DocumentController extends AbstractController
         $html = $dom->createElement('html');
         $body = $dom->createElement('body');
         $body->setAttribute('style', 'align-items: center; padding: 2cm; padding-right: 1.5cm;');
+
+
         $head = $dom->createElement('head');
+        $head -> appendChild($dom->createElement('style',"@font-face {font-family: 'Times New Roman Cyr'; src: url('".$this->getParameter('kernel.project_dir').'/vendor/dompdf/dompdf/lib/fonts/timesnrcyrmt.ttf'."');} td {vertical-align: top; box-sizing: border-box; word-break: break-all;} table{border: none; width: 100%; table-layout: fixed;}"));
+
+
 
         $meta = $dom->createElement('meta');
-        $meta->setAttribute('charset', 'Windows-1251');
+        $meta->setAttribute('charset', 'UTF-8');
+        $meta->setAttribute('http-equiv','"Content-Type"');
+        $meta->setAttribute('content','"text/html"');
 
 
         //Heaader
@@ -397,7 +404,7 @@ class DocumentController extends AbstractController
 
         //DateTime and Place
         $tableDateTimePlace = $dom->createElement('table');
-        $tableDateTimePlace->setAttribute('style', 'width: 100%; border: none;');
+        $tableDateTimePlace->setAttribute('style', 'border: none; width: 100%;');
 
         ///DateTime
         $dateTimePlace_tr = $dom->createElement('tr');
@@ -412,35 +419,31 @@ class DocumentController extends AbstractController
         $dateTime_td->appendChild($dateTime_p);
 
         ///Place
-        $place_td = $dom->createElement('td');
+        $place_td = $dom->createElement('td',$meeting_info['meeting_place']);
         $place_td->setAttribute('style', 'width: 50%; text-align: right; padding-top: 0.35cm; padding-left: 0.18cm; padding-right: 0.18cm;');
-        $place_p = $dom->createElement('p');
-        $place_span = $dom->createElement('span', $meeting_info['meeting_place']);
-        $place_p->appendChild($place_span);
-        $place_td->appendChild($place_p);
 
         $dateTimePlace_tr->appendChild($dateTime_td);
         $dateTimePlace_tr->appendChild($place_td);
         $tableDateTimePlace->appendChild($dateTimePlace_tr);
 
+        //Participant Table
         $participantTable = $dom->createElement('table');
-        $participantTable -> setAttribute('style','text-align: left');
+        $participantTable -> setAttribute('style','border: none; width: 100%; table-layout: fixed;');
 
         $tableHeaderPosition_td = $dom->createElement('td');
-        $tableHeaderPosition_td->setAttribute('style', 'width: 5.2%; padding: 0.18cm;');
-        $tableHeaderPosition_td->appendChild($dom->createElement('p','№ п/п'));
+        $tableHeaderPosition_td->setAttribute('style', 'width: 5.2%;');
+        $tableHeaderPosition_td->appendChild($dom->createElement('span','№'));
+        $tableHeaderPosition_td->appendChild($dom->createElement('br'));
+        $tableHeaderPosition_td->appendChild($dom->createElement('span','п/п'));
 
-        $tableHeaderName_td = $dom->createElement('td');
-        $tableHeaderName_td->setAttribute('style', 'width: 27.8%; padding: 0.18cm;');
-        $tableHeaderName_td->appendChild($dom->createElement('p','Фамилия Имя Отчество'));
+        $tableHeaderName_td = $dom->createElement('td','Фамилия Имя Отчество');
+        $tableHeaderName_td->setAttribute('style', 'width: 27.8%;');
 
-        $tableHeaderPost_td = $dom->createElement('td');
-        $tableHeaderPost_td->setAttribute('style', 'width: 45.8%; padding: 0.18cm;');
-        $tableHeaderPost_td->appendChild($dom->createElement('p','Должность'));
+        $tableHeaderPost_td = $dom->createElement('td','Должность');
+        $tableHeaderPost_td->setAttribute('style', 'width: 45.8%;');
 
-        $tableHeaderComment_td = $dom->createElement('td');
-        $tableHeaderComment_td->setAttribute('style', 'width: 21%; padding: 0.18cm;');
-        $tableHeaderComment_td->appendChild($dom->createElement('p','Примечание'));
+        $tableHeaderComment_td = $dom->createElement('td','Примечание');
+        $tableHeaderComment_td->setAttribute('style', 'width: 5.2%;');
 
         $participantHeader_tr = $dom->createElement('tr');
         $participantHeader_tr -> appendChild($tableHeaderPosition_td);
@@ -448,35 +451,36 @@ class DocumentController extends AbstractController
         $participantHeader_tr -> appendChild($tableHeaderPost_td);
         $participantHeader_tr -> appendChild($tableHeaderComment_td);
 
+
         $participantTable->appendChild($participantHeader_tr);
         $i = 0;
         $prev_group = '';
         foreach ($participant_info as $p_i) {
             $i++;
-            $group_tr = $dom->createElement('tr');
-            $group_tr->setAttribute('style', 'font-weight: bold;');
             if ($p_i['group'] != $prev_group) {
+                $group_tr = $dom->createElement('tr');
                 $prev_group = $p_i['group'];
-                $group_td = $dom->createElement('p');
-                $group_td->setAttribute('style', 'width: 100%; text-align: center; padding: 0.18cm;');
-                $group_td->appendChild($dom->createElement('p', $p_i['group']));
+                $group_td = $dom->createElement('td',$p_i['group']);
+                $group_td->setAttribute('style', 'width: 100%; text-align: center;');
+                $group_td->setAttribute('colspan',4);
                 $group_tr->appendChild($group_td);
+                $group_tr->setAttribute('style', 'width: 100%; text-align: center; font-weight: bold; align-items: center;');
                 $participantTable->appendChild($group_tr);
             }
             $participant_tr = $dom->createElement('tr');
 
             $pos_td = $dom->createElement('td');
-            $pos_td->setAttribute('style', 'width: 5.2%; padding: 0.18cm;');
+            $pos_td->setAttribute('style', 'width: 5.2%;');
             $pos_td->appendChild($dom->createElement('p', $i));
 
             $name_td = $dom->createElement('td');
-            $name_td->setAttribute('style', 'width: 27.8%; padding: 0.18cm;');
+            $name_td->setAttribute('style', 'width: 27.8%;');
 
             $post_td = $dom->createElement('td');
-            $post_td->setAttribute('style', 'width: 45.8%; padding: 0.18cm;');
+            $post_td->setAttribute('style', 'width: 45.8%;');
 
             $comment_td = $dom->createElement('td');
-            $comment_td->setAttribute('style', 'width: 21%; padding: 0.18cm;');
+            $comment_td->setAttribute('style', 'width: 21%;');
 
             if ($p_i['fileReason'] == "Присутствует") {
 
@@ -505,23 +509,35 @@ class DocumentController extends AbstractController
                         $comment_span_2 = $dom->createElement('span',$p_i['comment']);
                         $comment_span_2 ->setAttribute('style','color: red;');
                         $comment_td->appendChild($comment_span_2);
-//                        foreach ($p_i['assists'] as $repl) {
-//                            $parts = explode(' ', $repl['assistant_name']);
-//                            $familia = $parts[0];
-//                            $initials = substr($parts[1], 0, 1) . '.' . substr($parts[2], 0, 1) . '.';
-//
-//                            $result = $familia . ' ' . $initials;
-//                            $cell->addText(', ' . $result . '-зам.', $fontStyleRed);
-//                        }
-//                    } else {
-//                        $i = 0;
-//                        foreach ($p_i['assists'] as $repl) {
-//                            if ($i < 1)
-//                                $cell->addText($result . '-зам.', $fontStyleRed);
-//                            else
-//                                $cell->addText(', ' . $result . '-зам.', $fontStyleRed);
-//
-//                        }
+
+
+                        foreach ($p_i['assists'] as $repl) {
+                            $parts = explode(' ', $repl['assistant_name']);
+                            $familia = $parts[0];
+                            $initials = substr($parts[1], 0, 1) . '.' . substr($parts[2], 0, 1) . '.';
+
+                            $result = $familia . ' ' . $initials;
+                            $assist_span = $dom->createElement('span',', ' . $result . '-зам.');
+                            $assist_span->setAttribute('style','color: red;');
+                            $comment_td->appendChild($assist_span);
+                        }
+                    } else {
+                        $i = 0;
+                        foreach ($p_i['assists'] as $repl) {
+                            if ($i < 1) {
+                                $assist_span = $dom->createElement('span',$result . '-зам.');
+                                $assist_span->setAttribute('style','color: red;');
+                                $comment_td->appendChild($assist_span);
+                            }
+                            else {
+                                $assist_span = $dom->createElement('span',', ' . $result . '-зам.');
+                                $assist_span->setAttribute('style','color: red;');
+                                $comment_td->appendChild($assist_span);
+                            }
+                        }
+
+
+
                     }
                 }
             } else {
@@ -551,6 +567,7 @@ class DocumentController extends AbstractController
             $participant_tr->appendChild($post_td);
             $participant_tr->appendChild($comment_td);
             $participantTable->appendChild($participant_tr);
+            $participantTable->setAttribute('cellpadding','0.18cm');
         }
 
 
@@ -567,15 +584,39 @@ class DocumentController extends AbstractController
         $header_div->appendChild($header_p);
         $body->appendChild($header_div);
         $body->appendChild($tableDateTimePlace);
+        $body->appendChild($dom->createElement('br'));
         $body->appendChild($participantTable);
         $html->appendChild($body);
 
-        $html->setAttribute('style', 'width: 210mm; height: 297mm; font-family: "Times New Roman"; font-size: 12pt;');
+        $html->setAttribute('style', "font-family: 'Times New Roman Cyr'; font-size: 12pt;");
         $dom->appendChild($html);
 
+        $localFileHTML = $this->getParameter('kernel.project_dir').'/public/documents/' . $meeting_info['meeting_name'] . ' ' . $datee . ' ' . $time . '.html';
 
-        file_put_contents($this->getParameter('kernel.project_dir') . '/public/documents/собрание.html', $dom->saveHTML());
-        return $this->json($participant_info);
+        file_put_contents($localFileHTML, $dom->saveHTML());
+
+
+
+        $localFile = $this->getParameter('kernel.project_dir') . '/public/documents/' . $meeting_info['meeting_name'] . ' ' . $datee . ' ' . $time . '.docx';
+        $localFilePdf = $this->getParameter('kernel.project_dir') . '/public/documents/' . $meeting_info['meeting_name'] . ' ' . $datee . ' ' . $time . '.pdf';
+        $localFileHTML = $this->getParameter('kernel.project_dir') . '/public/documents/' . $meeting_info['meeting_name'] . ' ' . $datee . ' ' . $time . '.html';
+
+        $dompdf = new DOMPDF();
+        $options = new Options();
+        $options->setDefaultFont($this->getParameter('kernel.project_dir').'/vendor/dompdf/dompdf/lib/fonts/timesnrcyrmt.ttf');
+        $dompdf->setOptions($options);
+        $htmlFile = file_get_contents($localFileHTML);
+        $dompdf->load_html($htmlFile);
+        $dompdf->setPaper('A4', 'portrait');
+        $dompdf->render();
+        $pdf = $dompdf->output();
+        file_put_contents($localFilePdf,$pdf);
+
+        $response = new Response();
+        $response->headers->set('Content-Type', 'application/pdf');
+        $response->headers->set('Content-Disposition', 'attachment; filename="' . $meeting_info['meeting_name'] . ' ' . $datee . ' ' . $time . ' .pdf"');
+        $response->setContent(file_get_contents($localFilePdf));
+        return $response;
     }
 }
 
@@ -596,7 +637,7 @@ class DocumentController extends AbstractController
 //        $datee = explode(" ", $meeting_info['meeting_datetime'])[0];
 //        $time = explode(" ", $meeting_info['meeting_datetime'])[1];
 //
-//        $fontName = 'Times New Roman';
+//        $fontName = 'Times New Roman Cyr';
 //        //add font and style
 //        $fontStyle = new \PhpOffice\PhpWord\Style\Font();
 //        $fontStyle->setSize(12);
