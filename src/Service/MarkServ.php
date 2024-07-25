@@ -73,6 +73,7 @@ class MarkServ
         $repl = new Replacement();
         $repl -> setParticipant($participant);
         $repl -> setAssistant($assistant);
+        $participant->addReplacement($repl);
         $em->persist($repl);
         $em->flush();
     }

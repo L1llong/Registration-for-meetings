@@ -44,13 +44,24 @@ class MarkController extends AbstractController
         $assistanceRepository = $entityManager -> getRepository(Assistance::class);
         $here_id = $request->query->get('here_id');
 
+
+
+
         if($request->isMethod('POST')){
 
             $data = json_decode($request->getContent(),true);
             $participant_id = $data['participant_id'];
             $participant = $participantRepository->getRowsByColumn('id',$participant_id)[0];
+
+            $participant->setPresent(false);
+            $participant->setReplaced(true);
+            $participant->setReason('');
+            $participant->setCity('');
+            $participant->setDate(null);
+            $participant->setComment('');
+
+
             $participant->setReason($data['reason']);
-            $participant -> setPresent(false);
             if ($data['reason'] == 'Отпуск'){
                 $participant->setDate(DateTime::createFromFormat('d-m', $data['date']));
                 $participant->setComment($data['comment']);
@@ -83,6 +94,9 @@ class MarkController extends AbstractController
                 else
                     $participant->setComment($data['anotherReason']."<w:br/>".$data['comment']);
 
+                foreach ($participant->getReplacements() as $repl){
+                    $participant->removeReplacement();
+                }
                 foreach ($data['assistant'] as $assistant_id) {
                     $markServ->AddNewReplacement($participant_id, $assistant_id, $entityManager);
                     $participant->setReplaced(true);
@@ -90,6 +104,7 @@ class MarkController extends AbstractController
             }
             elseif ($data['isPresent']) {
                 $participant->setPresent(true);
+                $participant->setReplaced(false);
             }
             $entityManager->persist($participant);
             $entityManager->flush();
