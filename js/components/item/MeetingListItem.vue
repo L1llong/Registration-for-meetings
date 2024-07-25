@@ -97,7 +97,7 @@ const props = defineProps({
     }
 });
 
-const emit = defineEmits(['toggleSelect', 'meeting-deleted', 'meeting-rebuild']);
+const emit = defineEmits(['toggleSelect', 'meeting-deleted', 'meeting-rebuild','meeting-stoped']);
 
 const isPopupVisible = ref(false);
 
@@ -112,6 +112,7 @@ const rebuildMeeting = async () => {
     } catch (error) {
         console.error('Ошибка обновления одного:', error);
     }
+    window.location.reload();
 };
 const deleteMeeting = async () => {
     emit('meeting-deleted', props.meeting.id);
@@ -120,14 +121,17 @@ const deleteMeeting = async () => {
     } catch (error) {
         console.error('Ошибка удаления одного:', error);
     }
+    window.location.reload();
+
 };
 const stopMeeting = async () => {
     emit('meeting-stop', props.meeting.id);
     try {
         await MeetingsApi.finishMeeting([props.meeting.id]);
     } catch (error) {
-        console.error('Ошибка удаления одного:', error);
+        console.error('Ошибка остановки:', error);
     }
+    window.location.reload();
 };
 const openMeetingDetails = () => {
     if (!hasQueryParams.value) {

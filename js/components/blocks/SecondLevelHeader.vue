@@ -147,7 +147,6 @@ body {
 }
 
 .active_count {
-    display: none;
 }
 
 .header-sort__icon {

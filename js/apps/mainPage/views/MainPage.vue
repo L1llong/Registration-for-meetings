@@ -9,6 +9,7 @@
                 :meeting-list="meetingsArray"
                 @meeting-deleted="sortMeetingsAfterDeleteAndRebuild"
                 @meeting-rebuild="sortMeetingsAfterDeleteAndRebuild"
+                @meeting-stoped="sortMeetingsAfterDeleteAndRebuild"
                 @all-meetings-deleted="sortMeetingsAfterAllDeleteAndRebuild"
                 @all-meetings-rebuild="sortMeetingsAfterAllDeleteAndRebuild"
             />
@@ -22,6 +23,7 @@ import MeetingMainPage from "../../../components/blocks/MeetingMainPage.vue";
 import DefaultMainPage from "../../../components/blocks/DefaultMainPage.vue";
 import SecondLevelHeader from "../../../components/blocks/SecondLevelHeader.vue";
 import MainLayout from "../../../components/blocks/MainLayout.vue";
+import MeetingsApi from "../../../shared/api/meetingsApi";
 
 const props = defineProps({
     meetings: {

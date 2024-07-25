@@ -38,7 +38,7 @@
             </span>
         </a>
         <a
-            :href="`/document/word`"
+            :href="`/document/word/${meetingId}`"
             class="item-modal-block__link"
             @click.stop
         >
@@ -51,7 +51,7 @@
             </span>
         </a>
         <a
-            :href="`/document/pdf`"
+            :href="`/document/pdf/${meetingId}`"
             class="item-modal-block__link"
             @click.stop
         >

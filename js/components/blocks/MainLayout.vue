@@ -29,6 +29,7 @@ const props = defineProps({
     font-size: 16px;
     margin-left: 20px;
     margin-right: 20px;
+    margin-top: 100px;
     color: black;
     font-weight: bold;
 }

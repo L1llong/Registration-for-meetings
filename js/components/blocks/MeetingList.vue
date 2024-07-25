@@ -76,7 +76,8 @@
                 @toggle-select="toggleSelectItem(meeting.id)"
                 @meeting-deleted="$emit('meetingDeleted', $event)"
                 @meeting-rebuild="$emit('meetingRebuild', $event)"
-            />
+                @meeting-stoped="$emit('meetingStoped', $event)"
+                />
             </tbody>
         </table>
         <h2
@@ -109,7 +110,7 @@ const props = defineProps({
         required: true
     },
 });
-const emit = defineEmits(['allMeetingsDeleted', 'allMeetingsRebuild', 'meetingDeleted', 'meetingRebuild']);
+const emit = defineEmits(['allMeetingsDeleted', 'allMeetingsRebuild', 'meetingDeleted', 'meetingRebuild','meetingStoped']);
 
 const sortByField = ref('');
 const sortOrder = ref('asc');
@@ -125,6 +126,7 @@ const deleteSelected = async () => {
     } catch (error) {
         console.error('Ошибка удаления всех:', error)
     }
+    window.location.reload()
 };
 
 const recoverSelected = async () => {
@@ -136,6 +138,7 @@ const recoverSelected = async () => {
     } catch (error) {
         console.error('Ошибка восстановления всех:', error)
     }
+    window.location.reload()
 };
 
 watchEffect(() => {

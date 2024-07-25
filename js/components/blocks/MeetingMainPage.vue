@@ -8,6 +8,7 @@
             :meetings="filteredGuests"
             @meeting-deleted="$emit('meetingDeleted', $event)"
             @meeting-rebuild="$emit('meetingRebuild', $event)"
+            @meeting-stoped="$emit('meetingStoped', $event)"
             @all-meetings-deleted="$emit('allMeetingsDeleted',$event)"
             @all-meetings-rebuild="$emit('allMeetingsRebuild',$event)"
         />
@@ -25,7 +26,8 @@ const props = defineProps({
         required: true,
     }
 });
-const emit = defineEmits(['allMeetingsDeleted', 'allMeetingsRebuild', 'meetingDeleted', 'meetingRebuild']);
+const today = new Date().toISOString().split('T')[0];
+const emit = defineEmits(['allMeetingsDeleted', 'allMeetingsRebuild', 'meetingDeleted', 'meetingRebuild','meetingStoped']);
 
 const searchQuery = ref('');
 

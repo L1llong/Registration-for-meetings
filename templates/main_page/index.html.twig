@@ -17,6 +17,7 @@
         window.mountMainPage('#app', {
             username: "{{ username }}",
             meetings: data,
+            meetingsCountArray: {{ counts|json_encode|raw }},
         });
     </script>
 {% endblock %}
