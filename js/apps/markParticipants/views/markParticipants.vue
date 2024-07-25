@@ -1,294 +1,250 @@
 <template>
-	<DefaultHeader/>
-	<div class="markParticipants">
-		<div class="markParticipants__header">
-			<h1>
-				Совещание у Раиса Республики Алтынстан
-			</h1>
-			<span>
-                01.07.24
-            </span>
-			<span>
-                08:00
-            </span>
-		</div>
-		<input
-			v-model="searchQuery"
-			type="search"
-			placeholder="Найти по имени"
-			class="input-search"
-		>
-		<div class="markParticipants__content">
-			<div class="markParticipants__content-header">
-                <span
-	                :class="{ 'active': activeTab === 'all' }"
-	                @click="handleClick('all')"
-                >
-                    <h4>
-                        Все
-                    </h4>
-                </span>
-				<span
-					:class="{ 'active': activeTab === 'marked' }"
-					@click="handleClick('marked')"
-				>
-                    <h4>
-                        Отмечены
-                    </h4>
-                </span>
-			</div>
-			<div class="markParticipants__content-body">
-				<div
-					v-for="(participant, index) in displayedParticipants"
-					:key="index + '_' + participant.id"
-					:class="{ 'being-edited': participant.isBeingEdited }"
-					class="content-body__items"
-				>
-					<div
-						class="items__index"
-						@click="openModal(participant, index+1)"
-					>
-						{{ index + 1 + '.' }}
-					</div>
-					<div
-						class="items__name"
-						@click="openModal(participant, index+1)"
-					>
-						{{ participant.name }}
-					</div>
-					<input
-						type="checkbox"
-						:checked="participant.checked"
-						:id="`switch-${participant.id}`"
-						@click="markParticipant(participant)"
-					/>
-					<label :for="`switch-${participant.id}`">
-						Toggle
-					</label>
-				</div>
-			</div>
-		</div>
-	</div>
-	<markModal
-		v-if="isHiddenModal"
-		:participant-name="selectedParticipantName"
-		:participant-index="selectedParticipantIndex"
-		:assistants="assistants"
-		:participantData="participantData"
-		@close-markModal="closeMarkModal"
-		@mark-participant="markParticipantInList"
-	/>
+  <DefaultHeader :username="username"/>
+  <div class="markParticipants">
+    <div class="markParticipants__header">
+      <h1>
+          {{ info.name }}
+      </h1>
+      <span>{{ info.date }}</span>
+      <span>{{ info.time }}</span>
+    </div>
+    <input
+        class="input-search"
+        type="search"
+        placeholder="Найти по имени"
+        v-model="searchQuery"
+    >
+    <div class="markParticipants__content">
+      <div class="markParticipants__content-header">
+        <span
+            :class="{ 'active': activeTab === 'all' }"
+            @click="handleClick('all')"
+        >
+            <h4>Отметить</h4>
+        </span>
+        <span
+            :class="{ 'active': activeTab === 'marked' }"
+            @click="handleClick('marked')"
+        >
+            <h4>Отмечены</h4>
+        </span>
+      </div>
+      <div class="markParticipants__content-body">
+        <div
+            v-for="(participant, index) in displayedParticipants"
+            :key="index + '_' + participant.id"
+            class="content-body__items"
+            :class="{ 'being-edited': markInfo.find(el => el.id === participant.id).isBeingEdited }"
+        >
+          <div class="items__index"
+               @click="openModal(participant, index+1)"
+          >
+            {{ index + 1 + '.' }}
+          </div>
+          <div class="items__name"
+               @click="openModal(participant, index+1)"
+          >
+            {{ participant.name }}
+          </div>
+          <input
+              type="checkbox"
+              :checked="participant.checked"
+              :id="`switch-${participant.id}`"
+              @click="markParticipant(participant)"
+          />
+          <label
+              :for="`switch-${participant.id}`"
+          >
+            Toggle
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+  <MarkModal
+      v-if="isHiddenModal"
+      :participant-name="selectedParticipantName"
+      :participant-index="selectedParticipantIndex"
+      :assistants="assistants"
+      :participantData="participantData"
+      :meeting-id="info.id"
+      @close-markModal="closeMarkModal"
+      @mark-participant="markParticipantInList"
+  />
 </template>
 
 <script setup>
 import DefaultHeader from "../../../components/blocks/DefaultHeader.vue";
 import MarkModal from "../../../components/forms/MarkModal.vue";
-import {ref, onMounted, onUnmounted, computed} from 'vue';
+import { ref, onMounted, onUnmounted, computed, defineProps } from 'vue';
 import io from 'socket.io-client';
+import MarkApi from "../../../shared/api/markApi";
 
 const socket = io('http://localhost:3000');
-const isHiddenModal = ref(false);
-const searchQuery = ref('');
 
-let assistants = ref([]);
+const props = defineProps({
+    username: String,
+    participants: {
+        type: Array,
+        default: () => [],
+    },
+    info: {
+        type: Object,
+        default: () => {},
+    },
+});
+
+let allParticipants = computed(() => {
+    for (let id in props.participants) {
+        props.participants[id].isPresent = props.participants[id].isPresent !== "";
+        props.participants[id].checked = props.participants[id].checked !== "";
+    }
+    return props.participants;
+});
+
+let participants = ref(allParticipants.value.filter(participant => {
+    if (!participant.checked) {
+        return participant;
+    }
+}));
+
+let markedParticipants = ref(allParticipants.value.filter(participant => {
+    if (participant.checked) {
+        return participant;
+    }
+}));
+
+const markInfo = ref(allParticipants.value.map(el => {
+    return {
+        id: el.id,
+        isBeingEdited: false,
+        lastActiveTab: '',
+        tripPlace: ['Москва', 'Санкт-Петербург', 'Альметьевск'].includes(el.city) ? el.city : '',
+        otherCity: ['Москва', 'Санкт-Петербург', 'Альметьевск'].includes(el.city) ? '' : el.city,
+    }
+}));
+
 let activeTab = ref('all');
-let markedParticipants = ref([]);
+const isHiddenModal = ref(false);
 let selectedParticipantName = ref('');
 let selectedParticipantIndex = ref('');
+const searchQuery = ref('');
 let participantData = ref({});
 
 onMounted(() => {
-	socket.on('updateParticipant', (participant) => {
-		const index = participants.value.findIndex(p => p.id === participant.id);
-		if (index !== -1) {
-			if (participant.checked) {
-				markedParticipants.value.unshift({...participant});
-				participants.value.splice(index, 1);
-			} else {
-				participants.value[index] = {...participant};
-			}
-		} else {
-			const markedIndex = markedParticipants.value.findIndex(p => p.id === participant.id);
-			if (markedIndex !== -1) {
-				if (!participant.checked) {
-					participants.value.unshift({...participant});
-					markedParticipants.value.splice(markedIndex, 1);
-				} else {
-					markedParticipants.value[markedIndex] = {...participant};
-				}
-			}
-		}
-	});
+  socket.on('updateParticipant', (participant) => {
+    const index = participants.value.findIndex(p => p.id === participant.id);
+    if (index !== -1) {
+      if (participant.checked) {
+        markedParticipants.value.unshift({ ...participant });
+        participants.value.splice(index, 1);
+      } else {
+        participants.value[index] = { ...participant };
+      }
+    } else {
+      const markedIndex = markedParticipants.value.findIndex(p => p.id === participant.id);
+      if (markedIndex !== -1) {
+        if (!participant.checked) {
+          participants.value.unshift({ ...participant });
+          markedParticipants.value.splice(markedIndex, 1);
+        } else {
+          markedParticipants.value[markedIndex] = { ...participant };
+        }
+      }
+    }
+  });
 });
 
 onUnmounted(() => {
-	socket.disconnect();
+  socket.disconnect();
 });
-
 const markParticipant = (participant) => {
-	participant.checked = !participant.checked;
-	if (participant.checked) {
-		markedParticipants.value.unshift(participant);
-		participants.value.splice(participants.value.indexOf(participant), 1);
-	} else {
-		participants.value.unshift(participant);
-		markedParticipants.value.splice(markedParticipants.value.indexOf(participant), 1);
-		participant.holidayDate = '';
-		participant.selectedAssistants = [];
-		participant.comment = '';
-		participant.tripPlace = '';
-		participant.otherCity = '';
-	}
-	socket.emit('updateParticipant', participant); // Отправляем изменения на сервер
-}
+    participant.checked = !participant.checked;
 
-const markParticipantInList = (participantName) => {
-	const participant = participants.value.find(participant => participant.name === participantName);
-	if (participant) {
-		Object.assign(participant, participantData.value);
-		participants.value.splice(participants.value.indexOf(participant), 1);
-		markedParticipants.value.unshift(participant);
-		participant.checked = true;
-		participant.isBeingEdited = false;
-		socket.emit('updateParticipant', participant);
-	}
-	isHiddenModal.value = false;
-}
+    MarkApi.markPresence({
+        participant_id: participant.id,
+        isPresent: participant.checked,
+        reason: '',
+    }, props.info.id).then(response => {
+        console.log(response);
+    }).catch(error => {
+        console.log(error);
+    });
 
-const openModal = (participant, index) => {
-	participant.isBeingEdited = true;
-	socket.emit('updateParticipant', participant);
-	selectedParticipantName.value = participant.name;
-	selectedParticipantIndex.value = index + '.';
-	assistants.value = participant.assistants;
-	participantData.value = {
-		...participant,
-		comment: participant.comment || '',
-		selectedAssistants: participant.selectedAssistants || [],
-		holidayDate: participant.holidayDate || '',
-		tripPlace: participant.tripPlace || 'Москва',
-		otherCity: participant.otherCity || '',
-	};
-	isHiddenModal.value = true;
+    if (participant.checked) {
+        markedParticipants.value.unshift(participant);
+        participants.value.splice(participants.value.indexOf(participant), 1);
+    } else {
+        participants.value.unshift(participant);
+        markedParticipants.value.splice(markedParticipants.value.indexOf(participant), 1);
+        participant.holidayDate = '';
+        participant.selectedAssistants = [];
+        participant.comment = '';
+        markInfo.value.find(el => el.id === participant.id).tripPlace = '';
+        markInfo.value.find(el => el.id === participant.id).otherCity = '';
+    }
+    socket.emit('updateParticipant', participant); // Отправляем изменения на сервер
 }
 
 const closeMarkModal = () => {
-	const participant = participants.value.find(p => p.name === selectedParticipantName.value);
-	if (!participant) {
-		// Если участник не найден в "ВСЕ", ищем в "ОТМЕЧЕНЫ"
-		const markedParticipant = markedParticipants.value.find(p => p.name === selectedParticipantName.value);
-		if (markedParticipant) {
-			markedParticipant.isBeingEdited = false;
-			socket.emit('updateParticipant', markedParticipant); // Отправляем изменения на сервер
-		}
-	} else {
-		participant.isBeingEdited = false;
-		socket.emit('updateParticipant', participant); // Отправляем изменения на сервер
-	}
-	isHiddenModal.value = false;
+  const participant = participants.value.find(p => p.name === selectedParticipantName.value);
+  if (!participant) {
+    // Если участник не найден в "Отметить", ищем в "Готово"
+    const markedParticipant = markedParticipants.value.find(p => p.name === selectedParticipantName.value);
+    if (markedParticipant) {
+      markInfo.value.find(el => el.id === markedParticipant.id).isBeingEdited = false;
+      socket.emit('updateParticipant', markedParticipant); // Отправляем изменения на сервер
+    }
+  } else {
+    markInfo.value.find(el => el.id === participant.id).isBeingEdited = false;
+    socket.emit('updateParticipant', participant); // Отправляем изменения на сервер
+  }
+  isHiddenModal.value = false;
 }
 
-const handleClick = (tab) => {
-	activeTab.value = tab
+const markParticipantInList = (participantName) => {
+  const participant = participants.value.find(participant => participant.name === participantName);
+  if (participant) {
+    Object.assign(participant, participantData.value);
+    participants.value.splice(participants.value.indexOf(participant), 1);
+    markedParticipants.value.unshift(participant);
+    participant.checked = true;
+    markInfo.value.find(el => el.id === participant.id).isBeingEdited = false;
+    socket.emit('updateParticipant', participant);
+  }
+  isHiddenModal.value = false;
 }
+
+let assistants = ref([]);
+const openModal = (participant, index) => {
+  markInfo.value.find(el => el.id === participant.id).isBeingEdited = true;
+  socket.emit('updateParticipant', participant);
+  selectedParticipantName.value = participant.name;
+  selectedParticipantIndex.value = index + '.';
+  assistants.value = participant.assistants;
+  participantData.value = {
+    ...participant,
+    comment: participant.comment || '',
+    selectedAssistants: participant.selectedAssistants || [],
+    holidayDate: participant.holidayDate || '',
+    tripPlace: markInfo.value.find(el => el.id === participant.id).tripPlace || 'Москва',
+    otherCity: markInfo.value.find(el => el.id === participant.id).otherCity || '',
+  };
+  isHiddenModal.value = true;
+}
+
 
 const displayedParticipants = computed(() => {
-	if (activeTab.value === 'all') {
-		return participants.value.filter(participant => participant.name.toLowerCase().includes(searchQuery.value.toLowerCase()));
-	} else if (activeTab.value === 'marked') {
-		return markedParticipants.value.filter(participant => participant.name.toLowerCase().includes(searchQuery.value.toLowerCase()));
-	}
+  if (activeTab.value === 'all') {
+    return participants.value.filter(participant => participant.name.toLowerCase().includes(searchQuery.value.toLowerCase()));
+  } else if (activeTab.value === 'marked') {
+    return markedParticipants.value.filter(participant => participant.name.toLowerCase().includes(searchQuery.value.toLowerCase()));
+  }
 })
 
-
-let participants = ref([
-	{
-		id: 1,
-		name: 'Смирнов Федор Васильевич',
-		checked: false,
-		isBeingEdited: false,
-		assistants: [
-			{id: 1, name: 'Имя Фамилия 1'},
-			{id: 2, name: 'Имя Фамилия 2'},
-			{id: 3, name: 'Имя Фамилия 3'}
-		],
-		holidayDate: '',
-		selectedAssistants: [],
-		tripPlace: '',
-		otherCity: '',
-		comment: '',
-		lastActiveTab: ''
-	},
-	{
-		id: 2,
-		name: 'Иванов Иван Иванович',
-		checked: false,
-		isBeingEdited: false,
-		assistants: [
-			{id: 1, name: 'Имя Фамилия 4'},
-			{id: 2, name: 'Имя Фамилия 5'},
-			{id: 3, name: 'Имя Фамилия 6'}
-		],
-		holidayDate: '',
-		selectedAssistants: [],
-		tripPlace: '',
-		otherCity: '',
-		comment: '',
-		lastActiveTab: ''
-	},
-	{
-		id: 3,
-		name: 'Петров Петр Петрович',
-		checked: false,
-		isBeingEdited: false,
-		assistants: [
-			{id: 1, name: 'Имя Фамилия 7'},
-			{id: 2, name: 'Имя Фамилия 8'},
-			{id: 3, name: 'Имя Фамилия 9'}
-		],
-		holidayDate: '',
-		selectedAssistants: [],
-		tripPlace: '',
-		otherCity: '',
-		comment: '',
-		lastActiveTab: ''
-	},
-	{
-		id: 4,
-		name: 'Сидоров Сидор Сидорович',
-		checked: false,
-		isBeingEdited: false,
-		assistants: [
-			{id: 1, name: 'Имя Фамилия 10'},
-			{id: 2, name: 'Имя Фамилия 11'},
-			{id: 3, name: 'Имя Фамилия 12'}
-		],
-		holidayDate: '',
-		selectedAssistants: [],
-		otherCity: '',
-		tripPlace: '',
-		comment: '',
-		lastActiveTab: ''
-	},
-	{
-		id: 5,
-		name: 'Кузнецов Кузьма Кузнецович',
-		checked: false,
-		isBeingEdited: false,
-		assistants: [
-			{id: 1, name: 'Имя Фамилия 13'},
-			{id: 2, name: 'Имя Фамилия 14'},
-			{id: 3, name: 'Имя Фамилия 15'}
-		],
-		holidayDate: '',
-		selectedAssistants: [],
-		tripPlace: '',
-		otherCity: '',
-		comment: '',
-		lastActiveTab: 'holiday'
-	},
-]);
-
+const handleClick = (tab) => {
+  activeTab.value = tab;
+}
 </script>
 
 <style lang="scss">

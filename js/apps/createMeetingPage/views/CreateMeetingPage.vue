@@ -76,7 +76,8 @@ const props = defineProps({
     templates: {
         type: Array,
         default: () => []
-    }
+    },
+    csrf_token: String,
 });
 
 const info = ref([
@@ -132,6 +133,7 @@ const sendBasicInfo = () => {
             place: info.value[0].place,
             time: info.value[0].time,
             date: info.value[0].date,
+            csrf_token: props.csrf_token,
         }
     ).then(response => {
         persons.value = response.data.persons;
@@ -154,6 +156,7 @@ const save = () => {
     });
 
     const data = {
+        csrf_token: props.csrf_token,
         meeting_id: meetingId.value,
         name: info.value[0].name,
         place: info.value[0].place,

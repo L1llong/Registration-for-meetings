@@ -4,8 +4,6 @@ namespace App\Controller;
 
 use App\Entity\Meeting;
 use App\Service\MarkServ;
-use App\Service\MeetingsServ;
-use App\Service\ParticipantServ;
 use App\Entity\Assistance;
 use App\Entity\Participant;
 use App\Entity\Replacement;
@@ -29,9 +27,7 @@ use App\Entity\MoneyOperation;
 use App\Service\CategoryService;
 use App\Service\MoneyOperationService;
 use App\Service\LimitService;
-
-
-
+use Symfony\Component\HttpFoundation\Request;
 
 class MarkController extends AbstractController
 {
@@ -44,15 +40,16 @@ class MarkController extends AbstractController
         $assistanceRepository = $entityManager -> getRepository(Assistance::class);
         $here_id = $request->query->get('here_id');
 
-        if($request->isMethod('POST')){
+        if ($request->isMethod('POST')) {
 
             $data = json_decode($request->getContent(), true);
             $participant_id = $data['participant_id'];
             $participant = $participantRepository->getRowsByColumn('id',$participant_id)[0];
             $participant->setReason($data['reason']);
             $participant -> setPresent(false);
-            if ($data['reason'] == 'Отпуск'){
-                $participant->setDate(DateTime::createFromFormat('d-m', $data['date']));
+            if ($data['reason'] == 'Отпуск') {
+                $date = new \DateTime($data['date']);
+                $participant->setDate($date);
                 $participant->setComment($data['comment']);
 
                 foreach ($data['assistant'] as $assistant_id) {
@@ -93,6 +90,7 @@ class MarkController extends AbstractController
             }
             $entityManager->persist($participant);
             $entityManager->flush();
+            return new JsonResponse(['message' => 'Operation completed successfully'], 200);
         }
 
         $data = $markServ -> getParticipantList($here_id, $meeting_id, $entityManager);
@@ -100,21 +98,27 @@ class MarkController extends AbstractController
             return $a['position'] <=> $b['position'];
         });//Сортировка по position - месту в группе
 
+        $user = $this->getUser();
+        if (!$user) {
+            $username = 'No name';
+            //throw $this->createAccessDeniedException('You are not logged in.');
+        } else {
+            $username = $user->getUsername();
+        }
+
         $meeting = $entityManager->getRepository(Meeting::class)->find($meeting_id);
         $basicInfo = [
+            'id' => $meeting_id,
             'name' => $meeting->getName(),
             'date' => $meeting->getDatetime()->format('d-m-Y'),
             'time' => $meeting->getDatetime()->format('H:i'),
             'place' => $meeting->getPlace()
         ];
 
-//        return $this->json([
-//            'data' => $data,
-//            'basicInfo' => $basicInfo,
-//        ]);
         return $this->render('mark/ParticipantList.html.twig', [
             'data' => $data,
             'basicInfo' => $basicInfo,
+            'username' => $username,
         ]);
 
     }
