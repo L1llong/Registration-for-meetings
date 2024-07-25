@@ -150,6 +150,45 @@ const currentTab = computed(() => {
 </script>
 
 <style scoped lang="scss">
+
+@media (max-width: 1031px) {
+
+    .meeting-list-item {
+        text-align: unset !important;
+        display: grid;
+        grid-template-columns: 70% 15% 15% !important;
+        border: #CFCED4 1px solid;
+        border-radius: 10px;
+        padding: 30px 10px !important;
+        background: #F0F0F3;
+        margin-bottom: 80px;
+        max-width: 940px;
+        align-items: center;
+        margin-top: 50px;
+
+        td:nth-child(2) {
+            word-wrap: break-word;
+            white-space: normal;
+            width: 100%;
+        }
+
+        td:nth-child(4),
+        td:nth-child(5) {
+            font-size: 32px;
+            height: fit-content;
+            width: fit-content;
+            margin: auto;
+        }
+
+        td:nth-child(1),
+        td:nth-child(3),
+        td:nth-child(6),
+        td:nth-child(7) {
+            display: none;
+        }
+    }
+}
+
 .meeting-list-item {
     position: relative;
     cursor: pointer;

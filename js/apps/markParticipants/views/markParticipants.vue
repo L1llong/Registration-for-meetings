@@ -346,7 +346,6 @@ let participants = ref([
     margin-bottom: 20px;
 }
 
-
 .markParticipants__content {
     overflow-y: auto;
     border-radius: 10px;

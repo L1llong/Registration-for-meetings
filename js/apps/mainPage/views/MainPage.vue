@@ -1,5 +1,6 @@
 <template>
     <MainLayout :username="username">
+        <h1 style="display: none">Запланированные собрания</h1>
         <div class="main-page">
             <SecondLevelHeader :countArray="meetingsCountArray"/>
             <DefaultMainPage v-if="defaultShow"/>
@@ -52,6 +53,20 @@ const defaultShow = computed(() =>
 
 <style lang="scss" scoped>
 @import "../../../assets/styles/reset.css";
+
+@media (max-width: 1031px) {
+
+    h1 {
+        display: block !important;
+        font-size: 60px !important;
+        text-align: center;
+    }
+
+    .main-page {
+        font-size: xxx-large !important;
+    }
+
+}
 
 .main-page {
     margin-bottom: 32px;
