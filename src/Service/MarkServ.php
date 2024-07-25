@@ -101,7 +101,7 @@ class MarkServ
                 'isPresent' => $part->isPresent(),
                 'reason' => $reason,
                 'assistants' => $this -> giveMeAssistans($part -> getPerson() -> getId(), $assistanceRepository),
-                'holidayDate' => $part->getDate() ? $part->getDate() : null,
+                'holidayDate' => $part->getDate() ? $part->getDate()->format('MM/DD/YYYY') : null,
                 'selectedAssistants' => $this->takeReplacements($em,$part),
                 'city' => $part -> getCity() ? $part->getCity() : null,
                 'comment' => $part -> getComment() ? $part->getComment() : null,
