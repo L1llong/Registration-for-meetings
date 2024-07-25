@@ -296,7 +296,7 @@ let participants = ref([
 
 @media (max-width: 1031px) {
 	.markParticipants {
-		width: 100%;
+		width: 100% !important;
 		font-size: 25px;
 		margin: unset !important;
 	}
