@@ -14,9 +14,8 @@
             },
             {% endfor %}
         ];
-        console.log(data)
         window.mountMainPage('#app', {
-            username: 'Test Name',
+            username: "{{ username }}",
             meetings: data,
         });
     </script>

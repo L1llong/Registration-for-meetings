@@ -3,7 +3,10 @@
         @click.stop="$emit('meetingDeleted')"
         class="delete_button"
     >
-        <img src="/js/assets/img/delete.png" alt="Редактировать">
+        <img
+            src="/js/assets/img/delete.png"
+            alt="Удалить"
+        >
     </button>
 </template>
 
@@ -17,6 +20,7 @@
     background-color: transparent;
     color: red;
     display: block;
+
     img {
         height: 20px;
         width: 20px;

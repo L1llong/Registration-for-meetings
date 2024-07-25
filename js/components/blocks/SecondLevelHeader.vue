@@ -2,36 +2,25 @@
     <div class="second-header">
         <div class="second-header__navbar">
             <ul class="header-list">
-                <li class="header-list__item" :class="{ active: isActive('/main_page') }">
-                    <div class="list__item-content ">
-                        <a href="/main_page" class="content__link" >Запланированные</a>
-                    </div>
-                    <div :class="{ active_count: isActive('/main_page') }" class="list__item-content-count">
-                        4
-                    </div>
-                </li>
-                <li class="header-list__item" :class="{ active: isActive('/main_page?tab=drafts') }">
+                <li
+                    v-for="item in headerItems"
+                    :key="item.path"
+                    :class="{ active: isActive(item.path) }"
+                    class="header-list__item"
+                >
                     <div class="list__item-content">
-                        <a href="/main_page?tab=drafts" class="content__link" >Черновики</a>
+                        <a
+                            :href="item.path"
+                            class="content__link"
+                        >
+                            {{ item.label }}
+                        </a>
                     </div>
-                    <div :class="{ active_count: isActive('/main_page?tab=drafts') }" class="list__item-content-count">
-                        4
-                    </div>
-                </li>
-                <li class="header-list__item" :class="{ active: isActive('/main_page?tab=basket') }">
-                    <div class="list__item-content">
-                        <a href="/main_page?tab=basket" class="content__link" >Корзина</a>
-                    </div>
-                    <div :class="{ active_count: isActive('/main_page?tab=basket') }" class="list__item-content-count">
-                        4
-                    </div>
-                </li>
-                <li class="header-list__item" :class="{ active: isActive('/main_page?tab=completed') }">
-                    <div class="list__item-content">
-                        <a href="/main_page?tab=completed" class="content__link" >Завершенные</a>
-                    </div>
-                    <div :class="{ active_count: isActive('/main_page?tab=completed') }" class="list__item-content-count">
-                        4
+                    <div
+                        :class="{ active_count: isActive(item.path) }"
+                        class="list__item-content-count"
+                    >
+                        {{ item.count }}
                     </div>
                 </li>
             </ul>
@@ -40,8 +29,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import {ref, onMounted} from 'vue';
 
+const props = defineProps({
+    countArray: {
+        type: Array,
+        default: () => []
+    }
+});
 const currentPath = ref(window.location.pathname + window.location.search);
 
 const isActive = (path) => {
@@ -53,9 +48,27 @@ onMounted(() => {
         currentPath.value = window.location.pathname + window.location.search;
     });
 });
+
+const headerItems = [
+    {path: '/main_page', label: 'Запланированные', count: props.countArray[0]},
+    {path: '/main_page?tab=drafts', label: 'Черновики', count: props.countArray[1]},
+    {path: '/main_page?tab=basket', label: 'Корзина', count: props.countArray[2]},
+    {path: '/main_page?tab=completed', label: 'Завершенные', count: props.countArray[3]}
+];
 </script>
 
 <style lang="scss">
+
+@media (max-width: 1031px) {
+
+  .second-header {
+    display: none !important;
+  }
+  .input-container__btn {
+    display: none !important;
+  }
+}
+
 body {
     font-family: 'Inter', sans-serif;
     font-size: 24px;
@@ -69,7 +82,7 @@ body {
     font-size: 24px;
     width: 80%;
     justify-content: center;
-    gap:40px;
+    gap: 40px;
 }
 
 .header-list__item {
@@ -98,7 +111,8 @@ body {
 
 .active {
     background-color: #9A41FE;
-    a{
+
+    a {
         color: white;
     }
 
@@ -120,15 +134,18 @@ body {
     align-items: center;
     position: relative;
 }
-.sort-block{
+
+.sort-block {
     position: relative;
 }
-.sorted{
+
+.sorted {
     position: absolute;
-    top:20px;
-    left:10px;
+    top: 20px;
+    left: 10px;
     list-style-type: none;
 }
+
 .active_count {
     display: none;
 }

@@ -1,25 +1,95 @@
 <template>
     <div
-        @click.stop="togglePopup"
         v-if="isVisible"
         class="item-modal-block"
     >
-        <a :href="`/edit?id=${meetingId}`" class="item-modal-block__link" @click.stop>
-            <img src="/js/assets/img/pen.svg" alt="Редактировать">
-            <span>Редактировать</span>
+        <div class="item-modal-block__close">
+            <img
+                src="/js/assets/img/exit.png"
+                alt=""
+                class="item-modal-block__close-img"
+                @click.stop="togglePopup"
+            >
+        </div>
+        <a
+            :href="`/edit_meeting_${meetingId}`"
+            class="item-modal-block__link"
+            @click.stop
+        >
+            <img
+                src="/js/assets/img/modal-edit.svg"
+                alt="Редакт"
+            >
+            <span>
+                Редактировать
+            </span>
         </a>
-        <a :href="`/mark?id=${meetingId}`" class="item-modal-block__link" @click.stop>
-            <img src="/js/assets/img/check-mark.svg" alt="Отметить">
-            <span>Отметить гостей</span>
+        <a
+            :href="`/main_page/meeting_${meetingId}`"
+            class="item-modal-block__link"
+            @click.stop
+        >
+            <img
+                src="/js/assets/img/meeting-info.svg"
+                alt="Просмотр"
+            >
+            <span>
+                О собрании
+            </span>
         </a>
-        <a href="#" class="item-modal-block__link" @click.stop>
-            <img src="/js/assets/img/printer.svg" alt="Печать">
-            <span>Распечатать</span>
+        <a
+            :href="`/document/word`"
+            class="item-modal-block__link"
+            @click.stop
+        >
+            <img
+                src="/js/assets/img/word.svg"
+                alt="Сохранить"
+            >
+            <span>
+                Сохранить Word
+            </span>
         </a>
-        <a href="#" class="item-modal-block__link" @click.prevent.stop="deleteMeeting">
-            <img src="/js/assets/img/delete-black.svg" alt="Удалить">
-            <span>Удалить</span>
+        <a
+            :href="`/document/pdf`"
+            class="item-modal-block__link"
+            @click.stop
+        >
+            <img
+                src="/js/assets/img/pdf.svg"
+                alt="Сохранить"
+            >
+            <span>
+                Сохранить PDF
+            </span>
         </a>
+        <a
+            href="#"
+            class="item-modal-block__link"
+            @click.stop="stopMeeting"
+        >
+            <img
+                src="/js/assets/img/meeting-end.svg"
+                alt="Завершить"
+            >
+            <span>
+                Завершить
+            </span>
+        </a>
+        <a
+            href="#"
+            class="item-modal-block__link"
+            @click.stop="deleteMeeting"
+        >
+            <img
+                src="/js/assets/img/modal-delete.svg"
+                alt="Удалить"
+            >
+            <span>
+                Удалить
+            </span>
+        </a>
+
     </div>
 </template>
 
@@ -35,10 +105,16 @@ const props = defineProps({
     }
 });
 
-const emit = defineEmits(['delete-meeting']);
+const emit = defineEmits(['deleteMeeting', 'stopMeeting']);
 
 const deleteMeeting = () => {
-    emit('delete-meeting');
+    emit('deleteMeeting');
+};
+const stopMeeting = () => {
+    emit('stopMeeting');
+};
+const togglePopup = () => {
+    emit('togglePopup');
 };
 </script>
 
@@ -51,7 +127,7 @@ const deleteMeeting = () => {
     border: 1px solid #ccc;
     border-radius: 5px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-    padding: 10px;
+    padding: 15px;
     z-index: 1000;
 
     a {
@@ -65,6 +141,17 @@ const deleteMeeting = () => {
         &:hover {
             background-color: #f0f0f0;
         }
+    }
+}
+
+.item-modal-block__close {
+    position: relative;
+
+    .item-modal-block__close-img {
+        position: absolute;
+        top: -10px;
+        right: -10px;
+        cursor: pointer;
     }
 }
 </style>

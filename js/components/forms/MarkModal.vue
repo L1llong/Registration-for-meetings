@@ -1,382 +1,590 @@
 <template>
-    <div class="markModal">
-        <div class="markModal__container">
-            <div class="markModal__header">
-                <hr @click="$emit('close-markModal')">
-                <h1>
-                    {{ participantIndex }}
-                    {{ participantName }}
-                </h1>
-            </div>
-            <div class="markModal__nav">
+	<div class="markModal">
+		<div class="markModal__container">
+			<div class="markModal__header">
+				<hr @click="$emit('close-markModal')">
+				<h1>
+					{{ participantIndex }}
+					{{ participantName }}
+				</h1>
+			</div>
+			<div class="markModal__nav">
                 <span
-                    v-for="(item, index) in nav_items"
-                    :key="nav_items[index].id"
-                    :class="{ 'active': nav_active === item.value }"
-                    @click="nav_active = item.value"
+	                v-for="(item, index) in nav_items"
+	                :key="nav_items[index].id"
+	                :class="{ 'active': nav_active === item.value }"
+	                @click="nav_active = item.value"
                 >
                     {{ item.name }}
                 </span>
-            </div>
-            <div class="markModal__body">
-                <div
-                    v-if="nav_active === 'holiday'"
-                    class="markModal__body-holiday"
-                    :key="'holiday'"
-                >
-                    <div class="holiday__date">
-                        <label>
-                            Конец отпуска:
-                        </label>
-                        <input type="date">
-                    </div>
-                    <div class="assistant__select">
-                        <div>
-                            <div
-                                class="assistant__select-row"
-                                @click="toggleAssistant"
-                            >
-                                Все заместители
-                                <img src="/js/assets/img/Vector.svg">
-                            </div>
-                            <div v-if="selectIsHidden">
-                                <div
-                                    v-for="(assistant, index) in assistants"
-                                    :key="index"
-                                    class="select-row__item"
-                                >
-                                    <input
-                                        type="checkbox"
-                                        :id="assistant.name"
-                                        :value="assistant.name"
-                                        v-model="selectedAssistants">
-                                    <label :for="assistant.name">
-                                        {{ assistant.name }}
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <BottomBlock/>
-                </div>
-                <div
-                    v-if="nav_active === 'trip'"
-                    class="markModal__body-trip"
-                    key="trip"
-                >
-                    <div class="trip-place">
+			</div>
+			<div class="markModal__body">
+				<div
+					v-show="nav_active === 'holiday'"
+					:key="'holiday'"
+					class="markModal__body-holiday"
+				>
+					<div class="holiday__date">
+						<label>
+							Дата отпуска:
+						</label>
+						<input
+							v-model="participantData.holidayDate"
+							type="text"
+							ref="dateRangeInput"
+						/>
+					</div>
+					<div class="assistant__select">
+						<div>
+							<div
+								class="assistant__select-row"
+								@click="toggleAssistant"
+							>
+								Все заместители
+								<img
+									src="/js/assets/img/Vector.svg"
+									alt=""
+								>
+							</div>
+							<div v-if="selectIsHidden">
+								<div
+									v-for="(assistant, index) in assistants"
+									:key="index"
+									class="select-row__item"
+								>
+									<input
+										v-model="participantData.selectedAssistants"
+										type="checkbox"
+										:id="assistant.name"
+										:value="assistant.name"
+									>
+									<label :for="assistant.name">
+										{{ assistant.name }}
+									</label>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="comment">
+                        <span>
+                            Комментарий:
+                        </span>
+						<input
+							v-model="participantData.comment"
+							type="text"
+							placeholder="Введите комментарий"
+							class="input input-comment"
+						>
+					</div>
+					<br>
+					<button
+						class="mark-btn"
+						@click="$emit('mark-participant', participantName) ;$emit('close-markModal')"
+					>
+						Отметить
+					</button>
+				</div>
+				<div
+					v-show="nav_active === 'trip'"
+					:key="'trip'"
+					class="markModal__body-trip"
+				>
+					<div class="trip-place">
                         <span>
                             Место командировки:
                         </span>
-                        <form action="select1.php" method="post">
-                            <p>
-                                <select
-                                    size="1"
-                                    @change="handleSelectChange($event)"
-                                >
-                                    <option value="Чебурашка">
-                                        Москва
-                                    </option>
-                                    <option value="Крокодил Гена">
-                                        Альметьевск
-                                    </option>
-                                    <option value="Шапокляк">
-                                        Санкт-Петербург
-                                    </option>
-                                    <option
-                                        value="Крыса Лариса"
-                                    >
-                                        Нет варианта
-                                    </option>
-                                </select>
-                            </p>
-                        </form>
-                    </div>
-                    <input
-                        v-if="showInput"
-                        type="text"
-                        placeholder="Введите город"
-                        style="margin-bottom: 100px;"
-                        class="input input-comment"
-                    >
-                    <div class="assistant__select">
-                        <div>
-                            <div
-                                class="assistant__select-row"
-                                @click="toggleAssistant"
-                            >
-                                Все заместители
-                                <img src="/js/assets/img/Vector.svg">
-                            </div>
-                            <div v-if="selectIsHidden">
-                                <div
-                                    v-for="(assistant, index) in assistants"
-                                    :key="index"
-                                    class="select-row__item"
-                                >
-                                    <input
-                                        type="checkbox"
-                                        :id="assistant.name"
-                                        :value="assistant.name"
-                                        v-model="selectedAssistants">
-                                    <label :for="assistant.name">
-                                        {{ assistant.name }}
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <BottomBlock/>
-                </div>
-                <div
-                    v-if="nav_active === 'illness'"
-                    class="markModal__body-illness"
-                    :key="'illness'"
-                >
-                    <div class="assistant__select">
-                        <div>
-                            <div
-                                class="assistant__select-row"
-                                @click="toggleAssistant"
-                            >
-                                Все заместители
-                                <img src="/js/assets/img/Vector.svg">
-                            </div>
-                            <div v-if="selectIsHidden">
-                                <div
-                                    v-for="(assistant, index) in assistants"
-                                    :key="index"
-                                    class="select-row__item"
-                                >
-                                    <input
-                                        type="checkbox"
-                                        :id="assistant.name"
-                                        :value="assistant.name"
-                                        v-model="selectedAssistants">
-                                    <label :for="assistant.name">
-                                        {{ assistant.name }}
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <BottomBlock/>
-                </div>
-                <div
-                    v-if="nav_active === 'other'"
-                    class="markModal__body-other"
-                    :key="'other'"
-                >
-
-                    <div class="comment">
+						<form action="" method="post">
+							<p>
+								<select
+									size="1"
+									@change="handleSelectChange($event)"
+									v-model="participantData.tripPlace"
+								>
+									<option value="Москва">
+										Москва
+									</option>
+									<option value="Альметьевск">
+										Альметьевск
+									</option>
+									<option value="Санкт-Петербург">
+										Санкт-Петербург
+									</option>
+									<option
+										value="Нет варианта"
+									>
+										Нет варианта
+									</option>
+								</select>
+							</p>
+						</form>
+					</div>
+					<input
+						v-show="showInput"
+						v-model="participantData.otherCity"
+						type="text"
+						placeholder="Введите город"
+						class="input input-comment"
+					>
+					<div class="assistant__select">
+						<div>
+							<div
+								class="assistant__select-row"
+								@click="toggleAssistant"
+							>
+								Все заместители
+								<img
+									src="/js/assets/img/Vector.svg"
+									alt=""
+								>
+							</div>
+							<div v-if="selectIsHidden">
+								<div
+									v-for="(assistant, index) in assistants"
+									:key="index"
+									class="select-row__item"
+								>
+									<input
+										v-model="participantData.selectedAssistants"
+										type="checkbox"
+										:id="assistant.name"
+										:value="assistant.name"
+									>
+									<label :for="assistant.name">
+										{{ assistant.name }}
+									</label>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="comment">
+                        <span>
+                            Комментарий:
+                        </span>
+						<input
+							v-model="participantData.comment"
+							type="text"
+							placeholder="Введите комментарий"
+							class="input input-comment"
+						>
+					</div>
+					<br>
+					<button
+						class="mark-btn"
+						@click="$emit('mark-participant', participantName) ;$emit('close-markModal')"
+					>
+						Отметить
+					</button>
+				</div>
+				<div
+					v-show="nav_active === 'illness'"
+					class="markModal__body-illness"
+					:key="'illness'"
+				>
+					<div class="assistant__select">
+						<div>
+							<div
+								class="assistant__select-row"
+								@click="toggleAssistant"
+							>
+								Все заместители
+								<img
+									src="/js/assets/img/Vector.svg"
+									alt=""
+								>
+							</div>
+							<div v-if="selectIsHidden">
+								<div
+									v-for="(assistant, index) in assistants"
+									:key="index"
+									class="select-row__item"
+								>
+									<input
+										v-model="participantData.selectedAssistants"
+										type="checkbox"
+										:id="assistant.name"
+										:value="assistant.name"
+									>
+									<label :for="assistant.name">
+										{{ assistant.name }}
+									</label>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="comment">
+                        <span>
+                            Комментарий:
+                        </span>
+						<input
+							v-model="participantData.comment"
+							type="text"
+							placeholder="Введите комментарий"
+							class="input input-comment"
+						>
+					</div>
+					<br>
+					<button
+						class="mark-btn"
+						@click="$emit('mark-participant', participantName) ;$emit('close-markModal')"
+					>
+						Отметить
+					</button>
+				</div>
+				<div
+					v-show="nav_active === 'other'"
+					class="markModal__body-other"
+					:key="'other'"
+				>
+					<div class="comment">
                         <span>
                             Согласовано с...
                         </span>
-                        <input
-                            type="text"
-                            placeholder="Введите комментарий"
-                            class="input input-comment"
-                        >
-                    </div>
-                    <br>
-                    <button class="mark-btn">
-                        Отметить
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
+						<input
+							v-model="participantData.comment"
+							type="text"
+							placeholder="Введите комментарий"
+							class="input input-comment"
+						>
+					</div>
+					<br>
+					<button
+						class="mark-btn"
+						@click="$emit('mark-participant', participantName) ;$emit('close-markModal')"
+					>
+						Отметить
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
 </template>
 
 <script setup>
-import {ref, defineProps} from 'vue';
-import BottomBlock from "../item/BottomBlock.vue";
+import {ref, defineProps, onMounted} from 'vue';
+import $ from 'jquery';
+import 'daterangepicker/daterangepicker.js';
+import 'daterangepicker/daterangepicker.css';
 
+const dateRangeInput = ref(null);
+let selectedAssistants = ref([]);
 let showInput = ref(false);
+let nav_active = ref('holiday');
+let nav_items = ref([
+	{id: 1, value: 'holiday', name: 'Отпуск'},
+	{id: 2, value: 'trip', name: 'Командировка'},
+	{id: 3, value: 'illness', name: 'Болезнь'},
+	{id: 4, value: 'other', name: 'Другое'},
+])
+
+const props = defineProps({
+	participantIndex: String,
+	participantName: String,
+	participants: Array,
+	assistants: Array,
+	participantData: Object
+});
+
+onMounted(() => {
+	$(dateRangeInput.value).daterangepicker({
+		showDropdowns: true, // Показывает выпадающие списки для выбора года и месяца
+		linkedCalendars: false, // Отключает связь между календарями, что позволяет отображать два месяца
+	});
+
+	$(dateRangeInput.value).on('apply.daterangepicker', (event, picker) => {
+		props.participantData.holidayDate = picker.startDate.format('MM/DD/YYYY') + ' - ' + picker.endDate.format('MM/DD/YYYY');
+	});
+});
 
 function handleSelectChange(event) {
-    if (event.target.value === 'Крыса Лариса') {
-        showInput.value = true;
-    } else {
-        showInput.value = false;
-    }
+	showInput.value = event.target.value === 'Нет варианта';
 }
 
 let selectIsHidden = ref(true);
 const toggleAssistant = () => {
-    selectIsHidden.value = !selectIsHidden.value;
+	selectIsHidden.value = !selectIsHidden.value;
 }
-const props = defineProps({
-    participantIndex: String,
-    participantName: String,
-});
 
-let nav_active = ref('holiday');
-let nav_items = ref([
-    {id: 1, value: 'holiday', name: 'Отпуск'},
-    {id: 2, value: 'trip', name: 'Командировка'},
-    {id: 3, value: 'illness', name: 'Болезнь'},
-    {id: 4, value: 'other', name: 'Другое'},
-])
-
-let assistants = ref([
-    {name: 'Имя Фамилия 1'},
-    {name: 'Имя Фамилия 2'},
-    {name: 'Имя Фамилия 3'},
-])
-
-let selectedAssistants = ref([])
 </script>
 
 <style lang="scss">
 @media (max-width: 1031px) {
-    h1 {
-        font-size: 60px !important;
-    }
+	.daterangepicker {
+		width: 100% !important; // Ширина календаря 100%
+		height: 100% !important; // Высота календаря 100%
+		position: fixed; // Фиксированное позиционирование для заполнения всего экрана
+		top: 0 !important;
+		left: 0 !important;
+		overflow: auto; // Добавляем прокрутку, если содержимое больше экрана
+	}
 
-    span {
-        display: block;
-        padding: 5px 10px !important
-    }
+	.daterangepicker .drp-calendar {
+		width: 100% !important; // Ширина календарей 100%
+		float: none !important; // Убираем float, чтобы календари были друг под другом
+	}
 
-    .markModal__body {
-        font-size: xxx-large !important;
-        margin-top: 100px !important;
+	.daterangepicker .calendar-table {
+		width: 100% !important; // Ширина таблицы календаря 100%
+		height: auto !important; // Высота таблицы календаря автоматически подстраивается
+	}
 
-        input {
-            border: 1px solid;
-            border-radius: 10px;
-            padding: 20px;
-        }
+	.daterangepicker .calendar-table th,
+	.daterangepicker .calendar-table td {
+		padding: 45px; // Увеличенный отступ для ячеек календаря
+		font-size: 40px !important;
+	}
 
-        .input-comment {
-            width: 95%;
-            margin-top: 20px;
-            height: 100px;
+	.daterangepicker .month {
+		font-size: 50px; // Увеличенный размер шрифта для заголовков месяцев
+	}
 
-        }
+	.daterangepicker select.monthselect, .daterangepicker select.yearselect {
+		font-size: 50px; // Увеличенный размер шрифта для выпадающих списков месяцев и годов
+	}
 
-        .mark-btn {
-            width: 100% !important;
-            font-size: unset !important;
-            margin: 100px 0 !important;
-            height: 100px;
-        }
+	.drp-selected {
+		display: none !important;
+	}
 
-        select {
-            border: 1px solid;
-            border-radius: 10px;
-            padding: 10px;
-        }
-    }
+	.daterangepicker .calendar-table .next span, .daterangepicker .calendar-table .prev span {
+		border-width: 0 5px 5px 0;
+	}
 
-    .markModal__body-holiday {
+	.daterangepicker .drp-buttons .btn {
+		margin-left: 30px;
+		font-size: 52px;
+		font-weight: bold;
+		width: 250px;
+		height: 100px;
+	}
 
-        .holiday__date {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+	.daterangepicker.show-calendar .drp-buttons {
+		display: flex;
+		justify-content: center;
+		margin-top: 50px;
+	}
+
+	h1 {
+		font-size: 60px !important;
+	}
+
+	span {
+		display: block;
+		padding: 5px 10px !important
+	}
+
+	.markModal {
+		top: unset !important;
+		left: unset !important;
+		bottom: 0 !important;
+		background-color: rgba(0, 0, 0, 0.5);
+	}
+
+	.markModal__container {
+		width: 100% !important;
+		height: unset !important;
+	}
+
+	.markModal__nav {
+		padding: 20px 0 !important;
+	}
+
+	.markModal__body {
+		font-size: xxx-large !important;
+		margin-top: 100px !important;
+
+		input {
+			border: 1px solid;
+			border-radius: 10px;
+			padding: 20px;
+		}
+
+		.input-comment {
+			width: 95% !important;
+			margin-top: 20px;
+			height: 100px;
+			margin-bottom: 100px;
+		}
+
+		.mark-btn {
+			width: 100% !important;
+			font-size: unset !important;
+			margin: 0 0 100px 0 !important;
+			height: 100px;
+		}
+
+		select {
+			border: 1px solid;
+			border-radius: 10px;
+			padding: 10px;
+		}
+	}
 
 
-    }
+	.holiday__date {
+		input {
+			width: unset !important;
+		}
+	}
 
-    .markModal__body-trip {
-        span {
-            padding: unset !important;
-        }
+	.assistant__select {
+		margin-top: 100px !important;
 
-        .trip-place {
-            display: flex;
-            text-align: left;
-            align-items: flex-start;
-        }
-    }
+		.assistant__select-row {
+			img {
+				width: 40px !important;
+				margin-left: 15px !important;
+			}
+		}
 
-    .markModal__body-illness {
-        .assistant__select {
-            margin-top: unset !important;
-        }
-    }
+		.select-row__item {
+			margin-top: 50px !important;
+		}
+	}
+
+
+
+
+	.markModal__body-illness {
+		.assistant__select {
+			margin-top: unset !important;
+		}
+	}
+
+	input[type=checkbox] {
+		width: 50px !important;
+		height: 50px !important;
+	}
+
+	.comment {
+		margin-top: 100px !important;
+		display: block !important;
+		justify-content: unset !important;
+		align-items: unset !important;
+	}
 }
 
 .comment {
-    margin-top: 100px;
+	margin-top: 20px;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+
+	span {
+		padding: unset !important;
+	}
+
+	input {
+		width: 400px;
+	}
 }
 
 .assistant__select {
-    display: inline-block;
-    border: 1px solid #dddddd !important;
-    border-radius: 10px;
-    margin-top: 100px;
+	display: inline-block;
+	border: 1px solid #dddddd !important;
+	border-radius: 10px;
+	margin-top: 20px;
 
-    div {
-        img {
-            width: 40px;
-            margin-left: 15px;
-        }
-    }
+	.assistant__select-row {
+		display: flex;
+		align-items: center;
 
-    .assistant__select-row {
-        display: flex;
-        align-items: center;
-    }
+		img {
+			width: 18px;
+			margin-left: 10px;
+		}
+	}
 
-    .select-row__item {
-        margin-top: 50px;
-        display: flex;
-        align-items: center;
-        gap: 20px;
-    }
+	.select-row__item {
+		margin-top: 20px;
+		display: flex;
+		align-items: center;
+		gap: 20px;
+	}
 }
 
 .markModal {
-    position: fixed;
-    bottom: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.5);
-    display: flex;
-    align-items: flex-end;
+	position: fixed;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	background-color: rgba(0, 0, 0, 0.5);
+	display: flex;
+	justify-content: center;
+	align-items: flex-end;
 }
 
 .markModal__container {
-    background-color: #ffffff;
-    border: 1px solid #ccc;
-    border-radius: 20px;
-    width: 100%;
+	background-color: #ffffff;
+	border: 1px solid #ccc;
+	border-radius: 20px;
+	width: 50%;
+	position: relative;
 }
 
 .markModal__header {
-    display: grid;
-    justify-content: center;
-    border-bottom: 1px solid #888888;
+	display: grid;
+	justify-content: center;
+	border-bottom: 1px solid #888888;
 }
 
 .markModal__nav {
-    display: flex;
-    justify-content: center;
-    margin-top: 20px;
-    padding: 20px 0;
-    border-bottom: 1px solid #888888;
+	display: flex;
+	justify-content: center;
+	border-bottom: 1px solid #888888;
 }
 
 .markModal__body {
-    margin-top: 50px;
-    padding: 0 50px;
-    font-size: xx-large;
+	margin-top: 30px;
+	padding: 0 50px;
+}
+
+.markModal__body-holiday {
+	.holiday__date {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		input {
+			width: 400px;
+		}
+	}
+}
+
+.markModal__body-trip {
+	span {
+		padding: unset !important;
+	}
+
+	.trip-place {
+		display: flex;
+		text-align: left;
+		justify-content: space-between;
+		align-items: center;
+	}
+
+}
+
+.input-comment {
+	width: 100% ;
 }
 
 hr {
-    width: 10%;
-    border-width: thick;
-    border-color: #dddddd;
+	width: 10%;
+	border-width: thick;
+	border-color: #dddddd;
 }
 
 input[type=checkbox] {
-    width: 50px;
-    height: 50px;
+	width: 20px;
+	height: 20px;
 }
 
+span {
+	font-size: unset !important;
+}
+
+.mark-btn {
+	width: 100%;
+	margin: 20px 0;
+}
 
 </style>

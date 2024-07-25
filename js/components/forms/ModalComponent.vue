@@ -13,10 +13,10 @@
                     >
                 </div>
                 <input
-                    class="search"
-                    type="search"
                     v-model="searchQuery"
+                    type="search"
                     placeholder="Найти по имени"
+                    class="search"
                 >
                 <table>
                     <thead>
@@ -43,15 +43,16 @@
                     >
                         <td>
                             <div
-                                v-if="participant.isSelected"
+                                v-if="props.allSelected.findIndex(p => p.id === participant.id || p.person_id === participant.id) !== -1"
                                 class="custom-checkbox"
                             >
-                                {{ selectionOrder.indexOf(participant.id) + 1 }}
+                                {{
+                                    props.allSelected.findIndex(p => p.id === participant.id || p.person_id === participant.id) + 1
+                                }}
                             </div>
                             <input
                                 v-else
                                 type="checkbox"
-                                v-model="participant.isSelected"
                             >
                         </td>
                         <td>
@@ -65,14 +66,8 @@
                 </table>
                 <div class="modal__footer">
                     <span>
-                        Выбрано участников: {{ selectedParticipants.length }}
+                        Выбрано участников: {{ props.allSelected.length }}
                     </span>
-                    <button
-                        @click="$emit('add-participants', selectedParticipants);
-                        $emit('close-modal')"
-                    >
-                        Добавить
-                    </button>
                 </div>
             </div>
         </div>
@@ -80,22 +75,30 @@
 </template>
 
 <script setup>
-import {ref, computed} from 'vue';
-import {defineProps} from 'vue';
+import {ref, computed, defineProps, defineEmits} from 'vue';
 
 const props = defineProps({
     hidden: Boolean,
-    groupId: Number,
     persons: Array,
+    selected: {
+        type: Array,
+        default: () => [],
+    },
+    allSelected: {
+        type: Array,
+        default: () => [],
+    },
+    selectedGroup: {
+        type: Object,
+        default: () => {
+        },
+    },
 });
 
+const emit = defineEmits(['addParticipant', 'deleteParticipant']);
 
 const searchQuery = ref('');
-const selectedParticipants = ref([]);
-const selectionOrder = ref([]);
-const participants = computed(() => props.persons)
-
-// обработчик для события update-participants
+const participants = computed(() => props.persons);
 
 // Поиск по имени
 const filteredParticipants = computed(() => {
@@ -104,36 +107,27 @@ const filteredParticipants = computed(() => {
     });
 });
 
-
 // Выбор участника
 const toggleParticipantSelection = (participant) => {
-    participant.isSelected = !participant.isSelected;
-    if (participant.isSelected) {
-        if (!selectedParticipants.value.some((p) => p.id === participant.id)) {
-            selectedParticipants.value.push(participant);
-            selectionOrder.value.push(participant.id);
-        }
+    let index = props.allSelected.findIndex(p => p.id === participant.id);
+    if (index === -1) {
+        emit('addParticipant', participant);
     } else {
-        const index = selectedParticipants.value.findIndex((p) => p.id === participant.id);
-        if (index !== -1) {
-            selectedParticipants.value.splice(index, 1);
-            selectionOrder.value.splice(selectionOrder.value.indexOf(participant.id), 1);
-        }
+        emit('deleteParticipant', participant);
     }
 };
 
 // Выбор всех чекбоксов
 const selectAllCheckboxes = (e) => {
     participants.value.forEach((participant) => {
-        participant.isSelected = e.target.checked;
         if (e.target.checked) {
-            if (!selectedParticipants.value.some((p) => p.id === participant.id)) {
-                selectedParticipants.value.push(participant);
+            if (!props.allSelected.some((p) => p.id === participant.id)) {
+                emit('addParticipant', participant);
             }
         } else {
-            const index = selectedParticipants.value.findIndex((p) => p.id === participant.id);
+            const index = props.allSelected.findIndex((p) => p.id === participant.id);
             if (index !== -1) {
-                selectedParticipants.value.splice(index, 1);
+                emit('deleteParticipant', participant);
             }
         }
     });

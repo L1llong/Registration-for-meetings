@@ -1,15 +1,16 @@
 <template>
     <div class="basic-info">
-        <div class="basic-info__header" @click="toggleForm" style="cursor: pointer">
-            <h2>Основная информация</h2>
+        <div class="basic-info__header" @click="toggleForm">
+            <h2>
+                Основная информация
+            </h2>
             <img
-                :class="{ rotated: isFormVisible }"
                 src="/js/assets/img/Vector.svg"
                 alt=""
+                :class="{ rotated: isFormVisible }"
                 style="margin-left: 10px"
             >
         </div>
-
         <form v-if="isFormVisible">
             <div
                 v-for="(input, index) in inputs"
@@ -19,11 +20,11 @@
                     {{ input.label }}
                 </label>
                 <input
+                    v-if="input.isVisible"
+                    v-model="input.value"
                     :type="input.type"
                     :id="input.id"
                     :name="input.name"
-                    v-if="input.isVisible"
-                    v-model="input.value"
                     @keydown.enter="hideInputAndShowText(input)"
                     @blur="emit('updateData', { id: input.id, value: input.value })"
                 >
@@ -40,7 +41,7 @@
 </template>
 
 <script setup>
-import {computed, defineProps, ref} from 'vue';
+import {computed, defineProps, ref, defineEmits} from 'vue';
 
 const props = defineProps({
     data: {
@@ -65,10 +66,10 @@ const toggleForm = () => {
 
 const inputs = computed(() => (
     [
-        { id: 'name', label: 'Наименование', type: 'text', value: props.data[0].name, isVisible: true },
-        { id: 'place', label: 'Место', type: 'text', value: props.data[0].place, isVisible: true },
-        { id: 'time', label: 'Время', type: 'time', value: props.data[0].time, isVisible: true },
-        { id: 'date', label: 'Дата', type: 'date', value: props.data[0].date, isVisible: true },
+        {id: 'name', label: 'Наименование', type: 'text', value: props.data[0].name, isVisible: true},
+        {id: 'place', label: 'Место', type: 'text', value: props.data[0].place, isVisible: true},
+        {id: 'time', label: 'Время', type: 'time', value: props.data[0].time, isVisible: true},
+        {id: 'date', label: 'Дата', type: 'date', value: props.data[0].date, isVisible: true},
     ]
 ));
 

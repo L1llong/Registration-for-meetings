@@ -1,14 +1,16 @@
 <template>
     <MainLayout :username="username">
+        <h1 style="display: none">Запланированные собрания</h1>
         <div class="main-page">
-            <SecondLevelHeader/>
-            <DefaultMainPage
-                v-if="defaultShow"
-            />
+            <SecondLevelHeader :countArray="meetingsCountArray"/>
+            <DefaultMainPage v-if="defaultShow"/>
             <MeetingMainPage
                 v-else
                 :meeting-list="meetingsArray"
-                @meeting-deleted="handleMeetingDeleted"
+                @meeting-deleted="sortMeetingsAfterDeleteAndRebuild"
+                @meeting-rebuild="sortMeetingsAfterDeleteAndRebuild"
+                @all-meetings-deleted="sortMeetingsAfterAllDeleteAndRebuild"
+                @all-meetings-rebuild="sortMeetingsAfterAllDeleteAndRebuild"
             />
         </div>
     </MainLayout>
@@ -16,24 +18,32 @@
 
 <script setup>
 import {ref, computed} from "vue";
-/*import MainLayout from "@layouts/MainLayout.vue";*/
-import MainLayout from "../../../shared/layouts/mainLayout/MainLayout.vue";
 import MeetingMainPage from "../../../components/blocks/MeetingMainPage.vue";
 import DefaultMainPage from "../../../components/blocks/DefaultMainPage.vue";
 import SecondLevelHeader from "../../../components/blocks/SecondLevelHeader.vue";
+import MainLayout from "../../../components/blocks/MainLayout.vue";
 
 const props = defineProps({
     meetings: {
         type: Array,
         default: () => []
+    },
+    username: String,
+    meetingsCountArray: {
+        type: Array,
+        default: () => [1, 2, 3, 4]
     }
 });
 
 const meetingsArray = ref(props.meetings);
 
-const handleMeetingDeleted = (id) => {
+const sortMeetingsAfterDeleteAndRebuild = (id) => {
     meetingsArray.value = meetingsArray.value.filter(meeting => meeting.id !== id);
 };
+const sortMeetingsAfterAllDeleteAndRebuild = (ids) => {
+    meetingsArray.value = meetingsArray.value.filter(meeting => !ids.includes(meeting.id));
+};
+
 
 const defaultShow = computed(() =>
     meetingsArray.value.length === 0 &&
@@ -43,6 +53,20 @@ const defaultShow = computed(() =>
 
 <style lang="scss" scoped>
 @import "../../../assets/styles/reset.css";
+
+@media (max-width: 1031px) {
+
+    h1 {
+        display: block !important;
+        font-size: 60px !important;
+        text-align: center;
+    }
+
+    .main-page {
+        font-size: xxx-large !important;
+    }
+
+}
 
 .main-page {
     margin-bottom: 32px;

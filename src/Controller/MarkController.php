@@ -2,14 +2,17 @@
 
 namespace App\Controller;
 
+use App\Entity\Meeting;
 use App\Service\MarkServ;
 use App\Service\MeetingsServ;
 use App\Service\ParticipantServ;
 use App\Entity\Assistance;
 use App\Entity\Participant;
 use App\Entity\Replacement;
+use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Tests\Models\Cache\Person;
+use phpDocumentor\Reflection\Types\This;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -39,7 +42,6 @@ class MarkController extends AbstractController
         $participantRepository = $entityManager -> getRepository(Participant::class);
         $personRepository = $entityManager -> getRepository(\App\Entity\Person::class);
         $assistanceRepository = $entityManager -> getRepository(Assistance::class);
-
         $here_id = $request->query->get('here_id');
 
         if($request->isMethod('POST')){
@@ -48,51 +50,72 @@ class MarkController extends AbstractController
             $participant_id = $data['participant_id'];
             $participant = $participantRepository->getRowsByColumn('id',$participant_id)[0];
             $participant->setReason($data['reason']);
-
-
+            $participant -> setPresent(false);
             if ($data['reason'] == 'Отпуск'){
-                $participant->setDate($data['date']);
+                $participant->setDate(DateTime::createFromFormat('d-m', $data['date']));
                 $participant->setComment($data['comment']);
 
-                foreach($data['assistant'] as $assistant_id)
-                    $markServ -> AddNewReplacement($participant_id, $assistant_id, $entityManager);
-
-                $participant->setReplaced(true);
+                foreach ($data['assistant'] as $assistant_id) {
+                    $markServ->AddNewReplacement($participant_id, $assistant_id, $entityManager);
+                    $participant->setReplaced(true);
+                }
             }
             elseif($data['reason']  == 'Командировка'){
                 $participant->setCity($data['city']);
                 $participant->setComment($data['comment']);
 
-                foreach($data['assistant'] as $assistant_id)
-                    $markServ -> AddNewReplacement($participant_id, $assistant_id, $entityManager);
-
-                $participant->setReplaced(true);
+                foreach ($data['assistant'] as $assistant_id) {
+                    $markServ->AddNewReplacement($participant_id, $assistant_id, $entityManager);
+                    $participant->setReplaced(true);
+                }
             }
             elseif($data['reason'] == 'Болен'){
                 $participant->setComment($data['comment']);
 
-                foreach($data['assistant'] as $assistant_id)
-                    $markServ -> AddNewReplacement($participant_id, $assistant_id, $entityManager);
-
-                $participant->setReplaced(true);
+                foreach ($data['assistant'] as $assistant_id) {
+                    $markServ->AddNewReplacement($participant_id, $assistant_id, $entityManager);
+                    $participant->setReplaced(true);
+                }
             }
             elseif ($data['reason'] == 'Другое'){
-
                 if ($data['anotherReason'] == 'Нет варианта')
                     $participant->setComment($data['comment']);
                 else
-                    $participant->setComment($data['anotherReason'].'\n'.$data['comment']);
+                    $participant->setComment($data['anotherReason']."<w:br/>".$data['comment']);
+
+                foreach ($data['assistant'] as $assistant_id) {
+                    $markServ->AddNewReplacement($participant_id, $assistant_id, $entityManager);
+                    $participant->setReplaced(true);
+                }
             }
-            elseif ($data['isPresent'])
+            elseif ($data['isPresent']) {
                 $participant->setPresent(true);
+            }
+            $entityManager->persist($participant);
+            $entityManager->flush();
         }
+
         $data = $markServ -> getParticipantList($here_id, $meeting_id, $entityManager);
         usort($data, function ($a, $b) {
             return $a['position'] <=> $b['position'];
         });//Сортировка по position - месту в группе
 
+        $meeting = $entityManager->getRepository(Meeting::class)->find($meeting_id);
+        $basicInfo = [
+            'name' => $meeting->getName(),
+            'date' => $meeting->getDatetime()->format('d-m-Y'),
+            'time' => $meeting->getDatetime()->format('H:i'),
+            'place' => $meeting->getPlace()
+        ];
 
-        return $this->json($data);
+//        return $this->json([
+//            'data' => $data,
+//            'basicInfo' => $basicInfo,
+//        ]);
+        return $this->render('mark/ParticipantList.html.twig', [
+            'data' => $data,
+            'basicInfo' => $basicInfo,
+        ]);
 
     }
 

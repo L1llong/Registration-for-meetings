@@ -45,12 +45,14 @@ class PersonServ
         $guests = $this->personRepository->findAll();
         $data = [];
         foreach ($guests as $guest) {
-            $data[] = [
-                'id' => $guest->getId(),
-                'fullname' => $guest->getName(),
-                'post' => $guest->getPost(),
-                'assistance' => $this->getAllAssistants($guest->getId())
-            ];
+            if(!$guest->isDeleted()) {
+                $data[] = [
+                    'id' => $guest->getId(),
+                    'fullname' => $guest->getName(),
+                    'post' => $guest->getPost(),
+                    'assistance' => $this->getAllAssistants($guest->getId())
+                ];
+            }
         }
         usort($data, function ($a, $b) {
             return strcmp($a['fullname'], $b['fullname']);
@@ -66,6 +68,7 @@ class PersonServ
             $assistant = $relation->getAssistant();
             $assistance[] = [
                 'id' => $assistant->getId(),
+                'fullname' => $assistant->getName(),
                 'post' => $assistant->getPost()
             ];
         }
