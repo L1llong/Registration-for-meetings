@@ -15,7 +15,14 @@ class ReplacementRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Replacement::class);
     }
-
+    public function getRowsByColumn($column,$value)
+    {
+        return $this->createQueryBuilder('repl')
+            ->andWhere('repl.'.$column.' = :value')
+            ->setParameter('value', $value)
+            ->getQuery()
+            ->getResult();
+    }
     //    /**
     //     * @return Replacement[] Returns an array of Replacement objects
     //     */

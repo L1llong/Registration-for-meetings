@@ -15,7 +15,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import {computed, ref} from 'vue';
 import MeetingList from "./MeetingList.vue";
 import MainPageLayout from "./MainPageLayout.vue";
 
@@ -25,7 +25,7 @@ const props = defineProps({
         required: true,
     }
 });
-const emit = defineEmits(['allMeetingsDeleted','allMeetingsRebuild','meetingDeleted', 'meetingRebuild']);
+const emit = defineEmits(['allMeetingsDeleted', 'allMeetingsRebuild', 'meetingDeleted', 'meetingRebuild']);
 
 const searchQuery = ref('');
 

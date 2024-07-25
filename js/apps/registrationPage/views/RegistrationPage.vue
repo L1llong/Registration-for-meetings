@@ -1,8 +1,8 @@
 <template>
     <MainLayout>
         <ErrorModal
-            :message="errorModalMessage"
             v-show="errorModalIsOpen"
+            :message="errorModalMessage"
             @cancel="errorModalIsOpen = false"
         />
         <SuccessModal
@@ -12,16 +12,48 @@
         <DefaultForm>
             <div class="register-container">
                 <div>
-                    <h1>Регистрация</h1>
-
-                    <label for="login"><b>Логин</b></label>
-                    <input type="text" placeholder="Введите логин" name="login" id="login" v-model="login" required>
-
-                    <label for="password"><b>Пароль</b></label>
-                    <input type="password" placeholder="Введите пароль" name="password" id="password" v-model="password" required>
-
-                    <label for="username"><b>Имя</b></label>
-                    <input type="text" placeholder="Введите имя" name="username" id="username" v-model="username" required>
+                    <h1>
+                        Регистрация
+                    </h1>
+                    <label for="login">
+                        <b>
+                            Логин
+                        </b>
+                    </label>
+                    <input
+                        v-model="login"
+                        type="text"
+                        placeholder="Введите логин"
+                        name="login"
+                        id="login"
+                        required
+                    >
+                    <label for="password">
+                        <b>
+                            Пароль
+                        </b>
+                    </label>
+                    <input
+                        v-model="password"
+                        type="password"
+                        placeholder="Введите пароль"
+                        name="password"
+                        id="password"
+                        required
+                    >
+                    <label for="username">
+                        <b>
+                            Имя
+                        </b>
+                    </label>
+                    <input
+                        v-model="username"
+                        type="text"
+                        placeholder="Введите имя"
+                        name="username"
+                        id="username"
+                        required
+                    >
 
                     <button
                         type="submit"
@@ -63,11 +95,11 @@ const onSubmit = async () => {
             successModalIsOpen.value = true;
             console.log("Регистрация успешна:", response);
         }).catch(error => {
-            if (error.response.status === 400) {
-                errorModalMessage.value = 'Пользователь с таким логином уже существует';
-                errorModalIsOpen.value = true;
-            }
-            console.log("Ошибка:", error);
+        if (error.response.status === 400) {
+            errorModalMessage.value = 'Пользователь с таким логином уже существует';
+            errorModalIsOpen.value = true;
+        }
+        console.log("Ошибка:", error);
     })
 };
 </script>

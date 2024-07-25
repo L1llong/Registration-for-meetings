@@ -28,11 +28,11 @@
                 Нет заместителей
             </div>
         </td>
-        <td class="guest-list-item__cell refactor-icon" >
+        <td class="guest-list-item__cell refactor-icon">
             <img
                 src="/js/assets/img/refactor.png"
-                class="action-icon"
                 alt=""
+                class="action-icon"
                 @click="$emit('refactorGuest', item.id)"
             >
         </td>
@@ -46,7 +46,7 @@ const props = defineProps({
         required: true
     }
 });
-const emit = defineEmits(['deleteGuest','refactorGuest']);
+const emit = defineEmits(['deleteGuest', 'refactorGuest']);
 </script>
 
 <style lang="scss">
@@ -55,7 +55,7 @@ const emit = defineEmits(['deleteGuest','refactorGuest']);
     text-align: left;
 }
 
-.refactor-icon{
+.refactor-icon {
     display: flex;
     justify-content: flex-end;
     align-items: center;
@@ -72,11 +72,13 @@ const emit = defineEmits(['deleteGuest','refactorGuest']);
 
         .assistance__ul-item {
             list-style-type: none;
-            a{
+
+            a {
                 text-decoration: none;
                 color: black;
             }
-            a:hover{
+
+            a:hover {
                 color: blue;
             }
         }
@@ -88,14 +90,15 @@ const emit = defineEmits(['deleteGuest','refactorGuest']);
     cursor: pointer;
 }
 
-.list-item__id{
+.list-item__id {
     width: 5%;
 }
 
-.guest-list-item:hover{
+.guest-list-item:hover {
     border-top: #EFEBF4 solid 1px;
 }
-.assistance__none{
-    color: gray;
+
+.assistance__none {
+    color: #9995AA;
 }
 </style>

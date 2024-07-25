@@ -2,25 +2,26 @@
     <div v-show="hidden" class="refactor-guest-modal">
         <div class="refactor-guest-modal__content modal-content">
             <img
+                src="/js/assets/img/exit.png"
+                alt=""
                 class="modal-content__img"
                 @click="$emit('toggleHidden')"
-                src="/js/assets/img/exit.png"
             >
             <h1 class="modal-content__title">
                 Редактировать гостя
             </h1>
             <div class="modal-content__input">
                 <input
-                    type="text"
                     v-model="localGuest.fullname"
+                    type="text"
                     placeholder="ФИО"
                     class="modal-content__input-name"
                 >
             </div>
             <div class="modal-content__input">
                 <input
-                    type="text"
                     v-model="localGuest.post"
+                    type="text"
                     placeholder="Должность"
                     class="modal-content__input-position"
                 >
@@ -31,33 +32,39 @@
             <div class="modal-content__add-form">
                 <div class="modal-content__input-group">
                     <div class="modal-content__input">
-                        <input type="text" v-model="newAssistance.fullname" placeholder="ФИО"
-                               class="modal-content__input-name">
+                        <input
+                            v-model="newAssistance.fullname"
+                            type="text"
+                            placeholder="ФИО"
+                            class="modal-content__input-name"
+                        >
                     </div>
                     <div class="modal-content__input">
-                        <input type="text" v-model="newAssistance.post" placeholder="Должность"
-                               class="modal-content__input-position">
+                        <input
+                            v-model="newAssistance.post"
+                            type="text"
+                            placeholder="Должность"
+                            class="modal-content__input-position">
                     </div>
                 </div>
-                <div >
+                <div>
                     <button
-                        :disabled="!newAssistance.fullname>0 || !newAssistance.post>0"
-                        @click="addAssistance"
                         class="modal-content__add-btn"
+                        @click="addAssistance"
                     >
                         +
                     </button>
                 </div>
             </div>
-
             <div class="modal-content__assistance-list">
                 <div
-                    v-for="assistance in visibleAssistance"
+                    v-for="(assistance, index) in visibleAssistance"
                     :key="assistance.id"
                     class="modal-content__assistance-item"
                 >
                     <div>
-                        {{assistance.fullname}}
+                        {{ index + 1 }}.
+                        {{ assistance.fullname }}
                     </div>
                     <div>
                         <img
@@ -69,7 +76,7 @@
             <div class="modal-content__btn">
                 <button
                     @click="updateGuest"
-                    :disabled="!newAssistance.fullname && !newAssistance.post"
+                    :disabled="newAssistance.fullname.length > 0 || newAssistance.post.length > 0"
                 >
                     Сохранить
                 </button>
@@ -84,7 +91,7 @@
 </template>
 
 <script setup>
-import {ref, defineProps, watch, computed,toRaw} from 'vue';
+import {ref, defineProps, watch, computed, toRaw} from 'vue';
 
 const props = defineProps({
     hidden: Boolean,
@@ -93,16 +100,16 @@ const props = defineProps({
 
 const emit = defineEmits(['toggleHidden', 'update-guest']);
 
-const localGuest = ref({ ...props.guest });
+const localGuest = ref({...props.guest});
 const newAssistance = ref({
-    id:0,
+    id: 0,
     fullname: '',
-    post:'',
-    isDeleted:false
+    post: '',
+    isDeleted: false
 });
 
 watch(() => props.guest, (newGuest) => {
-    localGuest.value = { ...newGuest };
+    localGuest.value = {...newGuest};
 });
 
 const deleteAssistance = (id) => {
@@ -122,7 +129,6 @@ const addAssistance = () => {
     localGuest.value.assistance.push(newAssistantObject);
     newAssistance.value.fullname = '';
     newAssistance.value.post = '';
-    console.log(localGuest.value.assistance);
 };
 
 const deepToRaw = (obj) => {
@@ -141,6 +147,9 @@ const deepToRaw = (obj) => {
 };
 
 const updateGuest = () => {
+    if (newAssistance.value.fullname.length > 0 || newAssistance.value.post.length > 0) {
+        addAssistance();
+    }
     const rawGuest = deepToRaw(localGuest.value);
     console.log('Данные перед отправкой:', rawGuest);
     emit('update-guest', rawGuest);
@@ -225,9 +234,13 @@ const visibleAssistance = computed(() => {
         .modal-content__add-form {
             display: flex;
             align-items: center;
-            width: 90%;
+            width: 75%;
             margin: 0 auto;
             justify-content: space-between;
+
+            input {
+                width: 100%;
+            }
 
             .modal-content__input-group {
                 display: flex;

@@ -9,31 +9,62 @@
                 <th class="table-title table-header__input">
                     <input
                         type="checkbox"
+                        :checked="selectedItems.length === meetings.length"
                         class="table-header__input-checkbox"
                         @change="toggleSelectAll"
-                        :checked="selectedItems.length === meetings.length"
                     >
                 </th>
                 <th class="table-title" @click="sortBy('name')">
                     <div class="table-title__elem-name">
-                        <div>Название</div>
-                        <div><img src="/js/assets/img/sort-arrows.svg" alt=""></div>
+                        <div>
+                            Название
+                        </div>
+                        <div>
+                            <img
+                                src="/js/assets/img/sort-arrows.svg"
+                                alt=""
+                            >
+                        </div>
                     </div>
                 </th>
-                <th class="table-title" @click="sortBy('place')">
+                <th
+                    class="table-title"
+                    @click="sortBy('place')"
+                >
                     <div class="table-title__elem-place">
-                        <div>Место</div>
-                        <div><img src="/js/assets/img/sort-arrows.svg" alt=""></div>
+                        <div>
+                            Место
+                        </div>
+                        <div>
+                            <img
+                                src="/js/assets/img/sort-arrows.svg"
+                                alt=""
+                            >
+                        </div>
                     </div>
                 </th>
-                <th class="table-title" @click="sortBy('date')">
+                <th
+                    class="table-title"
+                    @click="sortBy('date')"
+                >
                     <div class="table-title__elem-date">
-                        <div>Дата</div>
-                        <div><img src="/js/assets/img/sort-arrows.svg" alt=""></div>
+                        <div>
+                            Дата
+                        </div>
+                        <div>
+                            <img
+                                src="/js/assets/img/sort-arrows.svg"
+                                alt=""
+                            >
+                        </div>
                     </div>
                 </th>
-                <th class="table-title">Начало</th>
-                <th class="table-title">Гости</th>
+                <th class="table-title">
+                    Начало
+                </th>
+                <th class="table-title">
+                    Гости
+                </th>
             </tr>
             </thead>
             <tbody>

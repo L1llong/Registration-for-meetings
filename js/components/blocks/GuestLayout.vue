@@ -7,9 +7,9 @@
             <div class="input-container__search">
                 <input
                     v-model="localSearchQuery"
-                    class="input-container__search-input"
                     type="text"
                     placeholder="Найти по ФИО или должности"
+                    class="input-container__search-input"
                 >
                 <img
                     src="/js/assets/img/search.png"
