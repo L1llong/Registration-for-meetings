@@ -310,10 +310,11 @@ onMounted(() => {
   $(dateRangeInput.value).daterangepicker({
     showDropdowns: true, // Показывает выпадающие списки для выбора года и месяца
     linkedCalendars: false, // Отключает связь между календарями, что позволяет отображать два месяца
+    endDate: props.participantData.holidayDate !== "" ? props.participantData.holidayDate : new Date(),
   });
 
   $(dateRangeInput.value).on('apply.daterangepicker', (event, picker) => {
-    props.participantData.holidayDate = picker.startDate.format('MM/DD/YYYY') + ' - ' + picker.endDate.format('MM/DD/YYYY');
+    props.participantData.holidayDate = picker.endDate.format('MM/DD/YYYY');
   });
 });
 
@@ -350,7 +351,7 @@ const emit = defineEmits(['mark-participant', 'close-markModal']);
 const markAbsence = () => {
     if (nav_active.value === 'holiday' && props.participantData.holidayDate !== '') {
         try {
-            const date = FormatDate.formatForDatabase(props.participantData.holidayDate.split(' - ')[1]);
+            const date = FormatDate.formatForDatabase(props.participantData.holidayDate);
             const markInfo = {
                 participant_id: props.participantData.id,
                 reason: 'Отпуск',
