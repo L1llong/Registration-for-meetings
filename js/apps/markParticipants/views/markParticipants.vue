@@ -55,7 +55,7 @@
           <label
               :for="`switch-${participant.id}`"
           >
-            Toggle
+            Переключить
           </label>
         </div>
       </div>
