@@ -18,9 +18,11 @@
                 "city": "{{ participant.city }}",
                 "comment": "{{ participant.comment }}",
                 "assistants": [
-                    {% for key, value in participant.assistants %}
+                {% for assistant in participant.assistants %}
                     {
-                        "{{ key }}": "{{ value }}",
+                        {% for key, value in assistant %}
+                            "{{ key }}": "{{ value }}",
+                        {% endfor %}
                     },
                     {% endfor %}
                 ],

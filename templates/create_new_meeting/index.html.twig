@@ -18,6 +18,7 @@
         window.mountCreateMeetingPage('#app', {
             username: "{{ username }}",
             templates: arrayTemplates,
+            csrf_token: "{{ csrf_token }}",
         });
     </script>
 {% endblock %}

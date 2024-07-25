@@ -387,7 +387,7 @@ const markAbsence = () => {
     } else if (nav_active.value === 'illness' && props.participantData.selectedAssistants.length > 0) {
         const markInfo = {
             participant_id: props.participantData.id,
-            reason: 'Болезнь',
+            reason: 'Болен',
             comment: props.participantData.comment,
             assistant: props.participantData.selectedAssistants,
         };
