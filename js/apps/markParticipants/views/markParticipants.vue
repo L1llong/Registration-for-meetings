@@ -316,6 +316,7 @@ let participants = ref([
 	.input-search {
 		font-size: 35px;
 		height: 90px !important;
+		width: 97% !important;
 	}
 
 	.markParticipants__content-body {
@@ -449,7 +450,7 @@ button {
 }
 
 .input-search {
-	width: 97%;
+	width: 95%;
 	height: 40px;
 	border-radius: 5px;
 	padding: 4px 16px;

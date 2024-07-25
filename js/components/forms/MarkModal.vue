@@ -372,6 +372,22 @@ const toggleAssistant = () => {
 		padding: 5px 10px !important
 	}
 
+	.markModal {
+		top: unset !important;
+		left: unset !important;
+		bottom: 0 !important;
+		background-color: rgba(0, 0, 0, 0.5);
+	}
+
+	.markModal__container {
+		width: 100% !important;
+		height: unset !important;
+	}
+
+	.markModal__nav {
+		padding: 20px 0 !important;
+	}
+
 	.markModal__body {
 		font-size: xxx-large !important;
 		margin-top: 100px !important;
@@ -383,7 +399,7 @@ const toggleAssistant = () => {
 		}
 
 		.input-comment {
-			width: 95%;
+			width: 95% !important;
 			margin-top: 20px;
 			height: 100px;
 			margin-bottom: 100px;
@@ -392,7 +408,7 @@ const toggleAssistant = () => {
 		.mark-btn {
 			width: 100% !important;
 			font-size: unset !important;
-			margin: 100px 0 !important;
+			margin: 0 0 100px 0 !important;
 			height: 100px;
 		}
 
@@ -403,58 +419,83 @@ const toggleAssistant = () => {
 		}
 	}
 
-	.markModal__body-holiday {
 
-		.holiday__date {
-			display: flex;
-			justify-content: space-between;
-			align-items: center;
+	.holiday__date {
+		input {
+			width: unset !important;
 		}
 	}
 
-	.markModal__body-trip {
-		span {
-			padding: unset !important;
+	.assistant__select {
+		margin-top: 100px !important;
+
+		.assistant__select-row {
+			img {
+				width: 40px !important;
+				margin-left: 15px !important;
+			}
 		}
 
-		.trip-place {
-			display: flex;
-			text-align: left;
-			align-items: flex-start;
+		.select-row__item {
+			margin-top: 50px !important;
 		}
 	}
+
+
+
 
 	.markModal__body-illness {
 		.assistant__select {
 			margin-top: unset !important;
 		}
 	}
+
+	input[type=checkbox] {
+		width: 50px !important;
+		height: 50px !important;
+	}
+
+	.comment {
+		margin-top: 100px !important;
+		display: block !important;
+		justify-content: unset !important;
+		align-items: unset !important;
+	}
 }
 
 .comment {
-	margin-top: 100px;
+	margin-top: 20px;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+
+	span {
+		padding: unset !important;
+	}
+
+	input {
+		width: 400px;
+	}
 }
 
 .assistant__select {
 	display: inline-block;
 	border: 1px solid #dddddd !important;
 	border-radius: 10px;
-	margin-top: 100px;
-
-	div {
-		img {
-			width: 40px;
-			margin-left: 15px;
-		}
-	}
+	margin-top: 20px;
 
 	.assistant__select-row {
 		display: flex;
 		align-items: center;
+
+		img {
+			width: 18px;
+			margin-left: 10px;
+		}
 	}
 
 	.select-row__item {
-		margin-top: 50px;
+		margin-top: 20px;
 		display: flex;
 		align-items: center;
 		gap: 20px;
@@ -463,11 +504,12 @@ const toggleAssistant = () => {
 
 .markModal {
 	position: fixed;
-	bottom: 0;
+	top: 0;
 	width: 100%;
 	height: 100%;
 	background-color: rgba(0, 0, 0, 0.5);
 	display: flex;
+	justify-content: center;
 	align-items: flex-end;
 }
 
@@ -475,7 +517,8 @@ const toggleAssistant = () => {
 	background-color: #ffffff;
 	border: 1px solid #ccc;
 	border-radius: 20px;
-	width: 100%;
+	width: 50%;
+	position: relative;
 }
 
 .markModal__header {
@@ -487,15 +530,41 @@ const toggleAssistant = () => {
 .markModal__nav {
 	display: flex;
 	justify-content: center;
-	margin-top: 20px;
-	padding: 20px 0;
 	border-bottom: 1px solid #888888;
 }
 
 .markModal__body {
-	margin-top: 50px;
+	margin-top: 30px;
 	padding: 0 50px;
-	font-size: xx-large;
+}
+
+.markModal__body-holiday {
+	.holiday__date {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		input {
+			width: 400px;
+		}
+	}
+}
+
+.markModal__body-trip {
+	span {
+		padding: unset !important;
+	}
+
+	.trip-place {
+		display: flex;
+		text-align: left;
+		justify-content: space-between;
+		align-items: center;
+	}
+
+}
+
+.input-comment {
+	width: 100% ;
 }
 
 hr {
@@ -505,9 +574,17 @@ hr {
 }
 
 input[type=checkbox] {
-	width: 50px;
-	height: 50px;
+	width: 20px;
+	height: 20px;
 }
 
+span {
+	font-size: unset !important;
+}
+
+.mark-btn {
+	width: 100%;
+	margin: 20px 0;
+}
 
 </style>
