@@ -310,7 +310,6 @@ onMounted(() => {
   $(dateRangeInput.value).daterangepicker({
     showDropdowns: true, // Показывает выпадающие списки для выбора года и месяца
     linkedCalendars: false, // Отключает связь между календарями, что позволяет отображать два месяца
-    endDate: props.participantData.holidayDate !== "" ? props.participantData.holidayDate : new Date(),
   });
 
   $(dateRangeInput.value).on('apply.daterangepicker', (event, picker) => {
