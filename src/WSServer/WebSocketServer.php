@@ -17,8 +17,8 @@ class WebSocketServer
 //    ]
     public function start($daemonMode = false)
     {
-        $ws_worker = new Worker("websocket://172.18.141.119:8009");
-        echo "here\n";
+        $ws_worker = new Worker("websocket://0.0.0.0:8009");
+
 
         $ws_worker->onConnect = function (TcpConnection $connection) {
             echo "New connection\n";
@@ -75,9 +75,9 @@ class WebSocketServer
             }
         };
 
-
         if ($daemonMode) {
             Worker::runAll(true);
+            echo "Test\n";
         } else {
             Worker::runAll();
             echo "HERE\n";

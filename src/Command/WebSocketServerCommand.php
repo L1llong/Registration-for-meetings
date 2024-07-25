@@ -32,7 +32,7 @@ class WebSocketServerCommand extends Command
         $output->writeln('Starting WebSocket server...');
         $daemonMode = $input->getOption('daemon');
         $this->webSocketServer->start($daemonMode);
-
+        echo '123';
         return Command::SUCCESS;
     }
 }
