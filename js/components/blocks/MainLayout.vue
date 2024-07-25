@@ -16,8 +16,11 @@ const props = defineProps({
 <style lang="scss">
 @import "../../assets/styles/scss/reset.scss";
 
-@media (min-width: 1032px) {
+@media (max-width: 1031px) {
     .container {
+        margin: 0 0 0 35px !important;
+        color: unset !important;
+        font-weight: unset !important;
         margin-top: 100px;
     }
 }
@@ -28,5 +31,6 @@ const props = defineProps({
     margin-right: 20px;
     color: black;
     font-weight: bold;
+	margin-top: 100px;
 }
 </style>

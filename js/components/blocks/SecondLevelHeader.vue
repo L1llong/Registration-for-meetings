@@ -58,6 +58,17 @@ const headerItems = [
 </script>
 
 <style lang="scss">
+
+@media (max-width: 1031px) {
+
+  .second-header {
+    display: none !important;
+  }
+  .input-container__btn {
+    display: none !important;
+  }
+}
+
 body {
     font-family: 'Inter', sans-serif;
     font-size: 24px;

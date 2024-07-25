@@ -42,7 +42,7 @@ class MarkController extends AbstractController
 
         if ($request->isMethod('POST')) {
 
-            $data = json_decode($request->getContent(),true);
+            $data = json_decode($request->getContent(), true);
             $participant_id = $data['participant_id'];
             $participant = $participantRepository->getRowsByColumn('id',$participant_id)[0];
             $participant->setReason($data['reason']);
