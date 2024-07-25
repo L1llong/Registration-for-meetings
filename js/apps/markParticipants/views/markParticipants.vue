@@ -26,7 +26,7 @@
             :class="{ 'active': activeTab === 'marked' }"
             @click="handleClick('marked')"
         >
-            <h4>Готово</h4>
+            <h4>Отмечены</h4>
         </span>
       </div>
       <div class="markParticipants__content-body">
@@ -94,8 +94,27 @@ const props = defineProps({
     },
 });
 
-let participants = computed(() => props.participants);
-const markInfo = ref(participants.value.map(el => {
+let allParticipants = computed(() => {
+    for (let id in props.participants) {
+        props.participants[id].isPresent = props.participants[id].isPresent !== "";
+        props.participants[id].checked = props.participants[id].checked !== "";
+    }
+    return props.participants;
+});
+
+let participants = ref(allParticipants.value.filter(participant => {
+    if (!participant.checked) {
+        return participant;
+    }
+}));
+
+let markedParticipants = ref(allParticipants.value.filter(participant => {
+    if (participant.checked) {
+        return participant;
+    }
+}));
+
+const markInfo = ref(allParticipants.value.map(el => {
     return {
         id: el.id,
         isBeingEdited: false,
@@ -105,31 +124,6 @@ const markInfo = ref(participants.value.map(el => {
     }
 }));
 
-// let participants = ref([
-//     {
-//         id: 1,
-//         name: 'Смирнов Федор Васильевич',
-//         checked: false,
-//         isBeingEdited: false, //
-//         assistants: [
-//             {id: 1, name: 'Имя Фамилия 1'},
-//             {id: 2, name: 'Имя Фамилия 2'},
-//             {id: 3, name: 'Имя Фамилия 3'}
-//         ],
-//         holidayDate: '',
-//         selectedAssistants: [],
-//         tripPlace: '', //
-//         otherCity: '', //
-//         comment: '',
-//         lastActiveTab: '' //
-//     },
-// ]);
-
-let markedParticipants = ref(participants.value.map(participant => {
-    if (participant.checked) {
-        return participant;
-    }
-}));
 let activeTab = ref('all');
 const isHiddenModal = ref(false);
 let selectedParticipantName = ref('');
@@ -249,7 +243,7 @@ const displayedParticipants = computed(() => {
 })
 
 const handleClick = (tab) => {
-  activeTab.value = tab
+  activeTab.value = tab;
 }
 </script>
 

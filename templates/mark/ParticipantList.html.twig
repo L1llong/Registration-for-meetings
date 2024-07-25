@@ -8,8 +8,8 @@
         const participants = [
             {% for participant in data %}
             {
-                "position": "{{ participant.position }}",
-                "id": "{{ participant.id }}",
+                "position": {{ participant.position }},
+                "id": {{ participant.id }},
                 "name": "{{ participant.name }}",
                 "isPresent": "{{ participant.isPresent }}",
                 "checked": "{{ participant.checked }}",
