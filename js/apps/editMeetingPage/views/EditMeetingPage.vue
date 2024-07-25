@@ -123,24 +123,6 @@ const save = () => {
         }).catch(error => {
         console.log('Error:', error);
     });
-
-  const data = {
-    meeting_id: meetingId.value,
-    name: info.value[0].name,
-    place: info.value[0].place,
-    time: info.value[0].time,
-    date: info.value[0].date,
-    meeting_type: selectedCheckbox.value,
-    details: details,
-  };
-
-  MeetingsApi.editMeeting(meetingId.value, data)
-      .then(response => {
-        window.location.href = data.meeting_type === 'template' ? '/templs' :
-            (data.meeting_type === 'draft' ? '/main_page?tab=drafts' : '/main_page');
-      }).catch(error => {
-    console.log('Error:', error);
-  })
 }
 </script>
 
