@@ -40,30 +40,6 @@
                 </div>
             </div>
         </div>
-        <div class="createMeeting__footer">
-          <div class="footer__checkboxes">
-            <div v-for="(checkbox, index) in checkboxes" :key="index">
-              <label>
-                <input
-                    type="radio"
-                    :name="checkbox.name"
-                    :id="checkbox.id"
-                    v-model="selectedCheckbox"
-                    :value="checkbox.id"
-                >
-                {{ checkbox.label }}
-              </label>
-            </div>
-          </div>
-          <button
-              @click="save"
-              :disabled="!selectedCheckbox"
-          >
-            Сохранить
-          </button>
-        </div>
-      </div>
-    </div>
   </MainLayout>
 </template>
 
