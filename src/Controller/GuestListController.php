@@ -31,13 +31,10 @@ class GuestListController extends AbstractController
         else{
             $username = $user->getUsername();
         }
-        return new JsonResponse([
-            'guest_list' => $data
-        ], 200);
-//        return $this->render('guest_list/index.html.twig', [
-//            'guest_list' => $data,
-//            'username' => $username
-//        ]);
+        return $this->render('guest_list/index.html.twig', [
+            'guest_list' => $data,
+            'username' => $username
+        ]);
     }
 
     #[Route('/guestlist/newguest', name: 'new_guest', methods: ['POST', 'GET'])]
