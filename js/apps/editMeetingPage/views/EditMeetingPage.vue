@@ -151,14 +151,14 @@ input[type="checkbox"]:checked {
 }
 
 .createMeeting__content {
-  border: solid 1px #dddddd;
-  border-radius: 5px;
-  position: relative;
-  overflow-y: auto;
-  flex-direction: column;
-  display: grid;
-  grid-template-columns: 50% 50%;
-  height: 70vh;
+    border: solid 1px #dddddd;
+    border-radius: 5px;
+    position: relative;
+    overflow-y: auto;
+    flex-direction: column;
+    display: grid;
+    grid-template-columns: 50% 50%;
+    height: 70vh;
 }
 
 h1 {
@@ -211,11 +211,13 @@ img {
 }
 
 .createMeeting__footer {
-  display: flex;
-  justify-content: space-between;
-  padding: 20px 20px 20px 0;
-  border-top: #2C2C2D solid 1px;
-  margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    padding: 20px 20px 20px 0;
+    border-top: #2C2C2D solid 1px;
+    margin-top: auto;
+    bottom: 0;
+    background: white;
 }
 
 .footer__checkboxes {

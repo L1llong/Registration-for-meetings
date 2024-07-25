@@ -337,7 +337,7 @@ const changePositions = () => {
 .item-participants__table {
     width: 100%;
     margin-top: 40px;
-
+    padding-right: 20px;
     th:last-child, td:last-child {
         text-align: right;
     }

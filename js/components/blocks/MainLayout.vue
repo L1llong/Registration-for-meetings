@@ -31,5 +31,6 @@ const props = defineProps({
     margin-right: 20px;
     color: black;
     font-weight: bold;
+	margin-top: 100px;
 }
 </style>
