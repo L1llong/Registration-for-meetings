@@ -122,8 +122,7 @@ const save = () => {
                 (data.meeting_type === 'draft' ? '/main_page?tab=drafts' : '/main_page');
         }).catch(error => {
         console.log('Error:', error);
-    })
-  });
+    });
 
   const data = {
     meeting_id: meetingId.value,
