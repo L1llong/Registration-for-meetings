@@ -84,12 +84,25 @@ class MeetingRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-    public function getMeetingsCount(int $status)
+    public function getMeetingsCount(int $status, \DateTime $start=null, \DateTime $finish=null)
     {
+        if (!$start)
+        {
+            return $this->createQueryBuilder('m')
+                ->innerJoin('m.status', 's')
+                ->where('s.id = :statusId')
+                ->setParameter('statusId', $status)
+                ->select('COUNT(m.id)')
+                ->getQuery()
+                ->getSingleScalarResult();
+        }
         return $this->createQueryBuilder('m')
             ->innerJoin('m.status', 's')
             ->where('s.id = :statusId')
+            ->andWhere('m.datetime BETWEEN :start AND :finish')
             ->setParameter('statusId', $status)
+            ->setParameter('start', $start)
+            ->setParameter('finish', $finish)
             ->select('COUNT(m.id)')
             ->getQuery()
             ->getSingleScalarResult();
