@@ -305,7 +305,11 @@
 </template>
 
 <script setup>
-import {ref, defineProps} from 'vue';
+import {ref, defineProps, onMounted} from 'vue';
+import $ from 'jquery';
+import 'daterangepicker/daterangepicker.js';
+import 'daterangepicker/daterangepicker.css';
+import FormatDate from "../../shared/utils/formatDate";
 import MarkApi from "../../shared/api/markApi";
 import {Calendar} from "v-calendar";
 import 'v-calendar/style.css'
@@ -357,7 +361,7 @@ const emit = defineEmits(['mark-participant', 'close-markModal']);
 const markAbsence = () => {
     if (nav_active.value === 'holiday' && props.participantData.holidayDate !== '') {
         try {
-            const date = props.participantData.holidayDate;
+            const date = FormatDate.formatForDatabase(props.participantData.holidayDate);
             const markInfo = {
                 participant_id: props.participantData.id,
                 reason: 'Отпуск',
@@ -708,13 +712,13 @@ hr {
 	border-color: #dddddd;
 }
 
-input[type=checkbox] {
-	width: 20px;
-	height: 20px;
+input[type=checkbox], .another-reason__select input[type=radio] {
+  width: 50px;
+  height: 50px;
 }
 
-span {
-	font-size: unset !important;
+.another-reason__select div {
+    padding: 20px;
 }
 
 .mark-btn {

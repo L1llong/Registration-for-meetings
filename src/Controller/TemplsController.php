@@ -18,11 +18,12 @@ class TemplsController extends AbstractController
 
         $user = $this->getUser();
         if (!$user) {
-            $username = 'You are not logged in.';
-            //throw $this->createAccessDeniedException('You are not logged in.');
+            $username = false;
+            $isAdmin = false;
         }
         else{
             $username = $user->getUsername();
+            $isAdmin = in_array("ROLE_ADMIN", $user->getRoles());
         }
 
         return $this->render('templs/index.html.twig', [
@@ -33,10 +34,21 @@ class TemplsController extends AbstractController
     #[Route('/templs/meeting_{id}', name: 'templs_meeting_details')]
     public function meetingDetails(int $id, ParticipantServ $participantServ): Response
     {
+        $user = $this->getUser();
+        if (!$user) {
+            $username = false;
+            $isAdmin = false;
+        }
+        else{
+            $username = $user->getUsername();
+            $isAdmin = in_array("ROLE_ADMIN", $user->getRoles());
+        }
         $data = $participantServ->getParticipantsFromMeeting($id);
         return $this->render('main_page/meeting_details.html.twig', [
             'meeting_id' => $id,
             'participants' => $data,
+            'username' => $username,
+            'isAdmin' => $isAdmin
         ]);
     }
 }
