@@ -2,25 +2,26 @@
     <div v-show="hidden" class="refactor-guest-modal">
         <div class="refactor-guest-modal__content modal-content">
             <img
+                src="/js/assets/img/exit.png"
+                alt=""
                 class="modal-content__img"
                 @click="$emit('toggleHidden')"
-                src="/js/assets/img/exit.png"
             >
             <h1 class="modal-content__title">
                 Редактировать гостя
             </h1>
             <div class="modal-content__input">
                 <input
-                    type="text"
                     v-model="localGuest.fullname"
+                    type="text"
                     placeholder="ФИО"
                     class="modal-content__input-name"
                 >
             </div>
             <div class="modal-content__input">
                 <input
-                    type="text"
                     v-model="localGuest.post"
+                    type="text"
                     placeholder="Должность"
                     class="modal-content__input-position"
                 >
@@ -31,24 +32,30 @@
             <div class="modal-content__add-form">
                 <div class="modal-content__input-group">
                     <div class="modal-content__input">
-                        <input type="text" v-model="newAssistance.fullname" placeholder="ФИО"
-                               class="modal-content__input-name">
+                        <input
+                            v-model="newAssistance.fullname"
+                            type="text"
+                            placeholder="ФИО"
+                            class="modal-content__input-name"
+                        >
                     </div>
                     <div class="modal-content__input">
-                        <input type="text" v-model="newAssistance.post" placeholder="Должность"
-                               class="modal-content__input-position">
+                        <input
+                            v-model="newAssistance.post"
+                            type="text"
+                            placeholder="Должность"
+                            class="modal-content__input-position">
                     </div>
                 </div>
-                <div >
+                <div>
                     <button
-                        @click="addAssistance"
                         class="modal-content__add-btn"
+                        @click="addAssistance"
                     >
                         +
                     </button>
                 </div>
             </div>
-
             <div class="modal-content__assistance-list">
                 <div
                     v-for="(assistance, index) in visibleAssistance"
@@ -56,8 +63,8 @@
                     class="modal-content__assistance-item"
                 >
                     <div>
-                        {{index+1}}.
-                        {{assistance.fullname}}
+                        {{ index + 1 }}.
+                        {{ assistance.fullname }}
                     </div>
                     <div>
                         <img
@@ -93,7 +100,7 @@ const props = defineProps({
 
 const emit = defineEmits(['toggleHidden', 'update-guest']);
 
-const localGuest = ref({ ...props.guest });
+const localGuest = ref({...props.guest});
 const newAssistance = ref({
     id: 0,
     fullname: '',
@@ -102,7 +109,7 @@ const newAssistance = ref({
 });
 
 watch(() => props.guest, (newGuest) => {
-    localGuest.value = { ...newGuest };
+    localGuest.value = {...newGuest};
 });
 
 const deleteAssistance = (id) => {
@@ -230,7 +237,8 @@ const visibleAssistance = computed(() => {
             width: 75%;
             margin: 0 auto;
             justify-content: space-between;
-            input{
+
+            input {
                 width: 100%;
             }
 

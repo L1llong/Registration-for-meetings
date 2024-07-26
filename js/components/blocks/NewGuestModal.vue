@@ -2,25 +2,25 @@
     <div v-show="hidden" class="modal-guest-page">
         <div class="modal-guest-page__content modal-content">
             <img
+                src="/js/assets/img/exit.png"
                 class="modal-content__img"
                 @click="$emit('toggleHidden')"
-                src="/js/assets/img/exit.png"
             >
             <h1 class="modal-content__title">
                 Новый гость
             </h1>
             <div class="modal-content__input">
                 <input
-                    type="text"
                     v-model="newGuest.fullName"
+                    type="text"
                     placeholder="ФИО"
                     class="modal-content__input-name"
                 >
             </div>
             <div class="modal-content__input">
                 <input
-                    type="text"
                     v-model="newGuest.position"
+                    type="text"
                     placeholder="Должность"
                     class="modal-content__input-position"
                 >
@@ -30,17 +30,17 @@
                 class="modal-content__checkbox"
             >
                 <input
-                    @click="$emit('toggleCheckbox')"
                     type="checkbox"
                     class="checkbox"
+                    @click="$emit('toggleCheckbox')"
                 >
                 <span class="checkbox__title">
                     Добавить заместителя
                 </span>
             </div>
             <div
-                class="assistance__block"
                 v-if="showAssistanceForm"
+                class="assistance__block"
             >
                 <h2 class="assistance__block-h2">
                     Заместители
@@ -48,19 +48,29 @@
                 <div class="assistance__block-form">
                     <div class="assistance__block-input">
                         <div class="content__input">
-                            <input type="text" v-model="newAssistant.fullName" placeholder="ФИО"
-                                   class="modal-content__input-name">
+                            <input
+                                v-model="newAssistant.fullName"
+                                type="text"
+                                placeholder="ФИО"
+                                class="modal-content__input-name"
+                            >
                         </div>
                         <div class="content__input">
-                            <input type="text" v-model="newAssistant.position" placeholder="Должность"
-                                   class="modal-content__input-position">
+                            <input
+                                v-model="newAssistant.position"
+                                type="text"
+                                placeholder="Должность"
+                                class="modal-content__input-position"
+                            >
                         </div>
                     </div>
                     <div class="assistance__block-btn">
                         <button
-                           :disabled="newAssistant.length === 0 || newAssistant.position.length === 0"
+                            :disabled="newAssistant.length === 0 || newAssistant.position.length === 0"
                             @click="addAssistance"
-                        >+</button>
+                        >
+                            +
+                        </button>
                     </div>
                 </div>
                 <div class="assistance__list">

@@ -2,7 +2,11 @@
     <div class="modal-mask">
         <div class="modal-wrapper">
             <div class="modal-container">
-                <p>Подтвердите ваше действие. <br> Отменить его будет невозможно.</p>
+                <p>
+                    Подтвердите ваше действие.
+                    <br>
+                    Отменить его будет невозможно.
+                </p>
                 <div class="modal-footer">
                     <button @click="$emit('cancel')">
                         Отменить
