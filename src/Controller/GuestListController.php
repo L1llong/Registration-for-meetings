@@ -31,7 +31,6 @@ class GuestListController extends AbstractController
         else{
             $username = $user->getUsername();
         }
-
         return $this->render('guest_list/index.html.twig', [
             'guest_list' => $data,
             'username' => $username
@@ -62,8 +61,17 @@ class GuestListController extends AbstractController
 //                ]
 //            ],
 //            ];
+            $existPerson = $personRepository->getRowsByColumn('name', $data['fullname']);
+            if ($existPerson) {
+                if ($existPerson[0]->isDeleted()){
+                    $existPerson[0]->setDeleted(false);
+                    $entityManager->flush();
 
-            if ($personRepository->getRowsByColumn('name', $data['fullname'])) {
+                    return new JsonResponse([
+                        'status' => 'success',
+                        'message' => 'Восстановлен'
+                    ], 201);
+                }
                 return new JsonResponse([
                     'status' => 'error',
                     'message' => 'This person already exist',
@@ -72,6 +80,7 @@ class GuestListController extends AbstractController
             $boss = new Person();
             $boss->setName($data['fullname']);
             $boss->setPost($data['post']);
+            $boss->setDeleted(false);
 
             $entityManager->persist($boss);
             $entityManager->flush();
@@ -81,6 +90,7 @@ class GuestListController extends AbstractController
                     $ass = new Person();
                     $ass->setName($assistant['fullname']);
                     $ass->setPost($assistant['post']);
+                    $ass->setDeleted(false);
 
                     $entityManager->persist($ass);
                     $entityManager->flush();
@@ -146,6 +156,7 @@ class GuestListController extends AbstractController
 
             $boss->setName($data['fullname']);
             $boss->setPost($data['post']);
+            //$boss->setDeleted(false);
             //$entityManager->flush();
 
 
@@ -157,6 +168,7 @@ class GuestListController extends AbstractController
 
                         $ass->setName($assistant['fullname']);
                         $ass->setPost($assistant['post']);
+                        $ass->setDeleted(false);
 
                         $entityManager->persist($ass);
                         $entityManager->flush();
@@ -170,6 +182,8 @@ class GuestListController extends AbstractController
                     } else {
                         $ass->setName($assistant['fullname']);
                         $ass->setPost($assistant['post']);
+                        //$ass->setDeleted(false);
+
                         $entityManager->flush();
                     }
                 } else {
@@ -197,5 +211,24 @@ class GuestListController extends AbstractController
             'status' => 'error',
             'message' => 'Wrong method',
         ], 200);
+    }
+
+    #[Route('/guestlist/delete/{id}', name: 'delete_guest', methods: ['DELETE'])]
+    public function deletePerson(Request $request, PersonRepository $personRepository, int $id, EntityManagerInterface $entityManager): Response
+    {
+        $person = $personRepository->find($id);
+        if (!$person) {
+            return new JsonResponse([
+                'status' => 'error',
+                'message' => 'Person not found',
+            ], 404);
+        }
+        $person->setDeleted(true);
+        $entityManager->flush();
+
+        return new JsonResponse([
+            'status' => 'success',
+            'message' => 'Data received successfully',
+        ], 201);
     }
 }

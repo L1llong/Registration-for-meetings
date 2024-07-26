@@ -5,14 +5,17 @@
     >
         <td class="meeting-list-item__input">
             <input
-                class="item__input-checkbox"
                 type="checkbox"
                 :checked="isSelected"
+                class="item__input-checkbox"
                 @change="$emit('toggleSelect')"
                 @click.stop
             >
         </td>
-        <td class="meeting-list-item__name" :class="{ 'empty-field': !meeting.name }">
+        <td
+            :class="{ 'empty-field': !meeting.name }"
+            class="meeting-list-item__name"
+        >
             {{ meeting.name || 'Название пустое' }}
         </td>
         <td :class="{ 'empty-field': !meeting.place }">
@@ -68,7 +71,7 @@
             :meeting-id="meeting.id"
             :is-visible="isPopupVisible"
             @delete-meeting="deleteMeeting"
-            @stop-meeting ='stopMeeting'
+            @stop-meeting='stopMeeting'
             @toggle-popup="togglePopup"
         />
     </tr>
@@ -94,7 +97,7 @@ const props = defineProps({
     }
 });
 
-const emit = defineEmits(['toggleSelect', 'meeting-deleted','meeting-rebuild']);
+const emit = defineEmits(['toggleSelect', 'meeting-deleted', 'meeting-rebuild']);
 
 const isPopupVisible = ref(false);
 
@@ -104,7 +107,7 @@ const togglePopup = () => {
 
 const rebuildMeeting = async () => {
     emit('meeting-rebuild', props.meeting.id);
-    try{
+    try {
         await MeetingsApi.rebuildAllMeetings([props.meeting.id]);
     } catch (error) {
         console.error('Ошибка обновления одного:', error);
@@ -147,6 +150,45 @@ const currentTab = computed(() => {
 </script>
 
 <style scoped lang="scss">
+
+@media (max-width: 1031px) {
+
+    .meeting-list-item {
+        text-align: unset !important;
+        display: grid;
+        grid-template-columns: 70% 15% 15% !important;
+        border: #CFCED4 1px solid;
+        border-radius: 10px;
+        padding: 30px 10px !important;
+        background: #F0F0F3;
+        margin-bottom: 80px;
+        max-width: 940px;
+        align-items: center;
+        margin-top: 50px;
+
+        td:nth-child(2) {
+            word-wrap: break-word;
+            white-space: normal;
+            width: 100%;
+        }
+
+        td:nth-child(4),
+        td:nth-child(5) {
+            font-size: 32px;
+            height: fit-content;
+            width: fit-content;
+            margin: auto;
+        }
+
+        td:nth-child(1),
+        td:nth-child(3),
+        td:nth-child(6),
+        td:nth-child(7) {
+            display: none;
+        }
+    }
+}
+
 .meeting-list-item {
     position: relative;
     cursor: pointer;
@@ -165,18 +207,21 @@ const currentTab = computed(() => {
     display: flex;
     justify-content: right;
     gap: 10px;
-    padding:0 5px ;
+    padding: 0 5px;
 }
-.item__btn-values{
+
+.item__btn-values {
     display: flex;
     justify-content: space-around;
-    div{
+
+    div {
         display: flex;
         align-items: center;
         gap: 20px;
     }
 }
-.empty-field{
-    color:gray;
+
+.empty-field {
+    color: gray;
 }
 </style>

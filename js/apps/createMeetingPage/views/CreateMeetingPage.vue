@@ -7,8 +7,8 @@
         />
         <ErrorModal
             v-show="errorModalMessage !== ''"
-            @cancel="errorModalMessage = ''"
             :message="errorModalMessage"
+            @cancel="errorModalMessage = ''"
         />
         <div class="createMeeting">
             <div class="createMeeting__container">
@@ -36,10 +36,10 @@
                             <div v-for="(checkbox, index) in checkboxes" :key="index">
                                 <label>
                                     <input
+                                        v-model="selectedCheckbox"
                                         type="radio"
                                         :name="checkbox.name"
                                         :id="checkbox.id"
-                                        v-model="selectedCheckbox"
                                         :value="checkbox.id"
                                     >
                                     {{ checkbox.label }}
@@ -47,8 +47,8 @@
                             </div>
                         </div>
                         <button
-                            @click="save"
                             :disabled="!selectedCheckbox"
+                            @click="save"
                         >
                             Сохранить
                         </button>
@@ -65,7 +65,7 @@ import Templates from "../../../components/forms/Templates.vue";
 import Participants from "../../../components/forms/Participants.vue";
 import BasicInfo from "../../../components/forms/BasicInfo.vue";
 import MainLayout from "../../../components/blocks/MainLayout.vue";
-import { defineProps, ref } from "vue";
+import {defineProps, ref} from "vue";
 import MeetingsApi from "../../../shared/api/meetingsApi";
 import ConfirmModal from "../../../shared/common/ConfirmModal.vue";
 import ErrorModal from "../../../components/blocks/ErrorModal.vue";
@@ -76,7 +76,8 @@ const props = defineProps({
     templates: {
         type: Array,
         default: () => []
-    }
+    },
+    csrf_token: String,
 });
 
 const info = ref([
@@ -96,9 +97,9 @@ let templateToBeUsed = ref();
 let errorModalMessage = ref('');
 
 const checkboxes = [
-    { id: 'template', name: 'template', label: 'Шаблон' },
-    { id: 'draft', name: 'draft', label: 'Черновик' },
-    { id: 'meeting', name: 'meeting', label: 'Собрание' },
+    {id: 'template', name: 'template', label: 'Шаблон'},
+    {id: 'draft', name: 'draft', label: 'Черновик'},
+    {id: 'meeting', name: 'meeting', label: 'Собрание'},
 ];
 
 const selectedCheckbox = ref('meeting');
@@ -122,7 +123,7 @@ const useTemplate = () => {
                 group.position = group.group_position;
             })
         }).catch(error => {
-            console.log(error);
+        console.log(error);
     })
 }
 
@@ -132,6 +133,7 @@ const sendBasicInfo = () => {
             place: info.value[0].place,
             time: info.value[0].time,
             date: info.value[0].date,
+            csrf_token: props.csrf_token,
         }
     ).then(response => {
         persons.value = response.data.persons;
@@ -154,6 +156,7 @@ const save = () => {
     });
 
     const data = {
+        csrf_token: props.csrf_token,
         meeting_id: meetingId.value,
         name: info.value[0].name,
         place: info.value[0].place,
@@ -172,7 +175,7 @@ const save = () => {
             window.location.href = data.meeting_type === 'template' ? '/templs' :
                 (data.meeting_type === 'draft' ? '/main_page?tab=drafts' : '/main_page');
         }).catch(error => {
-            console.log('Error:', error);
+        console.log('Error:', error);
     })
 }
 
@@ -266,11 +269,13 @@ form {
         display: flex;
         flex-direction: column;
     }
+
     div {
         label {
             font-weight: bold;
             margin-bottom: 5px;
         }
+
         input[type="text"],
         input[type="time"],
         input[type="date"] {

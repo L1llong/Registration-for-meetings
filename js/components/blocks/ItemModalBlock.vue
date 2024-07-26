@@ -6,33 +6,88 @@
         <div class="item-modal-block__close">
             <img
                 src="/js/assets/img/exit.png"
+                alt=""
                 class="item-modal-block__close-img"
-                @click.stop="togglePopup">
+                @click.stop="togglePopup"
+            >
         </div>
-
-        <a :href="`/edit_meeting_${meetingId}`" class="item-modal-block__link" @click.stop>
-            <img src="/js/assets/img/modal-edit.svg" alt="Редакт">
-            <span>Редактировать</span>
+        <a
+            :href="`/edit_meeting_${meetingId}`"
+            class="item-modal-block__link"
+            @click.stop
+        >
+            <img
+                src="/js/assets/img/modal-edit.svg"
+                alt="Редакт"
+            >
+            <span>
+                Редактировать
+            </span>
         </a>
-        <a :href="`/main_page/meeting_${meetingId}`" class="item-modal-block__link" @click.stop>
-            <img src="/js/assets/img/meeting-info.svg" alt="Просмотр">
-            <span>О собрании</span>
+        <a
+            :href="`/main_page/meeting_${meetingId}`"
+            class="item-modal-block__link"
+            @click.stop
+        >
+            <img
+                src="/js/assets/img/meeting-info.svg"
+                alt="Просмотр"
+            >
+            <span>
+                О собрании
+            </span>
         </a>
-        <a :href="`/document/word`" class="item-modal-block__link" @click.stop>
-            <img src="/js/assets/img/word.svg" alt="Сохранить">
-            <span>Сохранить Word</span>
+        <a
+            :href="`/document/word`"
+            class="item-modal-block__link"
+            @click.stop
+        >
+            <img
+                src="/js/assets/img/word.svg"
+                alt="Сохранить"
+            >
+            <span>
+                Сохранить Word
+            </span>
         </a>
-        <a :href="`/document/pdf`" class="item-modal-block__link" @click.stop>
-            <img src="/js/assets/img/pdf.svg" alt="Сохранить">
-            <span>Сохранить PDF</span>
+        <a
+            :href="`/document/pdf`"
+            class="item-modal-block__link"
+            @click.stop
+        >
+            <img
+                src="/js/assets/img/pdf.svg"
+                alt="Сохранить"
+            >
+            <span>
+                Сохранить PDF
+            </span>
         </a>
-        <a href="#" class="item-modal-block__link" @click.stop="stopMeeting">
-            <img src="/js/assets/img/meeting-end.svg" alt="Завершить">
-            <span>Завершить</span>
+        <a
+            href="#"
+            class="item-modal-block__link"
+            @click.stop="stopMeeting"
+        >
+            <img
+                src="/js/assets/img/meeting-end.svg"
+                alt="Завершить"
+            >
+            <span>
+                Завершить
+            </span>
         </a>
-        <a href="#" class="item-modal-block__link" @click.stop="deleteMeeting">
-            <img src="/js/assets/img/modal-delete.svg" alt="Удалить">
-            <span>Удалить</span>
+        <a
+            href="#"
+            class="item-modal-block__link"
+            @click.stop="deleteMeeting"
+        >
+            <img
+                src="/js/assets/img/modal-delete.svg"
+                alt="Удалить"
+            >
+            <span>
+                Удалить
+            </span>
         </a>
 
     </div>
@@ -50,7 +105,7 @@ const props = defineProps({
     }
 });
 
-const emit = defineEmits(['deleteMeeting','stopMeeting']);
+const emit = defineEmits(['deleteMeeting', 'stopMeeting']);
 
 const deleteMeeting = () => {
     emit('deleteMeeting');
@@ -88,8 +143,10 @@ const togglePopup = () => {
         }
     }
 }
-.item-modal-block__close{
+
+.item-modal-block__close {
     position: relative;
+
     .item-modal-block__close-img {
         position: absolute;
         top: -10px;

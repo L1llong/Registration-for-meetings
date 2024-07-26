@@ -124,40 +124,4 @@ class MarkServ
 
 
 }
-//        if ($here_id == null) { //если null - то всех гостей; если 1 - то тех, кто пришёл; если 0 - то тех, кто НЕ пришёл
-//            foreach ($participants as $part) {
-//                $data[] = [
-//                    'position' => $part->getPosition(),
-//                    'id' => $part->getId(),
-//                    'name' => $personRepository->findBy(["id" => $part->getPerson()])[0]->getName(),
-//                    'isPresent' => $part->isPresent(),
-//                    'isMarked' => $this -> isMarked($part -> getReason(),$part -> isPresent()),
-//                    'assistants' => $this -> giveMeAssistans($part -> getPerson() -> getId(), $assistanceRepository),
-//                ];
-//            }
-//        } elseif ($here_id == 1) {
-//            foreach ($participants as $part) {
-//                if ($part->isPresent()) {
-//                    $data[] = [
-//                        'position' => $part->getPosition(),
-//                        'id' => $part->getId(),
-//                        'name' => $personRepository->findBy(["id" => $part->getPerson()])[0]->getName(),
-//                        'isPresent' => $part->isPresent(),
-//                        'isMarked' => $this -> isMarked($part -> getReason(),$part -> isPresent()),
-//                        'assistants' => $this -> giveMeAssistans($part -> getPerson() -> getId(), $assistanceRepository),
-//                    ];
-//                }
-//            }
-//        } else {
-//            foreach ($participants as $part) {
-//                if (!$part->isPresent())
-//                    $data[] = [
-//                        'position' => $part->getPosition(),
-//                        'id' => $part->getId(),
-//                        'name' => $part->getPerson()->getName(),
-//                        'isPresent' => $part->isPresent(),
-//                        'isMarked' => $this -> isMarked($part -> getReason(),$part -> isPresent()),
-//                        'assistants' => $this -> giveMeAssistans($part -> getPerson() -> getId(), $assistanceRepository),
-//                    ];
-//            }
-//        }
+

@@ -9,14 +9,14 @@
         </h1>
       </div>
       <div class="markModal__nav">
-                <span
-                    v-for="(item, index) in nav_items"
-                    :key="nav_items[index].id"
-                    :class="{ 'active': nav_active === item.value }"
-                    @click="nav_active = item.value"
-                >
-                    {{ item.name }}
-                </span>
+        <span
+            v-for="(item, index) in nav_items"
+            :key="nav_items[index].id"
+            :class="{ 'active': nav_active === item.value }"
+            @click="nav_active = item.value"
+        >
+            {{ item.name }}
+        </span>
       </div>
       <div class="markModal__body">
         <div
@@ -28,7 +28,7 @@
             <label>
               Дата отпуска:
             </label>
-            <input type="text" ref="dateRangeInput" v-model="participantData.holidayDate"/>
+            <input type="date" v-model="participantData.holidayDate"/>
           </div>
           <div class="assistant__select">
             <div>
@@ -48,7 +48,7 @@
                   <input
                       type="checkbox"
                       :id="assistant.name"
-                      :value="assistant.name"
+                      :value="assistant.id"
                       v-model="participantData.selectedAssistants"
                   >
                   <label :for="assistant.name">
@@ -59,9 +59,9 @@
             </div>
           </div>
           <div class="comment">
-                        <span>
-                            Комментарий:
-                        </span>
+            <span>
+                Комментарий:
+            </span>
             <input
                 type="text"
                 placeholder="Введите комментарий"
@@ -72,7 +72,7 @@
           <br>
           <button
               class="mark-btn"
-              @click="$emit('mark-participant', participantName) ;$emit('close-markModal')"
+              @click="markAbsence"
           >
             Отметить
           </button>
@@ -83,9 +83,9 @@
             class="markModal__body-trip"
         >
           <div class="trip-place">
-                        <span>
-                            Место командировки:
-                        </span>
+            <span>
+                Место командировки:
+            </span>
             <form action="" method="post">
               <p>
                 <select
@@ -137,7 +137,7 @@
                   <input
                       type="checkbox"
                       :id="assistant.name"
-                      :value="assistant.name"
+                      :value="assistant.id"
                       v-model="participantData.selectedAssistants"
                   >
                   <label :for="assistant.name">
@@ -148,9 +148,9 @@
             </div>
           </div>
           <div class="comment">
-                        <span>
-                            Комментарий:
-                        </span>
+            <span>
+                Комментарий:
+            </span>
             <input
                 type="text"
                 placeholder="Введите комментарий"
@@ -159,12 +159,12 @@
             >
           </div>
           <br>
-          <button
-              class="mark-btn"
-              @click="$emit('mark-participant', participantName) ;$emit('close-markModal')"
-          >
-            Отметить
-          </button>
+            <button
+                class="mark-btn"
+                @click="markAbsence"
+            >
+                Отметить
+            </button>
         </div>
         <div
             v-show="nav_active === 'illness'"
@@ -189,7 +189,7 @@
                   <input
                       type="checkbox"
                       :id="assistant.name"
-                      :value="assistant.name"
+                      :value="assistant.id"
                       v-model="participantData.selectedAssistants"
                   >
                   <label :for="assistant.name">
@@ -200,9 +200,9 @@
             </div>
           </div>
           <div class="comment">
-                        <span>
-                            Комментарий:
-                        </span>
+            <span>
+                Комментарий:
+            </span>
             <input
                 type="text"
                 placeholder="Введите комментарий"
@@ -211,22 +211,71 @@
             >
           </div>
           <br>
-          <button
-              class="mark-btn"
-              @click="$emit('mark-participant', participantName) ;$emit('close-markModal')"
-          >
-            Отметить
-          </button>
+            <button
+                class="mark-btn"
+                @click="markAbsence"
+            >
+                Отметить
+            </button>
         </div>
         <div
             v-show="nav_active === 'other'"
             class="markModal__body-other"
             :key="'other'"
         >
+            <div class="assistant__select">
+                <div>
+                    <div
+                        class="assistant__select-row"
+                        @click="toggleAssistant"
+                    >
+                        Все заместители
+                        <img src="/js/assets/img/Vector.svg" alt="">
+                    </div>
+                    <div v-if="selectIsHidden">
+                        <div
+                            v-for="(assistant, index) in assistants"
+                            :key="index"
+                            class="select-row__item"
+                        >
+                            <input
+                                type="checkbox"
+                                :id="assistant.name"
+                                :value="assistant.id"
+                                v-model="participantData.selectedAssistants"
+                            >
+                            <label :for="assistant.name">
+                                {{ assistant.name }}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="another-reason__select">
+                <div>
+                    <input
+                        type="radio"
+                        :id="'agreed'"
+                        :value="'Согласовано.'"
+                        v-model="participantData.anotherReason"
+                    >
+                    <label :for="'agreed'">
+                        Согласовано
+                    </label>
+                </div>
+                <div>
+                    <input
+                        type="radio"
+                        :id="'agreedWithManagement'"
+                        :value="'Согласовано с руководством'"
+                        v-model="participantData.anotherReason"
+                    >
+                    <label :for="'agreedWithManagement'">
+                        Согласовано с руководством
+                    </label>
+                </div>
+            </div>
           <div class="comment">
-                        <span>
-                            Согласовано с...
-                        </span>
             <input
                 type="text"
                 placeholder="Введите комментарий"
@@ -235,12 +284,12 @@
             >
           </div>
           <br>
-          <button
-              class="mark-btn"
-              @click="$emit('mark-participant', participantName) ;$emit('close-markModal')"
-          >
-            Отметить
-          </button>
+            <button
+                class="mark-btn"
+                @click="markAbsence"
+            >
+                Отметить
+            </button>
         </div>
       </div>
     </div>
@@ -248,25 +297,9 @@
 </template>
 
 <script setup>
-import {ref, defineProps, onMounted} from 'vue';
-import $ from 'jquery';
-import 'daterangepicker/daterangepicker.js';
-import 'daterangepicker/daterangepicker.css';
+import {ref, defineProps} from 'vue';
+import MarkApi from "../../shared/api/markApi";
 
-const dateRangeInput = ref(null);
-
-onMounted(() => {
-  $(dateRangeInput.value).daterangepicker({
-    showDropdowns: true, // Показывает выпадающие списки для выбора года и месяца
-    linkedCalendars: false, // Отключает связь между календарями, что позволяет отображать два месяца
-  });
-
-  $(dateRangeInput.value).on('apply.daterangepicker', (event, picker) => {
-    props.participantData.holidayDate = picker.startDate.format('MM/DD/YYYY') + ' - ' + picker.endDate.format('MM/DD/YYYY');
-  });
-});
-
-let selectedAssistants = ref([]);
 let showInput = ref(false);
 
 function handleSelectChange(event) {
@@ -282,7 +315,8 @@ const props = defineProps({
   participantName: String,
   participants: Array,
   assistants: Array,
-  participantData: Object
+  participantData: Object,
+  meetingId: Number,
 });
 
 let nav_active = ref('holiday');
@@ -293,212 +327,363 @@ let nav_items = ref([
   {id: 4, value: 'other', name: 'Другое'},
 ])
 
+const emit = defineEmits(['mark-participant', 'close-markModal']);
+
+const markAbsence = () => {
+    if (nav_active.value === 'holiday' && props.participantData.holidayDate !== '') {
+        try {
+            const date = props.participantData.holidayDate;
+            const markInfo = {
+                participant_id: props.participantData.id,
+                reason: 'Отпуск',
+                date: date,
+                comment: props.participantData.comment,
+                assistant: props.participantData.selectedAssistants,
+            };
+            MarkApi.markPresence(markInfo, props.meetingId)
+                .then((response) => {
+                console.log(response);
+            }).catch(error => {
+                console.log(error);
+            })
+        } catch (error) {
+            console.log(error);
+        }
+    } else if (nav_active.value === 'trip' && (
+        props.participantData.tripPlace !== '' || props.participantData.otherCity !== ''
+    )) {
+        const markInfo = {
+            participant_id: props.participantData.id,
+            reason: 'Командировка',
+            comment: props.participantData.comment,
+            assistant: props.participantData.selectedAssistants,
+            city: props.participantData.tripPlace || props.participantData.otherCity,
+        };
+        MarkApi.markPresence(markInfo, props.meetingId)
+            .then((response) => {
+                console.log(response);
+            }).catch(error => {
+            console.log(error);
+        })
+    } else if (nav_active.value === 'illness' && props.participantData.selectedAssistants.length > 0) {
+        const markInfo = {
+            participant_id: props.participantData.id,
+            reason: 'Болен',
+            comment: props.participantData.comment,
+            assistant: props.participantData.selectedAssistants,
+        };
+        MarkApi.markPresence(markInfo, props.meetingId)
+            .then((response) => {
+                console.log(response);
+            }).catch(error => {
+            console.log(error);
+        })
+    } else if (nav_active.value === 'other'
+        && props.participantData.comment !== ''
+        && props.participantData.anotherReason !== ''
+    ) {
+        const markInfo = {
+            participant_id: props.participantData.id,
+            reason: 'Другое',
+            anotherReason: props.participantData.anotherReason,
+            comment: props.participantData.comment,
+            assistant: props.participantData.selectedAssistants,
+        };
+        MarkApi.markPresence(markInfo, props.meetingId)
+            .then((response) => {
+                console.log(response);
+            }).catch(error => {
+            console.log(error);
+        })
+    } else {
+        return;
+    }
+    emit('mark-participant', props.participantName);
+    emit('close-markModal');
+}
+
 
 </script>
 
 <style lang="scss">
 @media (max-width: 1031px) {
-  .daterangepicker {
-    width: 100% !important; // Ширина календаря 100%
-    height: 100% !important; // Высота календаря 100%
-    position: fixed; // Фиксированное позиционирование для заполнения всего экрана
-    top: 0 !important;
-    left: 0 !important;
-    overflow: auto; // Добавляем прокрутку, если содержимое больше экрана
-  }
+	.daterangepicker {
+		width: 100% !important; // Ширина календаря 100%
+		height: 100% !important; // Высота календаря 100%
+		position: fixed; // Фиксированное позиционирование для заполнения всего экрана
+		top: 0 !important;
+		left: 0 !important;
+		overflow: auto; // Добавляем прокрутку, если содержимое больше экрана
+	}
 
-  .daterangepicker .drp-calendar {
-    width: 100% !important; // Ширина календарей 100%
-    float: none !important; // Убираем float, чтобы календари были друг под другом
-  }
-  .daterangepicker .calendar-table {
-    width: 100% !important; // Ширина таблицы календаря 100%
-    height: auto !important; // Высота таблицы календаря автоматически подстраивается
-  }
+	.daterangepicker .drp-calendar {
+		width: 100% !important; // Ширина календарей 100%
+		float: none !important; // Убираем float, чтобы календари были друг под другом
+	}
 
-  .daterangepicker .calendar-table th,
-  .daterangepicker .calendar-table td {
-    padding: 45px; // Увеличенный отступ для ячеек календаря
-    font-size: 40px !important;
-  }
+	.daterangepicker .calendar-table {
+		width: 100% !important; // Ширина таблицы календаря 100%
+		height: auto !important; // Высота таблицы календаря автоматически подстраивается
+	}
 
-  .daterangepicker .month {
-    font-size: 50px; // Увеличенный размер шрифта для заголовков месяцев
-  }
+	.daterangepicker .calendar-table th,
+	.daterangepicker .calendar-table td {
+		padding: 45px; // Увеличенный отступ для ячеек календаря
+		font-size: 40px !important;
+	}
 
-  .daterangepicker select.monthselect, .daterangepicker select.yearselect {
-    font-size: 50px; // Увеличенный размер шрифта для выпадающих списков месяцев и годов
-  }
+	.daterangepicker .month {
+		font-size: 50px; // Увеличенный размер шрифта для заголовков месяцев
+	}
 
-  .drp-selected {
-    display: none !important;
-  }
+	.daterangepicker select.monthselect, .daterangepicker select.yearselect {
+		font-size: 50px; // Увеличенный размер шрифта для выпадающих списков месяцев и годов
+	}
 
-  .daterangepicker .calendar-table .next span, .daterangepicker .calendar-table .prev span {
-    border-width: 0 5px 5px 0;
-  }
+	.drp-selected {
+		display: none !important;
+	}
 
-  .daterangepicker .drp-buttons .btn {
-    margin-left: 30px;
-    font-size: 52px;
-    font-weight: bold;
-    width: 250px;
-    height: 100px;
-  }
+	.daterangepicker .calendar-table .next span, .daterangepicker .calendar-table .prev span {
+		border-width: 0 5px 5px 0;
+	}
 
-  .daterangepicker.show-calendar .drp-buttons {
-    display: flex;
-    justify-content: center;
-    margin-top: 50px;
-  }
+	.daterangepicker .drp-buttons .btn {
+		margin-left: 30px;
+		font-size: 52px;
+		font-weight: bold;
+		width: 250px;
+		height: 100px;
+	}
 
-  h1 {
-    font-size: 60px !important;
-  }
+	.daterangepicker.show-calendar .drp-buttons {
+		display: flex;
+		justify-content: center;
+		margin-top: 50px;
+	}
 
-  span {
-    display: block;
-    padding: 5px 10px !important
-  }
+	h1 {
+		font-size: 60px !important;
+	}
 
-  .markModal__body {
-    font-size: xxx-large !important;
-    margin-top: 100px !important;
+	span {
+		display: block;
+		padding: 5px 10px !important
+	}
 
-    input {
-      border: 1px solid;
-      border-radius: 10px;
-      padding: 20px;
-    }
+	.markModal {
+		top: unset !important;
+		left: unset !important;
+		bottom: 0 !important;
+		background-color: rgba(0, 0, 0, 0.5);
+	}
 
-    .input-comment {
-      width: 95%;
-      margin-top: 20px;
-      height: 100px;
+	.markModal__container {
+		width: 100% !important;
+		height: unset !important;
+	}
 
-    }
+	.markModal__nav {
+		padding: 20px 0 !important;
+	}
 
-    .mark-btn {
-      width: 100% !important;
-      font-size: unset !important;
-      margin: 100px 0 !important;
-      height: 100px;
-    }
+	.markModal__body {
+		font-size: xxx-large !important;
+		margin-top: 100px !important;
 
-    select {
-      border: 1px solid;
-      border-radius: 10px;
-      padding: 10px;
-    }
-  }
+		input {
+			border: 1px solid;
+			border-radius: 10px;
+			padding: 20px;
+		}
 
-  .markModal__body-holiday {
+		.input-comment {
+			width: 95% !important;
+			margin-top: 20px;
+			height: 100px;
+			margin-bottom: 100px;
+		}
 
-    .holiday__date {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
+		.mark-btn {
+			width: 100% !important;
+			font-size: unset !important;
+			margin: 0 0 100px 0 !important;
+			height: 100px;
+		}
+
+		select {
+			border: 1px solid;
+			border-radius: 10px;
+			padding: 10px;
+		}
+	}
 
 
-  }
+	.holiday__date {
+		input {
+			width: unset !important;
+		}
+	}
 
-  .markModal__body-trip {
-    span {
-      padding: unset !important;
-    }
+	.assistant__select {
+		margin-top: 100px !important;
 
-    .trip-place {
-      display: flex;
-      text-align: left;
-      align-items: flex-start;
-    }
-  }
+		.assistant__select-row {
+			img {
+				width: 40px !important;
+				margin-left: 15px !important;
+			}
+		}
 
-  .markModal__body-illness {
-    .assistant__select {
-      margin-top: unset !important;
-    }
-  }
+		.select-row__item {
+			margin-top: 50px !important;
+		}
+	}
+
+
+
+
+	.markModal__body-illness {
+		.assistant__select {
+			margin-top: unset !important;
+		}
+	}
+
+	input[type=checkbox] {
+		width: 50px !important;
+		height: 50px !important;
+	}
+
+	.comment {
+		margin-top: 100px !important;
+		display: block !important;
+		justify-content: unset !important;
+		align-items: unset !important;
+	}
 }
 
 .comment {
-  margin-top: 100px;
+	margin-top: 20px;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+
+	span {
+		padding: unset !important;
+	}
+
+	input {
+		width: 400px;
+	}
 }
 
 .assistant__select {
-  display: inline-block;
-  border: 1px solid #dddddd !important;
-  border-radius: 10px;
-  margin-top: 100px;
+	display: inline-block;
+	border: 1px solid #dddddd !important;
+	border-radius: 10px;
+	margin-top: 20px;
 
-  div {
-    img {
-      width: 40px;
-      margin-left: 15px;
-    }
-  }
+	.assistant__select-row {
+		display: flex;
+		align-items: center;
 
-  .assistant__select-row {
-    display: flex;
-    align-items: center;
-  }
+		img {
+			width: 18px;
+			margin-left: 10px;
+		}
+	}
 
-  .select-row__item {
-    margin-top: 50px;
-    display: flex;
-    align-items: center;
-    gap: 20px;
-  }
+	.select-row__item {
+		margin-top: 20px;
+		display: flex;
+		align-items: center;
+		gap: 20px;
+	}
 }
 
 .markModal {
-  position: fixed;
-  bottom: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: flex-end;
+	position: fixed;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	background-color: rgba(0, 0, 0, 0.5);
+	display: flex;
+	justify-content: center;
+	align-items: flex-end;
 }
 
 .markModal__container {
-  background-color: #ffffff;
-  border: 1px solid #ccc;
-  border-radius: 20px;
-  width: 100%;
+	background-color: #ffffff;
+	border: 1px solid #ccc;
+	border-radius: 20px;
+	width: 50%;
+	position: relative;
 }
 
 .markModal__header {
-  display: grid;
-  justify-content: center;
-  border-bottom: 1px solid #888888;
+	display: grid;
+	justify-content: center;
+	border-bottom: 1px solid #888888;
 }
 
 .markModal__nav {
-  display: flex;
-  justify-content: center;
-  margin-top: 20px;
-  padding: 20px 0;
-  border-bottom: 1px solid #888888;
+	display: flex;
+	justify-content: center;
+	border-bottom: 1px solid #888888;
 }
 
 .markModal__body {
-  margin-top: 50px;
-  padding: 0 50px;
-  font-size: xx-large;
+	margin-top: 30px;
+	padding: 0 50px;
+}
+
+.markModal__body-holiday {
+	.holiday__date {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		input {
+			width: 400px;
+		}
+	}
+}
+
+.markModal__body-trip {
+	span {
+		padding: unset !important;
+	}
+
+	.trip-place {
+		display: flex;
+		text-align: left;
+		justify-content: space-between;
+		align-items: center;
+	}
+
+}
+
+.input-comment {
+	width: 100% ;
 }
 
 hr {
-  width: 10%;
-  border-width: thick;
-  border-color: #dddddd;
+	width: 10%;
+	border-width: thick;
+	border-color: #dddddd;
 }
 
 input[type=checkbox] {
-  width: 50px;
-  height: 50px;
+	width: 20px;
+	height: 20px;
 }
 
+span {
+	font-size: unset !important;
+}
+
+.mark-btn {
+	width: 100%;
+	margin: 20px 0;
+}
 
 </style>

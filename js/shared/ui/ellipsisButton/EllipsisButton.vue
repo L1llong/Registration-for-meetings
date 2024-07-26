@@ -1,9 +1,9 @@
 <template>
     <img
-        @click.stop="$emit('togglePopup')"
-        class="item__btn-img"
         src="/js/assets/img/ellipsis.svg"
         alt="..."
+        class="item__btn-img"
+        @click.stop="$emit('togglePopup')"
     >
 </template>
 

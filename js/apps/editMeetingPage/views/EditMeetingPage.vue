@@ -21,10 +21,10 @@
                         <div v-for="(checkbox, index) in checkboxes" :key="index">
                             <label>
                                 <input
+                                    v-model="selectedCheckbox"
                                     type="radio"
                                     :name="checkbox.name"
                                     :id="checkbox.id"
-                                    v-model="selectedCheckbox"
                                     :value="checkbox.id"
                                 >
                                 {{ checkbox.label }}
@@ -32,15 +32,15 @@
                         </div>
                     </div>
                     <button
-                        @click="save"
                         :disabled="!selectedCheckbox"
+                        @click="save"
                     >
                         Сохранить
                     </button>
                 </div>
             </div>
         </div>
-    </MainLayout>
+  </MainLayout>
 </template>
 
 
@@ -48,29 +48,29 @@
 import Participants from "../../../components/forms/Participants.vue";
 import BasicInfo from "../../../components/forms/BasicInfo.vue";
 import MainLayout from "../../../components/blocks/MainLayout.vue";
-import { defineProps, ref } from "vue";
+import {defineProps, ref} from "vue";
 import MeetingsApi from "../../../shared/api/meetingsApi";
 import FormatDate from "../../../shared/utils/formatDate";
 
 const props = defineProps({
-    username: String,
-    meeting: {
-        type: Array,
-        default: () => []
-    },
-    persons: {
-        type: Array,
-        default: () => []
-    },
+  username: String,
+  meeting: {
+    type: Array,
+    default: () => []
+  },
+  persons: {
+    type: Array,
+    default: () => []
+  },
 });
 
 const info = ref([
-    {
-        name: props.meeting['name'],
-        place: props.meeting['place'],
-        time: props.meeting['time'],
-        date: FormatDate.format(props.meeting['date']),
-    }
+  {
+    name: props.meeting['name'],
+    place: props.meeting['place'],
+    time: props.meeting['time'],
+    date: FormatDate.format(props.meeting['date']),
+  }
 ]);
 
 const participants = ref(props.meeting['participants']);
@@ -78,9 +78,9 @@ const persons = ref(props.persons);
 const meetingId = ref(props.meeting['id']);
 
 const checkboxes = [
-    { id: 'template', name: 'template', label: 'Шаблон' },
-    { id: 'draft', name: 'draft', label: 'Черновик' },
-    { id: 'meeting', name: 'meeting', label: 'Создать собрание' },
+    {id: 'template', name: 'template', label: 'Шаблон'},
+    {id: 'draft', name: 'draft', label: 'Черновик'},
+    {id: 'meeting', name: 'meeting', label: 'Создать собрание'},
 ];
 
 const selectedCheckbox = ref(
@@ -89,7 +89,7 @@ const selectedCheckbox = ref(
 );
 
 const updateInfo = (updatedInfo) => {
-    info.value[0][updatedInfo.id] = updatedInfo.value;
+  info.value[0][updatedInfo.id] = updatedInfo.value;
 }
 
 const save = () => {
@@ -121,25 +121,33 @@ const save = () => {
             window.location.href = data.meeting_type === 'template' ? '/templs' :
                 (data.meeting_type === 'draft' ? '/main_page?tab=drafts' : '/main_page');
         }).catch(error => {
-            console.log('Error:', error);
-    })
+        console.log('Error:', error);
+    });
 }
 </script>
 
 <style lang="scss">
 
+.createMeeting__footer {
+  position: fixed;
+  bottom: 0;
+  width: 97%;
+  background: white;
+}
+
+
 input[type="checkbox"]:checked {
-    accent-color: #9A41FE;
+  accent-color: #9A41FE;
 }
 
 .createMeeting {
-    height: 80vh;
-    font-weight: lighter;
+  height: 80vh;
+  font-weight: lighter;
 }
 
 .createMeeting__container {
-    height: 100%;
-    margin-top: 20px;
+  height: 100%;
+  margin-top: 20px;
 }
 
 .createMeeting__content {
@@ -150,25 +158,26 @@ input[type="checkbox"]:checked {
     flex-direction: column;
     display: grid;
     grid-template-columns: 50% 50%;
+    height: 70vh;
 }
 
 h1 {
-    position: relative;
-    padding: 0 0 20px 20px;
-    border-bottom: #2C2C2D solid 1px;
+  position: relative;
+  padding: 0 0 20px 20px;
+  border-bottom: #2C2C2D solid 1px;
 }
 
 .rotated {
-    transform: rotate(180deg);
+  transform: rotate(180deg);
 }
 
 button {
-    color: white;
-    background-color: #6C11C9;
-    border: none;
-    border-radius: 10px;
-    padding: 10px 20px;
-    font-size: 20px;
+  color: white;
+  background-color: #6C11C9;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 20px;
+  font-size: 20px;
 }
 
 
@@ -176,13 +185,13 @@ form {
     div {
         display: flex;
         flex-direction: column;
-}
+    }
 
     div {
         label {
             font-weight: bold;
             margin-bottom: 5px;
-    }
+        }
 
         input[type="text"],
         input[type="time"],
@@ -192,27 +201,30 @@ form {
             width: 70%;
             border-radius: 5px;
             border: 1px solid #ccc;
+        }
     }
-}
 }
 
 
 img {
-    cursor: pointer;
+  cursor: pointer;
 }
+
 .createMeeting__footer {
     display: flex;
     justify-content: space-between;
     padding: 20px 20px 20px 0;
     border-top: #2C2C2D solid 1px;
     margin-top: auto;
+    bottom: 0;
+    background: white;
 }
 
 .footer__checkboxes {
-    display: flex;
-    gap: 20px;
-    align-items: center;
-    padding-left: 20px;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  padding-left: 20px;
 }
 
 </style>

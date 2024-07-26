@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <html>
 <head>
     <title>Главная</title>
@@ -66,4 +67,56 @@
 </table>
 </body>
 </html>
+=======
+{% extends 'base.html.twig' %}
+{% block javascripts %}
+    <script type="text/javascript" src="{{ asset('markParticipants.bundle.js') }}"></script>
+{% endblock %}
+{% block body %}
+    <div id="app"></div>
+    <script>
+        const participants = [
+            {% for participant in data %}
+            {
+                "position": {{ participant.position }},
+                "id": {{ participant.id }},
+                "name": "{{ participant.name }}",
+                "isPresent": "{{ participant.isPresent }}",
+                "checked": "{{ participant.checked }}",
+                "reason": "{{ participant.reason }}",
+                "holidayDate": "{{ participant.holidayDate }}",
+                "city": "{{ participant.city }}",
+                "comment": "{{ participant.comment }}",
+                "assistants": [
+                {% for assistant in participant.assistants %}
+                    {
+                        {% for key, value in assistant %}
+                            "{{ key }}": "{{ value }}",
+                        {% endfor %}
+                    },
+                    {% endfor %}
+                ],
+                "selectedAssistants": [
+                    {% for key, value in participant.selectedAssistants %}
+                    {
+                        "{{ key }}": "{{ value }}",
+                    },
+                    {% endfor %}
+                ],
+            },
+            {% endfor %}
+        ];
 
+        const info = {
+            {% for key, value in basicInfo %}
+                "{{ key }}": "{{ value }}",
+            {% endfor %}
+        };
+
+        window.mountMarkParticipants('#app', {
+            username: "{{ username }}",
+            participants: participants,
+            info: info,
+        });
+    </script>
+{% endblock %}

@@ -124,7 +124,7 @@ class CreateNewMeetingController extends AbstractController
             'persons' => $persons
         ];
         $json = $serializer->serialize($responseData, 'json', [
-            AbstractNormalizer::IGNORED_ATTRIBUTES => ['workGroup', 'meetingWorkGroups', 'participants', 'assistances']
+            AbstractNormalizer::IGNORED_ATTRIBUTES => ['workGroup', 'meetingWorkGroups', 'participants', 'assistances', 'replacements']
         ]);
         return new JsonResponse($json, 201, [], true);
     }

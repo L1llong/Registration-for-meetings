@@ -9,5 +9,10 @@ export default class FormatDate {
         date.setDate(date.getDate() + 1);
         return date.toISOString().slice(0, 10);
     }
+
+    static formatForDatabase(date) {
+        const [month, day, year] = date.split('/');
+        return year + '-' + month + '-' + day;
+    }
 }
 
