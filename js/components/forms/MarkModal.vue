@@ -304,6 +304,15 @@ import 'daterangepicker/daterangepicker.css';
 import FormatDate from "../../shared/utils/formatDate";
 import MarkApi from "../../shared/api/markApi";
 
+const props = defineProps({
+    participantIndex: String,
+    participantName: String,
+    participants: Array,
+    assistants: Array,
+    participantData: Object,
+    meetingId: Number,
+});
+
 const dateRangeInput = ref(null);
 
 onMounted(() => {
@@ -330,14 +339,6 @@ let selectIsHidden = ref(true);
 const toggleAssistant = () => {
   selectIsHidden.value = !selectIsHidden.value;
 }
-const props = defineProps({
-  participantIndex: String,
-  participantName: String,
-  participants: Array,
-  assistants: Array,
-  participantData: Object,
-  meetingId: Number,
-});
 
 let nav_active = ref('holiday');
 let nav_items = ref([
