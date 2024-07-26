@@ -22,15 +22,23 @@ class AdminProfileController extends AbstractController
 
         $user = $this->getUser();
         if (!$user) {
-            $username = 'You are not logged in.';
+            $username = false;
+            $isAdmin = false;
         }
         else{
             $username = $user->getUsername();
+            $isAdmin = in_array("ROLE_ADMIN", $user->getRoles());
         }
+
+//        return new JsonResponse([
+//            'username' => $username,
+//            'isAdmin' => $isAdmin
+//        ], 201);
 
         return $this->render('admin_profile/index.html.twig', [
             'users' => $data,
-            'username' => $username
+            'username' => $username,
+            'isAdmin' => $isAdmin
         ]);
     }
 
@@ -43,7 +51,7 @@ class AdminProfileController extends AbstractController
         $user->setLogin($data['login']);
         $user->setUsername($data['username']);
         if ($data['admin']){
-            $user->addRole(['ROLE_ADMIN']);
+            $user->addRole('ROLE_ADMIN');
         }
         $entityManager->flush();
 
