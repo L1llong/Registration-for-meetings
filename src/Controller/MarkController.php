@@ -92,10 +92,10 @@ class MarkController extends AbstractController
                 if ($data['anotherReason'] == 'Нет варианта')
                     $participant->setComment($data['comment']);
                 else
-                    $participant->setComment($data['anotherReason']."<w:br/>".$data['comment']);
+                    $participant->setComment($data['anotherReason']."\n".$data['comment']);
 
                 foreach ($participant->getReplacements() as $repl){
-                    $participant->removeReplacement();
+                    $participant->removeReplacement($repl);
                 }
                 foreach ($data['assistant'] as $assistant_id) {
                     $markServ->AddNewReplacement($participant_id, $assistant_id, $entityManager);

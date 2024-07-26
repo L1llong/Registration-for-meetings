@@ -94,6 +94,16 @@ class MarkServ
             else
                 $reason = $part->getReason();
 
+
+            if(stristr($part->getComment(),"<w:br/>")) {
+                $splitComment = explode("<w:br/>", $part->getComment());
+                $anotherReason = $splitComment[0];
+                $comment = $splitComment[1];
+            }
+            else {
+                $anotherReason = '';
+                $comment = $part->getComment();
+            }
             $data[] = [
                 'id' => $part->getId(),
                 'position' => $part->getPosition(),
@@ -103,9 +113,10 @@ class MarkServ
                 'reason' => $reason,
                 'assistants' => $this -> giveMeAssistans($part -> getPerson() -> getId(), $assistanceRepository),
                 'holidayDate' => $part->getDate() ? $part->getDate()->format('d-m') : null,
-                'selectedAssistants' => $part -> takeReplacements($em,$part),
+                'selectedAssistants' => $this -> takeReplacements($em,$part),
                 'city' => $part -> getCity() ? $part->getCity() : null,
-                'comment' => $part -> getComment() ? $part->getComment() : null,
+                'anotherReason' => $anotherReason,
+                'comment' => $comment,
             ];
         }
         return $data;
