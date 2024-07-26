@@ -38,6 +38,7 @@ class MarkController extends AbstractController
         $participantRepository = $entityManager -> getRepository(Participant::class);
         $personRepository = $entityManager -> getRepository(\App\Entity\Person::class);
         $assistanceRepository = $entityManager -> getRepository(Assistance::class);
+        $replacementRepository = $entityManager -> getRepository(Replacement::class);
         $here_id = $request->query->get('here_id');
         if ($request->isMethod('POST')) {
             $data = json_decode($request->getContent(), true);
@@ -51,7 +52,9 @@ class MarkController extends AbstractController
             $participant->setDate(null);
             $participant->setComment('');
 
-
+            foreach ($participant->getReplacements() as $repl){
+                $replacementRepository->delete($repl);
+            }
             $participant->setReason($data['reason']);
             if ($data['reason'] == 'Отпуск'){
                 $date = new \DateTime($data['date']);
@@ -81,14 +84,7 @@ class MarkController extends AbstractController
                 }
             }
             elseif ($data['reason'] == 'Другое'){
-                if ($data['anotherReason'] == 'Нет варианта')
-                    $participant->setComment($data['comment']);
-                else
-                    $participant->setComment($data['anotherReason']."<w:br/>".$data['comment']);
-
-                foreach ($participant->getReplacements() as $repl){
-                    $participant->removeReplacement($repl);
-                }
+                $participant->setComment($data['anotherReason']."<w:br/>".$data['comment']);
                 foreach ($data['assistant'] as $assistant_id) {
                     $markServ->AddNewReplacement($participant_id, $assistant_id, $entityManager);
                     $participant->setReplaced(true);
