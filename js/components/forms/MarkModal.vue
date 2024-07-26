@@ -306,10 +306,6 @@
 
 <script setup>
 import {ref, defineProps, onMounted} from 'vue';
-import $ from 'jquery';
-import 'daterangepicker/daterangepicker.js';
-import 'daterangepicker/daterangepicker.css';
-import FormatDate from "../../shared/utils/formatDate";
 import MarkApi from "../../shared/api/markApi";
 import {Calendar} from "v-calendar";
 import 'v-calendar/style.css'
