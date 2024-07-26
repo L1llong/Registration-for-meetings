@@ -28,7 +28,15 @@
             <label>
               Дата отпуска:
             </label>
-            <input type="text" ref="dateRangeInput" v-model="participantData.holidayDate"/>
+              <input
+                  type="text"
+                  placeholder="Выберите дату"
+                  v-model="participantData.holidayDate"
+                  @click="showCalendar = !showCalendar"
+              />
+              <div v-if="showCalendar">
+                  <Calendar :rows="2" @dayclick="handleDayClick" />
+              </div>
           </div>
           <div class="assistant__select">
             <div>
@@ -303,34 +311,34 @@ import 'daterangepicker/daterangepicker.js';
 import 'daterangepicker/daterangepicker.css';
 import FormatDate from "../../shared/utils/formatDate";
 import MarkApi from "../../shared/api/markApi";
-
+import {Calendar} from "v-calendar";
+import 'v-calendar/style.css'
 const props = defineProps({
-    participantIndex: String,
-    participantName: String,
-    participants: Array,
-    assistants: Array,
-    participantData: Object,
-    meetingId: Number,
+  participantIndex: String,
+  participantName: String,
+  participants: Array,
+  assistants: Array,
+  participantData: Object,
+  meetingId: Number,
 });
+let showCalendar = ref(false);
 
-const dateRangeInput = ref(null);
+const formatDate = (date) => {
+    const d = new Date(date);
+    let month = '' + (d.getMonth() + 1);
+    let day = '' + d.getDate();
+    const year = d.getFullYear();
 
-onMounted(() => {
-    $(dateRangeInput.value).daterangepicker({
-        showDropdowns: true, // Показывает выпадающие списки для выбора года и месяца
-        linkedCalendars: false, // Отключает связь между календарями, что позволяет отображать два месяца
-        endDate: props.participantData.holidayDate !== "" ? props.participantData.holidayDate : new Date(),
-    });
+    if (month.length < 2) month = '0' + month;
+    if (day.length < 2) day = '0' + day;
 
-    $(dateRangeInput.value).on('apply.daterangepicker', (event, picker) => {
-        props.participantData.holidayDate = picker.endDate.format('MM/DD/YYYY');
-    });
-});
-
-let selectedAssistants = ref([]);
-
+    return [month, day, year].join('/');
+}
+const handleDayClick = (day) => {
+    props.participantData.holidayDate = formatDate(day.date);
+    showCalendar.value = false; // Скрыть календарь после выбора даты
+}
 let showInput = ref(false);
-
 function handleSelectChange(event) {
   showInput.value = event.target.value === 'Нет варианта';
 }
@@ -427,6 +435,17 @@ const markAbsence = () => {
 </script>
 
 <style lang="scss">
+
+.holiday__date {
+    position: relative !important;
+}
+
+.holiday__date .vc-container {
+    z-index: 1000;
+    background: white;
+    border: 1px solid #ccc;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
 @media (max-width: 1031px) {
 	.daterangepicker {
 		width: 100% !important; // Ширина календаря 100%
