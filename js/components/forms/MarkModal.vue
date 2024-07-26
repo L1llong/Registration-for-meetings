@@ -28,7 +28,7 @@
             <label>
               Дата отпуска:
             </label>
-            <input type="date" v-model="participantData.holidayDate"/>
+            <input type="text" ref="dateRangeInput" v-model="participantData.holidayDate"/>
           </div>
           <div class="assistant__select">
             <div>
@@ -297,9 +297,27 @@
 </template>
 
 <script setup>
-import {ref, defineProps} from 'vue';
+import {ref, defineProps, onMounted} from 'vue';
+import $ from 'jquery';
+import 'daterangepicker/daterangepicker.js';
+import 'daterangepicker/daterangepicker.css';
+import FormatDate from "../../shared/utils/formatDate";
 import MarkApi from "../../shared/api/markApi";
 
+const dateRangeInput = ref(null);
+
+onMounted(() => {
+  $(dateRangeInput.value).daterangepicker({
+    showDropdowns: true, // Показывает выпадающие списки для выбора года и месяца
+    linkedCalendars: false, // Отключает связь между календарями, что позволяет отображать два месяца
+  });
+
+  $(dateRangeInput.value).on('apply.daterangepicker', (event, picker) => {
+      props.participantData.holidayDate = picker.endDate.format('MM/DD/YYYY');
+  });
+});
+
+let selectedAssistants = ref([]);
 let showInput = ref(false);
 
 function handleSelectChange(event) {
@@ -332,7 +350,7 @@ const emit = defineEmits(['mark-participant', 'close-markModal']);
 const markAbsence = () => {
     if (nav_active.value === 'holiday' && props.participantData.holidayDate !== '') {
         try {
-            const date = props.participantData.holidayDate;
+            const date = FormatDate.formatForDatabase(props.participantData.holidayDate);
             const markInfo = {
                 participant_id: props.participantData.id,
                 reason: 'Отпуск',
@@ -672,13 +690,13 @@ hr {
 	border-color: #dddddd;
 }
 
-input[type=checkbox] {
-	width: 20px;
-	height: 20px;
+input[type=checkbox], .another-reason__select input[type=radio] {
+  width: 50px;
+  height: 50px;
 }
 
-span {
-	font-size: unset !important;
+.another-reason__select div {
+    padding: 20px;
 }
 
 .mark-btn {
