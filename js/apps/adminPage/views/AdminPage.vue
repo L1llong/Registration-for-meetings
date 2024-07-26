@@ -25,15 +25,16 @@ const props = defineProps({
     }
 });
 const localUsers = ref([...props.users])
-const addUser = (newUser) => {
+const addUser = (newUser, isAdmin) => {
     let id = localUsers.value.length + 1;
     const newUserAdd = {
         id: id,
         login: newUser.login,
         username: newUser.username,
         password: newUser.password,
-        role: 'ROLE_USER'
+        role: newUser.isAdmin ?  'ROLE_ADMIN,ROLE_USER':'ROLE_USER',
     };
+    console.log(newUserAdd.role)
     localUsers.value.push(newUserAdd);
 };
 const sortUsers = (id) => {

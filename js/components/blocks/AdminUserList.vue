@@ -41,14 +41,14 @@ const emit = defineEmits(['deleteUser','updateUser']);
 
 <style scoped lang="scss">
 .admin-user-list{
+    overflow-y: auto;
+    height: 70vh;
     h2{
         text-align: center;
     }
 }
 .admin-user-list__container{
     padding: 20px;
-    max-height: 1000px;
-    overflow: auto;
     display: flex;
     justify-content: center;
     align-items: center;

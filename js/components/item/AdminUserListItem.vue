@@ -20,7 +20,7 @@
             <button @click="toggleModal">
                 <img src="/js/assets/img/edit.svg">
             </button>
-            <button @click="deleteUser">
+            <button @click="confirmCheck">
                 <img src="/js/assets/img/delete.svg">
             </button>
         </div>
@@ -30,6 +30,11 @@
             @close="toggleModal"
             @updateUser="updateUser"
         />
+        <ConfirmModal
+            v-if="showConfirmModal"
+            @cancel="confirmCheck"
+            @confirm = "deleteUser"
+        />
     </div>
 </template>
 
@@ -37,6 +42,7 @@
 import { ref, computed, watch } from "vue";
 import UserApi from "../../shared/api/userApi";
 import EditUserModal from "../blocks/EditUserModal.vue";
+import ConfirmModal from "../../shared/common/ConfirmModal.vue";
 
 const props = defineProps({
     user: {
@@ -48,6 +54,7 @@ const emit = defineEmits(['deleteUser']);
 
 const showedUser = ref({...props.user});
 const isModalOpen = ref(false);
+const showConfirmModal = ref(false);
 
 const userRoles = computed(() => {
     return parseRoles(showedUser.value.role);
@@ -55,6 +62,7 @@ const userRoles = computed(() => {
 
 const deleteUser = async () => {
     emit("deleteUser", showedUser.value.id);
+    confirmCheck();
     try {
         await UserApi.deleteUser(showedUser.value.id);
         console.log("Пользователь удален успешно");
@@ -62,6 +70,9 @@ const deleteUser = async () => {
         console.error('Ошибка удаления:', error);
     }
 };
+const confirmCheck = () =>{
+    showConfirmModal.value = ! showConfirmModal.value
+}
 
 const toggleModal = () => {
     isModalOpen.value = !isModalOpen.value;
