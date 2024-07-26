@@ -313,7 +313,7 @@ onMounted(() => {
   });
 
   $(dateRangeInput.value).on('apply.daterangepicker', (event, picker) => {
-      props.participantData.holidayDate = picker.endDate.format('MM/DD/YYYY');
+      props.participantData.holidayDate = picker.startDate.format('MM/DD/YYYY') + ' - ' + picker.endDate.format('MM/DD/YYYY');
   });
 });
 
