@@ -358,7 +358,6 @@ const emit = defineEmits(['mark-participant', 'close-markModal']);
 const markAbsence = () => {
     if (nav_active.value === 'holiday' && props.participantData.holidayDate !== '') {
         try {
-            console.log(props.participantData.holidayDate);
             const date = FormatDate.formatForDatabase(props.participantData.holidayDate);
             const markInfo = {
                 participant_id: props.participantData.id,
