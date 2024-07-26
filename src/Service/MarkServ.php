@@ -51,9 +51,7 @@ class MarkServ
         $replacements = $participant->getReplacements();
         $data = [];
         foreach ($replacements as $repl){
-            $date[] = [
-                'id' => $repl->getAssistant()->getId(),
-            ];
+            $data[] = $repl->getAssistant()->getId();
         }
         return $data;
     }

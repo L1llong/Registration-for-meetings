@@ -45,7 +45,7 @@ class MarkController extends AbstractController
             $participant = $participantRepository->getRowsByColumn('id',$participant_id)[0];
 
             $participant->setPresent(false);
-            $participant->setReplaced(true);
+            $participant->setReplaced(false);
             $participant->setReason('');
             $participant->setCity('');
             $participant->setDate(null);
@@ -95,7 +95,6 @@ class MarkController extends AbstractController
             }
             elseif ($data['isPresent']) {
                 $participant->setPresent(true);
-                $participant->setReplaced(false);
             }
             $entityManager->persist($participant);
             $entityManager->flush();

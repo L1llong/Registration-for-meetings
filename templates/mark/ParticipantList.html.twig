@@ -1,73 +1,73 @@
-<<<<<<< HEAD
-<html>
-<head>
-    <title>Главная</title>
-    <style>
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 8px;
-        }
-        th {
-            background-color: #f2f2f2;
-            text-align: left;
-        }
-    </style>
-</head>
-<body>
-<h1></h1>
-<table>
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Position</th>
-        <th>Name</th>
-        <th>Position</th>
-        <th>isPresent</th>
-        <th>reason</th>
-        <th>assistants</th>
-        <th>holidayDate</th>
-        <th>selectedAssistants</th>
-        <th>city</th>
-        <th>anotherReason</th>
-        <th>comment</th>
+{#<html>#}
+{#<head>#}
+{#    <title>Главная</title>#}
+{#    <style>#}
+{#        table {#}
+{#            width: 100%;#}
+{#            border-collapse: collapse;#}
+{#        }#}
 
-    </tr>
-    </thead>
-    <tbody>
-    {% for dat in data %}
-        <tr>
-            <td>{{ dat.id }}</td>
-            <td>{{ dat.position }}</td>
-            <td>{{ dat.name }}</td>
-            <td>{{ dat.checked }}</td>
-            <td>{{ dat.isPresent }}</td>
-            <td>{{ dat.reason }}</td>
-            <td>{% for assist in dat.assistants %}
-                <p>{{ assist.id }} </p>
-                    <p> {{ assist.name }}</p>
-                    <br>
-                {% endfor %}
-            </td>
-            <td>{{ dat.holidayDate }}</td>
-            <td>{% for SA in dat.selectedAssistants %}
-                    <p>{{ SA.id }} </p>
-                    <br>
-                {% endfor %}</td>
-            <td>{{ dat.city }}</td>
-            <td>{{ dat.anotherReason }}</td>
-            <td>{{ dat.comment }}</td>
+{#        th, td {#}
+{#            border: 1px solid #ddd;#}
+{#            padding: 8px;#}
+{#        }#}
 
-        </tr>
-    {% endfor %}
-    </tbody>
-</table>
-</body>
-</html>
-=======
+{#        th {#}
+{#            background-color: #f2f2f2;#}
+{#            text-align: left;#}
+{#        }#}
+{#    </style>#}
+{#</head>#}
+{#<body>#}
+{#<h1></h1>#}
+{#<table>#}
+{#    <thead>#}
+{#    <tr>#}
+{#        <th>ID</th>#}
+{#        <th>Position</th>#}
+{#        <th>Name</th>#}
+{#        <th>Position</th>#}
+{#        <th>isPresent</th>#}
+{#        <th>reason</th>#}
+{#        <th>assistants</th>#}
+{#        <th>holidayDate</th>#}
+{#        <th>selectedAssistants</th>#}
+{#        <th>city</th>#}
+{#        <th>anotherReason</th>#}
+{#        <th>comment</th>#}
+
+{#    </tr>#}
+{#    </thead>#}
+{#    <tbody>#}
+{#    {% for dat in data %}#}
+{#        <tr>#}
+{#            <td>{{ dat.id }}</td>#}
+{#            <td>{{ dat.position }}</td>#}
+{#            <td>{{ dat.name }}</td>#}
+{#            <td>{{ dat.checked }}</td>#}
+{#            <td>{{ dat.isPresent }}</td>#}
+{#            <td>{{ dat.reason }}</td>#}
+{#            <td>{% for assist in dat.assistants %}#}
+{#                    <p>{{ assist.id }} </p>#}
+{#                    <p> {{ assist.name }}</p>#}
+{#                    <br>#}
+{#                {% endfor %}#}
+{#            </td>#}
+{#            <td>{{ dat.holidayDate }}</td>#}
+{#            <td>{% for SA in dat.selectedAssistants %}#}
+{#                    <p>{{ SA.id }} </p>#}
+{#                    <br>#}
+{#                {% endfor %}</td>#}
+{#            <td>{{ dat.city }}</td>#}
+{#            <td>{{ dat.anotherReason }}</td>#}
+{#            <td>{{ dat.comment }}</td>#}
+
+{#        </tr>#}
+{#    {% endfor %}#}
+{#    </tbody>#}
+{#</table>#}
+{#</body>#}
+{#</html>#}
 {% extends 'base.html.twig' %}
 {% block javascripts %}
     <script type="text/javascript" src="{{ asset('markParticipants.bundle.js') }}"></script>
@@ -88,10 +88,10 @@
                 "city": "{{ participant.city }}",
                 "comment": "{{ participant.comment }}",
                 "assistants": [
-                {% for assistant in participant.assistants %}
+                    {% for assistant in participant.assistants %}
                     {
                         {% for key, value in assistant %}
-                            "{{ key }}": "{{ value }}",
+                        "{{ key }}": "{{ value }}",
                         {% endfor %}
                     },
                     {% endfor %}
@@ -109,7 +109,7 @@
 
         const info = {
             {% for key, value in basicInfo %}
-                "{{ key }}": "{{ value }}",
+            "{{ key }}": "{{ value }}",
             {% endfor %}
         };
 
