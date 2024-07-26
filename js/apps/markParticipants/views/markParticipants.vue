@@ -55,7 +55,7 @@
           <label
               :for="`switch-${participant.id}`"
           >
-            Toggle
+            Переключить
           </label>
         </div>
       </div>
@@ -251,179 +251,192 @@ const handleClick = (tab) => {
 @import "../../../assets/styles/scss/reset.scss";
 
 @media (max-width: 1031px) {
+	.markParticipants {
+		width: 100% !important;
+		font-size: 25px;
+		margin: unset !important;
+	}
 
+	.markParticipants__header {
+		span {
+			display: none;
+		}
 
-  .markParticipants {
-    width: 100%;
-    font-size: 25px;
-  }
+		button {
+			font-size: 35px;
+			margin-left: unset;
+			width: 400px;
+		}
+	}
 
-  .markParticipants__header {
-    span {
-      display: none;
-    }
+	.input-search {
+		font-size: 35px;
+		height: 90px !important;
+		width: 97% !important;
+	}
 
-    button {
-      font-size: 35px;
-      margin-left: unset;
-      width: 400px;
-    }
-  }
+	.markParticipants__content-body {
+		font-size: xxx-large !important;
 
-  .input-search {
-    font-size: 35px;
-    height: 90px !important;
-  }
+		.content-body__items {
+			gap: 20px;
+			padding: 30px 10px !important;
+			margin-bottom: 80px !important;
 
-  .markParticipants__content-body {
-    font-size: xxx-large !important;
+			label {
+				width: 100px !important;
+				height: 50px !important;
+			}
 
-    .content-body__items {
-      gap: 20px;
-    }
-  }
+			label:after {
+				top: 10px !important;
+				width: 30px !important;
+				height: 30px !important;
+			}
+		}
+	}
 
-  span {
-    font-size: 50px !important;
-  }
-  h4 {
-    font-size: unset !important;
-  }
+	span {
+		font-size: 50px !important;
+	}
+	h4 {
+		font-size: unset !important;
+	}
 }
 
 .markParticipants {
-  padding: 0 20px;
-  margin-top: 50px;
+	width: 50%;
+	padding: 0 20px;
+	margin: 100px auto 0 auto;
 }
 
 .markParticipants__header {
-  display: flex;
-  align-items: center;
-  margin-bottom: 20px;
+	display: flex;
+	align-items: center;
+	margin-bottom: 20px;
 }
 
-
 .markParticipants__content {
-  overflow-y: auto;
-  border-radius: 10px;
-  border: #CFCED4 1px solid;
-  height: 80vh;
+	overflow-y: auto;
+	border-radius: 10px;
+	border: #CFCED4 1px solid;
+	height: 80vh;
 }
 
 .markParticipants__content-header {
-  text-align: center;
-  margin: 20px 0;
-  border-bottom: #CFCED4 1px solid;
-  padding-bottom: 20px;
+	text-align: center;
+	margin: 20px 0;
+	border-bottom: #CFCED4 1px solid;
+	padding-bottom: 20px;
 
-  span {
-    cursor: pointer;
-    display: inline-block;
-    margin: 0;
-  }
+	span {
+		cursor: pointer;
+		display: inline-block;
+		margin: 0;
+	}
 }
 
 .markParticipants__content-body {
-  font-size: xx-large;
-  overflow-y: auto;
+	font-size: 18px;
+	overflow-y: auto;
 
-  .content-body__items {
-    display: flex;
-    align-items: center;
-    border: #CFCED4 1px solid;
-    border-radius: 10px;
-    padding: 30px 10px;
-    background: #F0F0F3;
-    margin-bottom: 80px;
+	.content-body__items {
+		display: flex;
+		align-items: center;
+		border: #CFCED4 1px solid;
+		border-radius: 10px;
+		padding: 20px;
+		background: #F0F0F3;
+		margin-bottom: 30px;
 
-    input[type=checkbox] {
-      height: 0;
-      width: 0;
-      visibility: hidden;
-      margin-left: auto;
-    }
+		input[type=checkbox] {
+			height: 0;
+			width: 0;
+			visibility: hidden;
+			margin-left: auto;
+		}
 
-    label {
-      cursor: pointer;
-      text-indent: -9999px;
-      width: 100px;
-      height: 50px;
-      background: grey;
-      display: block;
-      border-radius: 100px;
-      position: relative;
-    }
+		label {
+			cursor: pointer;
+			text-indent: -9999px;
+			width: 50px;
+			height: 25px;
+			background: grey;
+			display: block;
+			border-radius: 100px;
+			position: relative;
+		}
 
-    label:after {
-      content: '';
-      position: absolute;
-      top: 10px;
-      left: 5px;
-      width: 30px;
-      height: 30px;
-      background: #fff;
-      border-radius: 90px;
-      transition: 0.1s;
-    }
+		label:after {
+			content: '';
+			position: absolute;
+			top: 5px;
+			left: 5px;
+			width: 15px;
+			height: 15px;
+			background: #fff;
+			border-radius: 90px;
+			transition: 0.1s;
+		}
 
-    input:checked + label {
-      background: #9A41FE;
-    }
+		input:checked + label {
+			background: #9A41FE;
+		}
 
-    input:checked + label:after {
-      left: calc(100% - 5px);
-      transform: translateX(-100%);
-    }
+		input:checked + label:after {
+			left: calc(100% - 5px);
+			transform: translateX(-100%);
+		}
 
-    label:active:after {
-      width: 30px;
-    }
+		label:active:after {
+			width: 30px;
+		}
 
-  }
+	}
 }
 
 button {
-  color: white;
-  background-color: #6C11C9;
-  border: none;
-  border-radius: 10px;
-  padding: 10px 20px;
-  font-size: 20px;
-  margin-left: auto;
+	color: white;
+	background-color: #6C11C9;
+	border: none;
+	border-radius: 10px;
+	padding: 10px 20px;
+	font-size: 20px;
+	margin-left: auto;
 }
 
 .input-search {
-  width: 97%;
-  height: 40px;
-  border-radius: 5px;
-  padding: 4px 16px;
-  font-weight: normal;
-  border: #888888 1px solid;
-  margin-bottom: 30px;
+	width: 95%;
+	height: 40px;
+	border-radius: 5px;
+	padding: 4px 16px;
+	font-weight: normal;
+	border: #888888 1px solid;
+	margin-bottom: 30px;
 }
 
 span {
-  font-size: 18px;
-  margin-top: 10px;
-  padding: 10px 20px;
+	font-size: 18px;
+	margin-top: 10px;
+	padding: 10px 20px;
 }
 
 .active {
-  background: #FCF6FF;
-  color: #6C11C9;
-  text-decoration: underline;
-  text-underline-offset: 10px;
+	background: #FCF6FF;
+	color: #6C11C9;
+	text-decoration: underline;
+	text-underline-offset: 10px;
 }
 
 h4 {
-  margin: 0;
-  font-size: x-large;
+	margin: 0;
+	font-size: x-large;
 }
 
 .being-edited {
-  border: 3px solid #6C11C9 !important;
-  pointer-events: none; // Отключает взаимодействие с элементом
-  opacity: 0.5;
+	border: 3px solid #6C11C9 !important;
+	pointer-events: none; // Отключает взаимодействие с элементом
+	opacity: 0.5;
 }
 </style>
 

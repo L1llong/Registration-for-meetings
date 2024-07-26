@@ -39,6 +39,9 @@ class Person
     #[ORM\OneToMany(targetEntity: Assistance::class, mappedBy: 'assistant')]
     private Collection $assistances;
 
+    #[ORM\Column(nullable: true)]
+    private ?bool $isDeleted = null;
+
     public function __construct()
     {
         $this->participants = new ArrayCollection();
@@ -161,6 +164,18 @@ class Person
                 $assistance->setAssistant(null);
             }
         }
+
+        return $this;
+    }
+
+    public function isDeleted(): ?bool
+    {
+        return $this->isDeleted;
+    }
+
+    public function setDeleted(?bool $isDeleted): static
+    {
+        $this->isDeleted = $isDeleted;
 
         return $this;
     }

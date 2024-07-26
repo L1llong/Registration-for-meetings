@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit MyPost{% endblock %}
+
+{% block body %}
+    <h1>Edit MyPost</h1>
+
+    {{ include('my_post/_form.html.twig', {'button_label': 'Update'}) }}
+
+    <a href="{{ path('app_my_post_index') }}">back to list</a>
+
+    {{ include('my_post/_delete_form.html.twig') }}
+{% endblock %}
