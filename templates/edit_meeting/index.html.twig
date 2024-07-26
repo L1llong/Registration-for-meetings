@@ -5,6 +5,7 @@
 {% block body %}
     <div id="app"></div>
     <script>
+
         const meeting = [];
 
         meeting['id'] = {{ meeting['id'] }};
@@ -23,7 +24,13 @@
                             {% for k, v in value %}
                             {
                                 {% for ke, va in v %}
-                                "{{ ke }}": "{{ va|join('; ') }}",
+                                    {% set continue = false %}
+                                    {% if va == "replacements" %}
+                                        {% set continue = true %}
+                                    {% endif %}
+                                    {% if continue %}
+                                        "{{ ke }}": "{{ va|join('; ') }}",
+                                    {% endif %}
                                 {% endfor %}
                             },
                             {% endfor %}
