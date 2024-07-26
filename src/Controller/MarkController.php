@@ -83,7 +83,7 @@ class MarkController extends AbstractController
                 if ($data['anotherReason'] == 'Нет варианта')
                     $participant->setComment($data['comment']);
                 else
-                    $participant->setComment($data['anotherReason']."\n".$data['comment']);
+                    $participant->setComment($data['anotherReason']."<w:br/>".$data['comment']);
 
                 foreach ($participant->getReplacements() as $repl){
                     $participant->removeReplacement($repl);

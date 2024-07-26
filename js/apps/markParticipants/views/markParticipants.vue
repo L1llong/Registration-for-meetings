@@ -224,6 +224,7 @@ const openModal = (participant, index) => {
   assistants.value = participant.assistants;
   participantData.value = {
     ...participant,
+    anotherReason: participant.anotherReason || '',
     comment: participant.comment || '',
     selectedAssistants: participant.selectedAssistants || [],
     holidayDate: participant.holidayDate || '',
