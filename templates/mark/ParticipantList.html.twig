@@ -17,20 +17,19 @@
                 "holidayDate": "{{ participant.holidayDate }}",
                 "city": "{{ participant.city }}",
                 "comment": "{{ participant.comment }}",
+                "anotherReason": "{{ participant.anotherReason }}",
                 "assistants": [
-                {% for assistant in participant.assistants %}
+                    {% for assistant in participant.assistants %}
                     {
                         {% for key, value in assistant %}
-                            "{{ key }}": "{{ value }}",
+                        "{{ key }}": "{{ value }}",
                         {% endfor %}
                     },
-                    {% endfor %}
+                {% endfor %}
                 ],
                 "selectedAssistants": [
                     {% for key, value in participant.selectedAssistants %}
-                    {
-                        "{{ key }}": "{{ value }}",
-                    },
+                        {{ value }},
                     {% endfor %}
                 ],
             },
@@ -39,7 +38,7 @@
 
         const info = {
             {% for key, value in basicInfo %}
-                "{{ key }}": "{{ value }}",
+            "{{ key }}": "{{ value }}",
             {% endfor %}
         };
 

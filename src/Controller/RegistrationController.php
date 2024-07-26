@@ -47,7 +47,10 @@ class RegistrationController extends AbstractController
                 $user,
                 $data['password']
             ));
-        $user->setRoles(['ROLE_USER']);
+        if(isset($data['isAdmin']) && $data['isAdmin']) {
+            $user->addRole('ROLE_ADMIN');
+        }
+        $user->addRole('ROLE_USER');
         $entityManager->persist($user);
         $entityManager->flush();
 

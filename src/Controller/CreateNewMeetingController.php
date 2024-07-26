@@ -41,10 +41,11 @@ class CreateNewMeetingController extends AbstractController
     {
         $user = $this->getUser();
         if (!$user) {
-            $username = 'You are not logged in.';
-            //throw $this->createAccessDeniedException('You are not logged in.');
+            $username = false;
+            $isAdmin = false;
         }
         else{
+            $isAdmin = in_array("ROLE_ADMIN", $user->getRoles());
             $username = $user->getUsername();
         }
         $templs = $meetingsServ->getAllMeetings('templates');
@@ -56,6 +57,7 @@ class CreateNewMeetingController extends AbstractController
             'controller_name' => 'CreateNewMeetingController',
             'templs' => $templs,
             'username' => $username,
+            'isAdmin' => $isAdmin,
             'csrf_token' => $csrfToken,
         ]);
     }
