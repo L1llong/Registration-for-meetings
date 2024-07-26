@@ -109,8 +109,8 @@ class MarkController extends AbstractController
 
         $user = $this->getUser();
         if (!$user) {
-            $username = 'No name';
-            //throw $this->createAccessDeniedException('You are not logged in.');
+            $username = false;
+            $isAdmin = false;
         } else {
             $username = $user->getUsername();
         }
@@ -128,6 +128,7 @@ class MarkController extends AbstractController
             'data' => $data,
             'basicInfo' => $basicInfo,
             'username' => $username,
+            'isAdmin' => $isAdmin
         ]);
 
     }

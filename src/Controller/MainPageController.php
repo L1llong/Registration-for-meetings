@@ -37,10 +37,11 @@ class MainPageController extends AbstractController
     {
         $user = $this->getUser();
         if (!$user) {
-            $username = 'No name';
-            //throw $this->createAccessDeniedException('You are not logged in.');
+            $username = false;
+            $isAdmin = false;
         }
         else{
+            $isAdmin = in_array("ROLE_ADMIN", $user->getRoles());
             $username = $user->getUsername();
         }
 
@@ -56,6 +57,7 @@ class MainPageController extends AbstractController
             'meetings' => $data,
             'tab' => $active_tab,
             'username' => $username,
+            'isAdmin' => $isAdmin,
             'counts' => $counts
         ]);
 //        return $this->json([
