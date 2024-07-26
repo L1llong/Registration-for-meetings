@@ -32,7 +32,7 @@ use DOMDocument;
 
 class MainPageController extends AbstractController
 {
-    #[Route('/main_page', name: 'app_all_meetings')]
+    #[Route('/main_page', name: 'app_all_meetings', methods: ['GET', 'POST'])]
     public function index(MeetingsServ $meetingsServ, Request $request): Response
     {
         $user = $this->getUser();
@@ -49,16 +49,39 @@ class MainPageController extends AbstractController
         $period = json_decode($request->getContent(), true);
         if ($active_tab !== null) {
             $data = $meetingsServ->getAllMeetings($active_tab, $period);
+            $counts = $meetingsServ->getCountsMeeting($period, $active_tab);
         } else {
             $data = $meetingsServ->getAllMeetings('planned', $period);
+            $counts = $meetingsServ->getCountsMeeting($period, "planned");
         }
-        $counts = $meetingsServ->getCountsMeeting();
+        if ($active_tab == 'completed')
+        {
+            $start_default = (new \DateTime())->setTime(0, 0, 0);
+            $final_default = new \DateTime('+7 days');
+        }
+        else
+        {
+            $start_default = (new \DateTime())->setTime(0, 0, 0)->modify('-7 days');
+            $final_default = (new \DateTime())->setTime(23, 59, 59);
+        }
+
+        if ($request->isMethod('POST')) {
+            return new JsonResponse([
+                'meetings' => $data,
+                'tab' => $active_tab,
+                'username' => $username,
+                'counts' => $counts,
+            ], 201);
+        }
+
         return $this->render('main_page/index.html.twig', [
             'meetings' => $data,
             'tab' => $active_tab,
             'username' => $username,
+            'counts' => $counts,
+            'start_default' => $start_default->format('d-m-Y'),
+            'final_default' => $final_default->format('d-m-Y'),
             'isAdmin' => $isAdmin,
-            'counts' => $counts
         ]);
 //        return $this->json([
 //            'meetings' => $data,
