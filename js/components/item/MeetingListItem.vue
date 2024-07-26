@@ -28,7 +28,7 @@
             {{ meeting.time || 'Время пустое' }}
         </td>
         <td :class="{ 'empty-field': !meeting.guest_count }">
-            {{ meeting.guest_count || 'Кол-во пустое' }}
+            {{ meeting.guest_count || 0 }}
         </td>
 
         <td class="meeting-list-item__btn">
@@ -41,22 +41,22 @@
                         :id="meeting.id"
                     />
                     <DeleteButton
-                        @meeting-deleted="deleteMeeting"
+                        @click="showConfirmationModal('delete')"
                     />
                 </div>
 
                 <div v-else-if="currentTab==='basket'">
                     <RestoreButton
-                        @meeting-rebuild="rebuildMeeting"
+                        @click="showConfirmationModal('restore')"
                     />
                     <DeleteButton
-                        @meeting-deleted="deleteMeeting"
+                        @click.stop="showConfirmationModal('delete')"
                     />
                 </div>
 
                 <div v-else-if="currentTab==='completed'">
                     <DeleteButton
-                        @meeting-deleted="deleteMeeting"
+                        @click.stop="showConfirmationModal('delete')"
                     />
                 </div>
 
@@ -70,10 +70,17 @@
         <ItemModalBlock
             :meeting-id="meeting.id"
             :is-visible="isPopupVisible"
-            @delete-meeting="deleteMeeting"
+            @delete-meeting="showConfirmationModal('delete')"
             @stop-meeting='stopMeeting'
             @toggle-popup="togglePopup"
         />
+        <ConfirmModal
+            v-if="showConfirmModal"
+            :action-type="actionType"
+            @confirm="confirmAction"
+            @cancel="showConfirmModal = false"
+        />
+
     </tr>
 </template>
 
@@ -85,6 +92,7 @@ import RefactorButton from "../../shared/ui/refactorButton/RefactorButton.vue";
 import DeleteButton from "../../shared/ui/deleteButton/DeleteButton.vue";
 import EllipsisButton from "../../shared/ui/ellipsisButton/EllipsisButton.vue";
 import RestoreButton from "../../shared/ui/restoreButton/RestoreButton.vue";
+import ConfirmModal from "../../shared/common/ConfirmModal.vue";
 
 const props = defineProps({
     meeting: {
@@ -100,9 +108,25 @@ const props = defineProps({
 const emit = defineEmits(['toggleSelect', 'meeting-deleted', 'meeting-rebuild','meeting-stoped']);
 
 const isPopupVisible = ref(false);
+const showConfirmModal = ref(false);
+const actionType = ref('');
 
 const togglePopup = () => {
     isPopupVisible.value = !isPopupVisible.value;
+};
+
+const showConfirmationModal = (type) => {
+    actionType.value = type;
+    showConfirmModal.value = true;
+};
+
+const confirmAction = async () => {
+    if (actionType.value === 'delete') {
+        await deleteMeeting();
+    } else if (actionType.value === 'restore') {
+        await rebuildMeeting();
+    }
+    showConfirmModal.value = false;
 };
 
 const rebuildMeeting = async () => {
@@ -114,6 +138,7 @@ const rebuildMeeting = async () => {
     }
     window.location.reload();
 };
+
 const deleteMeeting = async () => {
     emit('meeting-deleted', props.meeting.id);
     try {
@@ -122,8 +147,8 @@ const deleteMeeting = async () => {
         console.error('Ошибка удаления одного:', error);
     }
     window.location.reload();
-
 };
+
 const stopMeeting = async () => {
     emit('meeting-stop', props.meeting.id);
     try {
@@ -133,6 +158,7 @@ const stopMeeting = async () => {
     }
     window.location.reload();
 };
+
 const openMeetingDetails = () => {
     if (!hasQueryParams.value) {
         window.location.href = `/mark/${props.meeting.id}`;

@@ -35,7 +35,7 @@
                     @click="showFilterInput=!showFilterInput"
                 >
                     <div>
-                        Фильтр
+                        Период
                     </div>
                     <div>
                         <img
@@ -49,14 +49,20 @@
                     class="input-container__filter-inputs"
                 >
                     <div class="input-container__filter-input-group">
-                        <label for="date-from">От</label>
-                        <input type="date" id="date-from" :value="today" placeholder="От">
+                        <label for="date-from">От:</label>
+                        <input type="date" id="date-from" v-model="filterDatePeriod.start" placeholder="От">
                     </div>
                     <div class="input-container__filter-input-group">
-                        <label for="date-to">До</label>
-                        <input type="date" id="date-to" placeholder="До">
+                        <label for="date-to">До:</label>
+                        <input type="date" id="date-to" v-model="filterDatePeriod.finish" placeholder="До">
                     </div>
-                    <button>Показать</button>
+                    <div v-if="errorMessage.length>0" class="input-container__error-message">{{ errorMessage }}</div>
+                    <button
+                        @click="sendFilterDate"
+                        :disabled="!isFormValid"
+                    >
+                        Показать
+                    </button>
                 </div>
             </div>
         </div>
@@ -65,16 +71,22 @@
 
 <script setup>
 import {computed, ref, watch} from "vue";
+import MeetingsApi from "../../shared/api/meetingsApi";
 
 const props = defineProps({
     searchQuery: String,
     isHidden: Boolean
 });
-const emit = defineEmits(['update-search-query', 'toggleHidden']);
+const emit = defineEmits(['update-search-query', 'toggleHidden','meetingsChanged']);
 
 const localSearchQuery = ref(props.searchQuery);
 const showFilterInput = ref(false);
 const today = new Date().toISOString().split('T')[0];
+const filterDatePeriod = ref({
+    start: '',
+    finish: ''
+});
+const errorMessage = ref('');
 
 watch(localSearchQuery, (newValue) => {
     emit('update-search-query', newValue);
@@ -83,10 +95,42 @@ watch(localSearchQuery, (newValue) => {
 const createNewMeeting = () => {
     window.location.href = '/new_meeting';
 };
+
 const currentTab = computed(() => {
     const urlParams = new URLSearchParams(window.location.search);
     return urlParams.get('tab');
 });
+
+const formatDate = (date) => {
+    if (!date) return '';
+    const [year, month, day] = date.split('-');
+    return `${day}-${month}-${year}`;
+};
+
+const isFormValid = computed(() => {
+    return filterDatePeriod.value.start && filterDatePeriod.value.finish;
+});
+
+const sendFilterDate = async () => {
+    if (!isFormValid.value) {
+        errorMessage.value = 'Пожалуйста, заполните оба поля даты';
+        return;
+    }
+
+    const formattedData = {
+        start: formatDate(filterDatePeriod.value.start),
+        finish: formatDate(filterDatePeriod.value.finish)
+    };
+    try {
+        const response = await MeetingsApi.sortMeetingByDate(currentTab.value,formattedData);
+        const responceData = response.data;
+        emit('meetingsChanged', responceData);
+        showFilterInput.value = !showFilterInput.value
+        errorMessage.value = '';
+    } catch (error) {
+        console.error('Error:', error);
+    }
+};
 </script>
 
 <style scoped lang="scss">
@@ -182,6 +226,7 @@ const currentTab = computed(() => {
 
     .input-container__filter-items {
         display: flex;
+        gap:15px;
         align-items: center;
     }
 
@@ -190,7 +235,7 @@ const currentTab = computed(() => {
         align-items: center;
         flex-direction: column;
         position: absolute;
-        bottom:-160px;
+        bottom:-170px;
         z-index: 1;
         gap: 10px;
         margin-top: 20px;
@@ -239,5 +284,10 @@ const currentTab = computed(() => {
             }
         }
     }
+}
+.input-container__error-message {
+    color: red;
+    font-size: 14px;
+    margin-top: 5px;
 }
 </style>

@@ -3,6 +3,7 @@
         <MainPageLayout
             :search-query="searchQuery"
             @update-search-query="searchQuery = $event"
+            @meetings-changed = "$emit('meetingsChanged', $event)"
         />
         <MeetingList
             :meetings="filteredGuests"
@@ -27,7 +28,7 @@ const props = defineProps({
     }
 });
 const today = new Date().toISOString().split('T')[0];
-const emit = defineEmits(['allMeetingsDeleted', 'allMeetingsRebuild', 'meetingDeleted', 'meetingRebuild','meetingStoped']);
+const emit = defineEmits(['allMeetingsDeleted', 'allMeetingsRebuild', 'meetingDeleted', 'meetingRebuild','meetingStoped','meetingsChanged']);
 
 const searchQuery = ref('');
 

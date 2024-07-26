@@ -1,5 +1,8 @@
 <template>
     <div class="default-main-page">
+        <MainPageLayout
+            @meetings-changed = "$emit('meetingsChanged', $event)"
+        />
         <div class="default-main-page__content">
             <img
                 src="/js/assets/img/main-page-default.png"
@@ -9,9 +12,9 @@
                 Создайте новое собрание
             </div>
             <div class="content__subtitle">
-                Добавьте гостей по одному или используйте шаблон,
+                Не нашлось собраний за заданный период,
                 <br>
-                чтобы добавить сразу много гостей
+                поробуйте изменить или создайте новое
             </div>
             <div class="content__button">
                 <a href="/new_meeting">
@@ -22,17 +25,21 @@
     </div>
 </template>
 
-<script>
-
+<script setup>
+import MainPageLayout from "./MainPageLayout.vue";
+const emit = defineEmits(['meetingsChanged'])
 </script>
 
 <style scoped lang="scss">
 .default-main-page{
-    display: flex;
-    justify-content: center;
+    align-items: center;
 
 }
+.main-page-layout{
+    margin-bottom: 0;
+}
 .default-main-page__content{
+    margin:0 auto;
     width:40%;
     & img{
         width: 100%;
