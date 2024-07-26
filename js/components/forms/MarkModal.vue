@@ -304,20 +304,31 @@ import 'daterangepicker/daterangepicker.css';
 import FormatDate from "../../shared/utils/formatDate";
 import MarkApi from "../../shared/api/markApi";
 
+const props = defineProps({
+    participantIndex: String,
+    participantName: String,
+    participants: Array,
+    assistants: Array,
+    participantData: Object,
+    meetingId: Number,
+});
+
 const dateRangeInput = ref(null);
 
 onMounted(() => {
-  $(dateRangeInput.value).daterangepicker({
-    showDropdowns: true, // Показывает выпадающие списки для выбора года и месяца
-    linkedCalendars: false, // Отключает связь между календарями, что позволяет отображать два месяца
-  });
+    $(dateRangeInput.value).daterangepicker({
+        showDropdowns: true, // Показывает выпадающие списки для выбора года и месяца
+        linkedCalendars: false, // Отключает связь между календарями, что позволяет отображать два месяца
+        endDate: props.participantData.holidayDate !== "" ? props.participantData.holidayDate : new Date(),
+    });
 
-  $(dateRangeInput.value).on('apply.daterangepicker', (event, picker) => {
-      props.participantData.holidayDate = picker.startDate.format('MM/DD/YYYY') + ' - ' + picker.endDate.format('MM/DD/YYYY');
-  });
+    $(dateRangeInput.value).on('apply.daterangepicker', (event, picker) => {
+        props.participantData.holidayDate = picker.endDate.format('MM/DD/YYYY');
+    });
 });
 
 let selectedAssistants = ref([]);
+
 let showInput = ref(false);
 
 function handleSelectChange(event) {
@@ -328,14 +339,6 @@ let selectIsHidden = ref(true);
 const toggleAssistant = () => {
   selectIsHidden.value = !selectIsHidden.value;
 }
-const props = defineProps({
-  participantIndex: String,
-  participantName: String,
-  participants: Array,
-  assistants: Array,
-  participantData: Object,
-  meetingId: Number,
-});
 
 let nav_active = ref('holiday');
 let nav_items = ref([

@@ -94,13 +94,11 @@
                         "{{ key }}": "{{ value }}",
                         {% endfor %}
                     },
-                    {% endfor %}
+                {% endfor %}
                 ],
                 "selectedAssistants": [
                     {% for key, value in participant.selectedAssistants %}
-                    {
-                        "{{ key }}": "{{ value }}",
-                    },
+                        {{ value }},
                     {% endfor %}
                 ],
             },
