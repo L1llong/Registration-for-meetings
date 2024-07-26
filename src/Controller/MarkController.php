@@ -45,7 +45,7 @@ class MarkController extends AbstractController
             $participant = $participantRepository->getRowsByColumn('id',$participant_id)[0];
 
             $participant->setPresent(false);
-            $participant->setReplaced(true);
+            $participant->setReplaced(false);
             $participant->setReason('');
             $participant->setCity('');
             $participant->setDate(null);
@@ -54,7 +54,8 @@ class MarkController extends AbstractController
 
             $participant->setReason($data['reason']);
             if ($data['reason'] == 'Отпуск'){
-                $participant->setDate(DateTime::createFromFormat('d-m', $data['date']));
+                $date = new \DateTime($data['date']);
+                $participant->setDate($date);
                 $participant->setComment($data['comment']);
 
                 foreach ($data['assistant'] as $assistant_id) {
@@ -86,7 +87,7 @@ class MarkController extends AbstractController
                     $participant->setComment($data['anotherReason']."<w:br/>".$data['comment']);
 
                 foreach ($participant->getReplacements() as $repl){
-                    $participant->removeReplacement();
+                    $participant->removeReplacement($repl);
                 }
                 foreach ($data['assistant'] as $assistant_id) {
                     $markServ->AddNewReplacement($participant_id, $assistant_id, $entityManager);
@@ -95,7 +96,6 @@ class MarkController extends AbstractController
             }
             elseif ($data['isPresent']) {
                 $participant->setPresent(true);
-                $participant->setReplaced(false);
             }
             $entityManager->persist($participant);
             $entityManager->flush();
@@ -109,8 +109,8 @@ class MarkController extends AbstractController
 
         $user = $this->getUser();
         if (!$user) {
-            $username = 'No name';
-            //throw $this->createAccessDeniedException('You are not logged in.');
+            $username = false;
+            $isAdmin = false;
         } else {
             $username = $user->getUsername();
         }
@@ -128,6 +128,7 @@ class MarkController extends AbstractController
             'data' => $data,
             'basicInfo' => $basicInfo,
             'username' => $username,
+            'isAdmin' => $isAdmin
         ]);
 
     }

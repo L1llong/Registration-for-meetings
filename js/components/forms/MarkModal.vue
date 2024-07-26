@@ -28,7 +28,15 @@
             <label>
               Дата отпуска:
             </label>
-            <input type="date" v-model="participantData.holidayDate"/>
+              <input
+                  type="text"
+                  placeholder="Выберите дату"
+                  v-model="participantData.holidayDate"
+                  @click="showCalendar = !showCalendar"
+              />
+              <div v-if="showCalendar">
+                  <Calendar :rows="2" @dayclick="handleDayClick" />
+              </div>
           </div>
           <div class="assistant__select">
             <div>
@@ -297,19 +305,11 @@
 </template>
 
 <script setup>
-import {ref, defineProps} from 'vue';
+import {ref, defineProps, onMounted} from 'vue';
 import MarkApi from "../../shared/api/markApi";
-
-let showInput = ref(false);
-
-function handleSelectChange(event) {
-  showInput.value = event.target.value === 'Нет варианта';
-}
-
-let selectIsHidden = ref(true);
-const toggleAssistant = () => {
-  selectIsHidden.value = !selectIsHidden.value;
-}
+import {Calendar} from "v-calendar";
+import 'v-calendar/style.css'
+import FormatDate from "../../shared/utils/formatDate";
 const props = defineProps({
   participantIndex: String,
   participantName: String,
@@ -318,6 +318,32 @@ const props = defineProps({
   participantData: Object,
   meetingId: Number,
 });
+let showCalendar = ref(false);
+
+const formatDate = (date) => {
+    const d = new Date(date);
+    let month = '' + (d.getMonth() + 1);
+    let day = '' + d.getDate();
+    const year = d.getFullYear();
+
+    if (month.length < 2) month = '0' + month;
+    if (day.length < 2) day = '0' + day;
+
+    return [month, day, year].join('/');
+}
+const handleDayClick = (day) => {
+    props.participantData.holidayDate = formatDate(day.date);
+    showCalendar.value = false; // Скрыть календарь после выбора даты
+}
+let showInput = ref(false);
+function handleSelectChange(event) {
+  showInput.value = event.target.value === 'Нет варианта';
+}
+
+let selectIsHidden = ref(true);
+const toggleAssistant = () => {
+  selectIsHidden.value = !selectIsHidden.value;
+}
 
 let nav_active = ref('holiday');
 let nav_items = ref([
@@ -332,7 +358,7 @@ const emit = defineEmits(['mark-participant', 'close-markModal']);
 const markAbsence = () => {
     if (nav_active.value === 'holiday' && props.participantData.holidayDate !== '') {
         try {
-            const date = props.participantData.holidayDate;
+            const date = FormatDate.formatForDatabase(props.participantData.holidayDate);
             const markInfo = {
                 participant_id: props.participantData.id,
                 reason: 'Отпуск',
@@ -406,6 +432,17 @@ const markAbsence = () => {
 </script>
 
 <style lang="scss">
+
+.holiday__date {
+    position: relative !important;
+}
+
+.holiday__date .vc-container {
+    z-index: 1000;
+    background: white;
+    border: 1px solid #ccc;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
 @media (max-width: 1031px) {
 	.daterangepicker {
 		width: 100% !important; // Ширина календаря 100%
@@ -672,13 +709,13 @@ hr {
 	border-color: #dddddd;
 }
 
-input[type=checkbox] {
-	width: 20px;
-	height: 20px;
+input[type=checkbox], .another-reason__select input[type=radio] {
+  width: 50px;
+  height: 50px;
 }
 
-span {
-	font-size: unset !important;
+.another-reason__select div {
+    padding: 20px;
 }
 
 .mark-btn {

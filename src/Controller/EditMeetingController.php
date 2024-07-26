@@ -31,10 +31,11 @@ class EditMeetingController extends AbstractController
 
         $user = $this->getUser();
         if (!$user) {
-            $username = 'You are not logged in.';
-            //throw $this->createAccessDeniedException('You are not logged in.');
+            $username = false;
+            $isAdmin = false;
         }
         else{
+            $isAdmin = in_array("ROLE_ADMIN", $user->getRoles());
             $username = $user->getUsername();
         }
 
@@ -42,6 +43,7 @@ class EditMeetingController extends AbstractController
             'controller_name' => 'EditMeetingController',
             'meeting' => $meeting_info,
             'username' => $username,
+            'isAdmin' => $isAdmin,
             'persons' => $persons,
         ]);
         //return $this->json($meeting_info, 200);

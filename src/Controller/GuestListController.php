@@ -25,15 +25,17 @@ class GuestListController extends AbstractController
 
         $user = $this->getUser();
         if (!$user) {
-            $username = 'You are not logged in.';
-            //throw $this->createAccessDeniedException('You are not logged in.');
+            $username = false;
+            $isAdmin = false;
         }
         else{
+            $isAdmin = in_array("ROLE_ADMIN", $user->getRoles());
             $username = $user->getUsername();
         }
         return $this->render('guest_list/index.html.twig', [
             'guest_list' => $data,
-            'username' => $username
+            'username' => $username,
+            'isAdmin' => $isAdmin
         ]);
     }
 
