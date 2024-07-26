@@ -309,6 +309,7 @@ import {ref, defineProps, onMounted} from 'vue';
 import MarkApi from "../../shared/api/markApi";
 import {Calendar} from "v-calendar";
 import 'v-calendar/style.css'
+import FormatDate from "../../shared/utils/formatDate";
 const props = defineProps({
   participantIndex: String,
   participantName: String,
@@ -357,6 +358,7 @@ const emit = defineEmits(['mark-participant', 'close-markModal']);
 const markAbsence = () => {
     if (nav_active.value === 'holiday' && props.participantData.holidayDate !== '') {
         try {
+            console.log(props.participantData.holidayDate);
             const date = FormatDate.formatForDatabase(props.participantData.holidayDate);
             const markInfo = {
                 participant_id: props.participantData.id,
