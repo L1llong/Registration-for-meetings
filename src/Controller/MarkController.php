@@ -45,7 +45,7 @@ class MarkController extends AbstractController
             $participant = $participantRepository->getRowsByColumn('id',$participant_id)[0];
 
             $participant->setPresent(false);
-            $participant->setReplaced(true);
+            $participant->setReplaced(false);
             $participant->setReason('');
             $participant->setCity('');
             $participant->setDate(null);
@@ -83,10 +83,10 @@ class MarkController extends AbstractController
                 if ($data['anotherReason'] == 'Нет варианта')
                     $participant->setComment($data['comment']);
                 else
-                    $participant->setComment($data['anotherReason']."<w:br/>".$data['comment']);
+                    $participant->setComment($data['anotherReason']."\n".$data['comment']);
 
                 foreach ($participant->getReplacements() as $repl){
-                    $participant->removeReplacement();
+                    $participant->removeReplacement($repl);
                 }
                 foreach ($data['assistant'] as $assistant_id) {
                     $markServ->AddNewReplacement($participant_id, $assistant_id, $entityManager);
@@ -95,7 +95,6 @@ class MarkController extends AbstractController
             }
             elseif ($data['isPresent']) {
                 $participant->setPresent(true);
-                $participant->setReplaced(false);
             }
             $entityManager->persist($participant);
             $entityManager->flush();
