@@ -54,7 +54,8 @@ class MarkController extends AbstractController
 
             $participant->setReason($data['reason']);
             if ($data['reason'] == 'Отпуск'){
-                $participant->setDate(DateTime::createFromFormat('d-m', $data['date']));
+                $date = new \DateTime($data['date']);
+                $participant->setDate($date);
                 $participant->setComment($data['comment']);
 
                 foreach ($data['assistant'] as $assistant_id) {
