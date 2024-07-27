@@ -82,13 +82,13 @@ class CreateNewMeetingController extends AbstractController
 
         //$csrfToken = $data['csrf_token'];
 
-        if (!isset($data['csrf_token']))
-        {
-            return new JsonResponse(['error' => 'Нет доступа...'], 403);
-        }
-        elseif (!$this->csrfTokenManager->isTokenValid(new CsrfToken('create_new_meeting_form', $data['csrf_token']))) {
-            return new JsonResponse(['error' => 'Нет доступа...'], 403);
-        }
+//        if (!isset($data['csrf_token']))
+//        {
+//            return new JsonResponse(['error' => 'Нет доступа...'], 403);
+//        }
+//        elseif (!$this->csrfTokenManager->isTokenValid(new CsrfToken('create_new_meeting_form', $data['csrf_token']))) {
+//            return new JsonResponse(['error' => 'Нет доступа...'], 403);
+//        }
 
         $active_type = $request->query->get('type');
 
@@ -116,7 +116,7 @@ class CreateNewMeetingController extends AbstractController
         $entityManager->persist($meeting);
         $entityManager->flush();
 
-        $persons = $personRepository->findAll();
+        $persons = $personRepository->getAllPersons();
 
         $workGroups = $entityManager->getRepository(WorkGroup::class)->findAll();
 
