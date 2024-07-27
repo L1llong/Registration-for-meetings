@@ -350,9 +350,13 @@ class MainPageController extends AbstractController
                 $comment_span_1_reason->setAttribute('style', 'font-weight: bold; color: red;');
                 $comment_td->appendChild($comment_span_1_reason);
 
-                $comment_span_1_reason = $dom->createElement('span', "\n".$p_i['city']);
-                $comment_span_1_reason->setAttribute('style', 'color: red;');
-                $comment_td->appendChild($comment_span_1_reason);
+                if (isset($p_i['city']))
+                {
+                    $comment_span_1_reason = $dom->createElement('span', "\n".$p_i['city']);
+                    $comment_span_1_reason->setAttribute('style', 'color: red;');
+                    $comment_td->appendChild($comment_span_1_reason);
+                }
+
 
                 if ($p_i['comment'] != '') {
                     $comment_span_2_reason = $dom->createElement('span', $p_i['fileReason']);
