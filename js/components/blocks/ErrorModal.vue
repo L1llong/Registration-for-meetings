@@ -55,8 +55,10 @@ const props = defineProps({
     text-align: center;
     font-weight: normal;
 }
+
 .modal-footer {
     align-items: center;
+
     button {
         background-color: #EFEBF4;
         color: #3A0078;
@@ -65,6 +67,7 @@ const props = defineProps({
         padding: 10px 20px;
         transition: 0.3s;
     }
+
     button:hover {
         background-color: #e7e3f5;
     }

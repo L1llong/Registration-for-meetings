@@ -30,9 +30,9 @@ const props = defineProps({
         default: () => []
     },
     username: String,
-    meetingsCountArray:{
+    meetingsCountArray: {
         type: Array,
-        default: () => [1,2,3,4]
+        default: () => [1, 2, 3, 4]
     }
 });
 
@@ -54,6 +54,20 @@ const defaultShow = computed(() =>
 
 <style lang="scss" scoped>
 @import "../../../assets/styles/reset.css";
+
+@media (max-width: 1031px) {
+
+    h1 {
+        display: block !important;
+        font-size: 60px !important;
+        text-align: center;
+    }
+
+    .main-page {
+        font-size: xxx-large !important;
+    }
+
+}
 
 .main-page {
     margin-bottom: 32px;

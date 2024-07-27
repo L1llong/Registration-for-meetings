@@ -67,12 +67,14 @@ const filteredMeetings = computed(() => {
 <style scoped lang="scss">
 table {
     width: 100%;
+
     thead tr {
         color: #CFCED4;
         display: grid;
         grid-template-columns: 25% 20% 15% 15% 13% 6% 6%;
         margin-bottom: 20px;
     }
+
     tbody tr {
         text-align: center;
         display: grid;
@@ -82,12 +84,14 @@ table {
         border-top: #CFCED4 solid 1px;
         transition: 0.3s;
         cursor: pointer;
+
         img {
             height: 24px;
             width: 21px;
             cursor: pointer;
         }
     }
+
     tbody tr:hover {
         background-color: #EFEBF4;
     }

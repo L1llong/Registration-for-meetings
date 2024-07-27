@@ -29,8 +29,13 @@
                         v-model="password"
                         required
                     >
-
-                    <button type="submit" class="login-btn" @click="onSubmit">Войти</button>
+                    <button
+                        type="submit"
+                        class="login-btn"
+                        @click="onSubmit"
+                    >
+                        Войти
+                    </button>
                 </div>
             </div>
         </DefaultForm>
@@ -72,13 +77,29 @@ const onSubmit = () => {
 <style scoped lang="scss">
 @import "../../../assets/styles/scss/reset.scss";
 
+@media (max-width: 1031px) {
+    .login-container    {
+        font-size: xxx-large;
+        div {
+            width: 800px !important;
+            height: 800px;
+        }
+    }
+    input[type=text], input[type=password] {
+        margin: 5px 0 70px 0 !important;
+    }
+    button[type=submit] {
+        width: 50% !important;
+    }
+}
+
 .container {
     font-size: 16px;
     margin-left: 20px;
     margin-right: 20px;
     color: black;
     font-weight: bold;
-    font-family:sans-serif
+    font-family: sans-serif;
 }
 
 input[type=text], input[type=password] {
@@ -97,5 +118,7 @@ button[type=submit] {
 div.login-container {
     display: flex;
     justify-content: center;
+    align-items: center;
+    height: 100vh;
 }
 </style>

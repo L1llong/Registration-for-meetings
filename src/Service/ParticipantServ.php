@@ -60,7 +60,7 @@ class ParticipantServ
                     'isReplaced'=> $participant->isReplaced(),
                     'reason' => $participant->getReason(),
                     'city' => $participant->getCity(),
-                    'date' => $participant->getDate(),
+                    'date' => $participant->getDate() ? $participant->getDate()->format('d-m') : null,
                     'comment' => $participant->getComment(),
                     'replacements' => [],
                 ];

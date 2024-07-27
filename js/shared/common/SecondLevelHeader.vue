@@ -4,7 +4,12 @@
             <ul class="header-list">
                 <li class="header-list__item test">
                     <div class="list__item-content ">
-                        <a href="#" class="content__link active ">Запланированные</a>
+                        <a
+                            href="#"
+                            class="content__link active "
+                        >
+                            Запланированные
+                        </a>
                     </div>
                     <div class="list__item-content-count none">
                         4
@@ -130,15 +135,18 @@ body {
     align-items: center;
     position: relative;
 }
-.sort-block{
+
+.sort-block {
     position: relative;
 }
-.sorted{
+
+.sorted {
     position: absolute;
-    top:20px;
-    left:10px;
+    top: 20px;
+    left: 10px;
     list-style-type: none;
 }
+
 .none {
     display: none;
 }

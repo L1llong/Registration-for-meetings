@@ -32,7 +32,8 @@ class MarkServ
         $data = [];
         foreach ($assists as $assist){
             $data[] = [
-                $assist->getAssistant()->getName() => $assist->getAssistant() -> getId(),
+                'id' => $assist->getAssistant() -> getId(),
+                'name' => $assist->getAssistant()->getName(),
             ];
         }
         return $data;
@@ -44,16 +45,33 @@ class MarkServ
             return false;
     }
 
+    public function takeReplacements(EntityManagerInterface $em, Participant $participant){
+        $personRepository = $em -> getRepository(Person::class);
+        $replacementRepository = $em -> getRepository(Replacement::class);
+        $replacements = $participant->getReplacements();
+        $data = [];
+        foreach ($replacements as $repl){
+            $data[] = $repl->getAssistant()->getId();
+        }
+        return $data;
+    }
 
     public function AddNewReplacement($participant_id,$assistant_id, EntityManagerInterface $em){
         $participantRepository = $em -> getRepository(Participant::class);
         $personRepository = $em -> getRepository(Person::class);
+        $replacementRepository = $em -> getRepository(Replacement::class);
         $participant = $participantRepository->getRowsByColumn('id',$participant_id)[0];
         $assistant = $personRepository -> getRowsByColumn('id',$assistant_id)[0];
 
+        $replacements = $replacementRepository -> getRowsByColumn('assistant',$assistant_id);
+        foreach($replacements as $repl){
+            if ($repl -> getParticipant() -> getId() == $participant_id)
+                return;
+        }
         $repl = new Replacement();
         $repl -> setParticipant($participant);
         $repl -> setAssistant($assistant);
+        $participant->addReplacement($repl);
         $em->persist($repl);
         $em->flush();
     }
@@ -67,45 +85,41 @@ class MarkServ
 
 
         $data = [];
-        if ($here_id == null) { //если null - то всех гостей; если 1 - то тех, кто пришёл; если 0 - то тех, кто НЕ пришёл
-            foreach ($participants as $part) {
-                $data[] = [
-                    'position' => $part->getPosition(),
-                    'id' => $part->getId(),
-                    'name' => $personRepository->findBy(["id" => $part->getPerson()])[0]->getName(),
-                    'isPresent' => $part->isPresent(),
-                    'isMarked' => $this -> isMarked($part -> getReason(),$part -> isPresent()),
-                    'assistants' => $this -> giveMeAssistans($part -> getPerson() -> getId(), $assistanceRepository),
-                ];
+
+        foreach ($participants as $part) {
+            if($part->isPresent())
+                $reason = '';
+            else
+                $reason = $part->getReason();
+
+
+            if(stristr($part->getComment(),"<w:br/>")) {
+                $splitComment = explode("<w:br/>", $part->getComment());
+                $anotherReason = $splitComment[0];
+                $comment = $splitComment[1];
             }
-        } elseif ($here_id == 1) {
-            foreach ($participants as $part) {
-                if ($part->isPresent()) {
-                    $data[] = [
-                        'position' => $part->getPosition(),
-                        'id' => $part->getId(),
-                        'name' => $personRepository->findBy(["id" => $part->getPerson()])[0]->getName(),
-                        'isPresent' => $part->isPresent(),
-                        'isMarked' => $this -> isMarked($part -> getReason(),$part -> isPresent()),
-                        'assistants' => $this -> giveMeAssistans($part -> getPerson() -> getId(), $assistanceRepository),
-                    ];
-                }
+            else {
+                $anotherReason = '';
+                $comment = $part->getComment();
             }
-        } else {
-            foreach ($participants as $part) {
-                if (!$part->isPresent())
-                    $data[] = [
-                        'position' => $part->getPosition(),
-                        'id' => $part->getId(),
-                        'name' => $part->getPerson()->getName(),
-                        'isPresent' => $part->isPresent(),
-                        'isMarked' => $this -> isMarked($part -> getReason(),$part -> isPresent()),
-                        'assistants' => $this -> giveMeAssistans($part -> getPerson() -> getId(), $assistanceRepository),
-                    ];
-            }
+            $data[] = [
+                'id' => $part->getId(),
+                'position' => $part->getPosition(),
+                'name' => $personRepository->findBy(["id" => $part->getPerson()])[0]->getName(),
+                'checked' => $this -> isMarked($part -> getReason(),$part -> isPresent()),
+                'isPresent' => $part->isPresent(),
+                'reason' => $reason,
+                'assistants' => $this -> giveMeAssistans($part -> getPerson() -> getId(), $assistanceRepository),
+                'holidayDate' => $part->getDate() ? $part->getDate()->format('m-d-Y') : null,
+                'selectedAssistants' => $this -> takeReplacements($em,$part),
+                'city' => $part -> getCity() ? $part->getCity() : null,
+                'anotherReason' => $anotherReason,
+                'comment' => $comment,
+            ];
         }
         return $data;
     }
 
 
 }
+

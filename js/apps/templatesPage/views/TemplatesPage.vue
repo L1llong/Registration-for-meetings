@@ -88,11 +88,13 @@ const onOpen = (id) => {
     display: flex;
     flex-direction: column;
     align-items: center;
+
     & h1 {
         text-align: center;
         margin-bottom: 20px;
         font-weight: 600;
     }
+
     & .templates-container__search {
         width: 70%;
         height: 40px;
@@ -100,22 +102,26 @@ const onOpen = (id) => {
         padding: 4px 16px;
         font-weight: normal;
         border: #888888 1px solid;
+
         &::placeholder {
             font-size: 16px;
             margin-left: 24px;
         }
     }
 }
+
 .templates-container__create-button {
     background-color: #EFEBF4;
     color: #3A0078;
     border-radius: 10px;
     border: none;
     padding: 15px 20px;
+
     a {
         text-decoration: none;
     }
 }
+
 .templates-container__row-container {
     display: flex;
     flex-direction: row;
@@ -123,6 +129,7 @@ const onOpen = (id) => {
     justify-content: space-around;
     align-items: center;
 }
+
 .templates-container__list {
     width: 100%;
     margin-top: 40px;

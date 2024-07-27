@@ -21,10 +21,10 @@
                         <div v-for="(checkbox, index) in checkboxes" :key="index">
                             <label>
                                 <input
+                                    v-model="selectedCheckbox"
                                     type="radio"
                                     :name="checkbox.name"
                                     :id="checkbox.id"
-                                    v-model="selectedCheckbox"
                                     :value="checkbox.id"
                                 >
                                 {{ checkbox.label }}
@@ -32,15 +32,15 @@
                         </div>
                     </div>
                     <button
-                        @click="save"
                         :disabled="!selectedCheckbox"
+                        @click="save"
                     >
                         Сохранить
                     </button>
                 </div>
             </div>
         </div>
-    </MainLayout>
+  </MainLayout>
 </template>
 
 
@@ -78,9 +78,9 @@ const persons = ref(props.persons);
 const meetingId = ref(props.meeting['id']);
 
 const checkboxes = [
-    { id: 'template', name: 'template', label: 'Шаблон' },
-    { id: 'draft', name: 'draft', label: 'Черновик' },
-    { id: 'meeting', name: 'meeting', label: 'Создать собрание' },
+    {id: 'template', name: 'template', label: 'Шаблон'},
+    {id: 'draft', name: 'draft', label: 'Черновик'},
+    {id: 'meeting', name: 'meeting', label: 'Создать собрание'},
 ];
 
 const selectedCheckbox = ref(
@@ -128,18 +128,26 @@ const save = () => {
 
 <style lang="scss">
 
+.createMeeting__footer {
+  position: fixed;
+  bottom: 0;
+  width: 97%;
+  background: white;
+}
+
+
 input[type="checkbox"]:checked {
-    accent-color: #9A41FE;
+  accent-color: #9A41FE;
 }
 
 .createMeeting {
-    height: 80vh;
-    font-weight: lighter;
+  height: 80vh;
+  font-weight: lighter;
 }
 
 .createMeeting__container {
-    height: 100%;
-    margin-top: 20px;
+  height: 100%;
+  margin-top: 20px;
 }
 
 .createMeeting__content {
@@ -150,6 +158,7 @@ input[type="checkbox"]:checked {
     flex-direction: column;
     display: grid;
     grid-template-columns: 50% 50%;
+    height: 70vh;
 }
 
 h1 {
@@ -176,13 +185,13 @@ form {
     div {
         display: flex;
         flex-direction: column;
-}
+    }
 
     div {
         label {
             font-weight: bold;
             margin-bottom: 5px;
-    }
+        }
 
         input[type="text"],
         input[type="time"],
@@ -192,20 +201,23 @@ form {
             width: 70%;
             border-radius: 5px;
             border: 1px solid #ccc;
+        }
     }
-}
 }
 
 
 img {
     cursor: pointer;
 }
+
 .createMeeting__footer {
     display: flex;
     justify-content: space-between;
     padding: 20px 20px 20px 0;
     border-top: #2C2C2D solid 1px;
     margin-top: auto;
+    bottom: 0;
+    background: white;
 }
 
 .footer__checkboxes {

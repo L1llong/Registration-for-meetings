@@ -1,8 +1,9 @@
 <template>
     <div class="participants">
-        <div class="basic-info__header"
-             @click="toggleParticipants"
-             @click.once="emit('sendBasicInfo');"
+        <div
+            class="basic-info__header"
+            @click="toggleParticipants"
+            @click.once="emit('sendBasicInfo');"
         >
             <h2>Участники</h2>
             <img
@@ -23,7 +24,10 @@
                 Добавить группу
             </button>
 
-            <VueDraggableNext :list="groups" @change="changePositions">
+            <VueDraggableNext
+                :list="groups"
+                @change="changePositions"
+            >
                 <template
                     v-for="(group, index) in groups"
                     :key="index"
@@ -35,16 +39,16 @@
                                 @click="toggleGroup(index)"
                             >
                                 <img
-                                    :class="{ rotated: isVisibleData[index] }"
                                     src="/js/assets/img/Vector.svg"
                                     alt=""
+                                    :class="{ rotated: isVisibleData[index] }"
                                 >
                                 <h3 v-if="!isEditingData[index]">
                                     {{ group.name }}
                                 </h3>
                                 <input v-else
-                                       type="text"
                                        v-model="group.name"
+                                       type="text"
                                        style="font-size: 16px; font-weight: bold; margin-left: 20px; width: 500px; height: 30px; padding: 10px;"
                                        @blur="isEditingData[index] = false"
                                 >
@@ -54,7 +58,6 @@
                                     src="/js/assets/img/plus.svg"
                                     alt=""
                                     @click="openModal(index)"
-
                                 >
                                 <img
                                     src="/js/assets/img/edit.svg"
@@ -68,7 +71,10 @@
                                 >
                             </div>
                         </div>
-                        <div v-if="isVisibleData[index]" class="item-participants__table draggable-container">
+                        <div
+                            v-if="isVisibleData[index]"
+                            class="item-participants__table draggable-container"
+                        >
                             <table>
                                 <thead>
                                 <tr>
@@ -322,9 +328,11 @@ const changePositions = () => {
 .item-participants__table {
     width: 100%;
     margin-top: 40px;
+    padding-right: 20px;
     th:last-child, td:last-child {
         text-align: right;
     }
+
     tbody tr {
         grid-template-columns: 5% 5% 40% 45% 5%;
     }

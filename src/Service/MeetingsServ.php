@@ -89,7 +89,7 @@ class MeetingsServ
         $meeting = $this->entityManager->getRepository(Meeting::class)->find($id);
         $participants_info = $this->participantServ->getParticipantsFromMeeting($id);
         $datetime = $meeting->getDatetime();
-        $date = $datetime ? $datetime->format('d-m-y') : null;
+        $date = $datetime ? $datetime->format('d-m-Y') : null;
         $time = $datetime ? $datetime->format('H:i') : null;
         $meeting_info = [
             'id' => $meeting->getId(),
@@ -273,12 +273,53 @@ class MeetingsServ
         }
     }
 
-    public function getCountsMeeting()
+    public function getCountsMeeting($period=null, $active_tab)
     {
+
+        if ($period)
+        {
+            $start = \DateTime::createFromFormat('d-m-Y H:i:s', $period['start'] . ' 00:00:00');
+            if (!$start) {
+                throw new \InvalidArgumentException('Invalid start date format');
+            }
+
+            $finish = \DateTime::createFromFormat('d-m-Y H:i:s', $period['finish'] . ' 23:59:59');
+            if (!$finish) {
+                throw new \InvalidArgumentException('Invalid finish date format');
+            }
+        }
+        else
+        {
+            $start = null;
+            $finish = null;
+        }
         $counts = [];
         for ($id = 1; $id <= 5; $id++)
         {
-            $counts[] = $this->meetingRepository->getMeetingsCount($id);
+            if ($id == 1){
+                if ($start and $active_tab == "planned")
+                    $counts[] = $this->meetingRepository->getMeetingsCount($id, $start, $finish);
+                else {
+                    $s = (new \DateTime())->setTime(0, 0, 0);
+                    $f = new \DateTime('+7 days');
+                    $counts[] = $this->meetingRepository->getMeetingsCount($id, $s, $f);
+                }
+            }
+            elseif ($id == 4)
+            {
+                if ($start and $active_tab == "completed")
+                    $counts[] = $this->meetingRepository->getMeetingsCount($id, $start, $finish);
+                else
+                {
+                    $s = (new \DateTime())->setTime(0, 0, 0)->modify('-7 days');
+                    $f = (new \DateTime())->setTime(23, 59, 59);
+                    $counts[] = $this->meetingRepository->getMeetingsCount($id, $s, $f);
+                }
+            }
+            else
+            {
+                $counts[] = $this->meetingRepository->getMeetingsCount($id, null, null);
+            }
         }
         return $counts;
     }

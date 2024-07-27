@@ -19,11 +19,11 @@
                     {{ input.label }}
                 </label>
                 <input
+                    v-if="input.isVisible"
+                    v-model="input.value"
                     :type="input.type"
                     :id="input.id"
                     :name="input.name"
-                    v-if="input.isVisible"
-                    v-model="input.value"
                     @keydown.enter="hideInputAndShowText(input)"
                     @blur="emit('updateData', { id: input.id, value: input.value })"
                 >

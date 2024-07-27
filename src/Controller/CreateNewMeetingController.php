@@ -24,25 +24,41 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 
+use Symfony\Component\Security\Csrf\CsrfToken;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+
 class CreateNewMeetingController extends AbstractController
 {
+    private $csrfTokenManager;
+
+    public function __construct(CsrfTokenManagerInterface $csrfTokenManager)
+    {
+        $this->csrfTokenManager = $csrfTokenManager;
+    }
+
     #[Route('/new_meeting', name: 'create_new_meeting_form', methods: ['GET'])]
     public function GetForm(MeetingRepository $meetingRepository, SerializerInterface $serializer, MeetingsServ $meetingsServ): Response
     {
         $user = $this->getUser();
         if (!$user) {
-            $username = 'You are not logged in.';
-            //throw $this->createAccessDeniedException('You are not logged in.');
+            $username = false;
+            $isAdmin = false;
         }
         else{
+            $isAdmin = in_array("ROLE_ADMIN", $user->getRoles());
             $username = $user->getUsername();
         }
         $templs = $meetingsServ->getAllMeetings('templates');
         //return $this->json($templs);
+
+        $csrfToken = $this->container->get('security.csrf.token_manager')->getToken('create_new_meeting_form')->getValue();
+
         return $this->render('create_new_meeting/index.html.twig', [
             'controller_name' => 'CreateNewMeetingController',
             'templs' => $templs,
             'username' => $username,
+            'isAdmin' => $isAdmin,
+            'csrf_token' => $csrfToken,
         ]);
     }
     #[Route('/new_meeting/get_templ_{id}', name: 'get_templ_id', methods: ['GET'])]
@@ -63,7 +79,16 @@ class CreateNewMeetingController extends AbstractController
 //        ];
 
         $data = json_decode($request->getContent(), true);
-        //VarDumper::dump($data);
+
+        //$csrfToken = $data['csrf_token'];
+
+        if (!isset($data['csrf_token']))
+        {
+            return new JsonResponse(['error' => 'Нет доступа...'], 403);
+        }
+        elseif (!$this->csrfTokenManager->isTokenValid(new CsrfToken('create_new_meeting_form', $data['csrf_token']))) {
+            return new JsonResponse(['error' => 'Нет доступа...'], 403);
+        }
 
         $active_type = $request->query->get('type');
 
@@ -101,7 +126,7 @@ class CreateNewMeetingController extends AbstractController
             'persons' => $persons
         ];
         $json = $serializer->serialize($responseData, 'json', [
-            AbstractNormalizer::IGNORED_ATTRIBUTES => ['workGroup', 'meetingWorkGroups', 'participants', 'assistances']
+            AbstractNormalizer::IGNORED_ATTRIBUTES => ['workGroup', 'meetingWorkGroups', 'participants', 'assistances', 'replacements']
         ]);
         return new JsonResponse($json, 201, [], true);
     }

@@ -47,7 +47,7 @@ class RegistrationController extends AbstractController
                 $user,
                 $data['password']
             ));
-        if($data['isAdmin']) {
+        if(isset($data['isAdmin']) && $data['isAdmin']) {
             $user->addRole('ROLE_ADMIN');
         }
         $user->addRole('ROLE_USER');

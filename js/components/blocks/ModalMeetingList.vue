@@ -8,26 +8,27 @@
             <span>
                 Выбрано собраний: {{ selectedItemsCount }}
             </span>
-            <div v-if="currentTab === 'basket'" class="popup-content__basket">
+            <div
+                v-if="currentTab === 'basket'"
+                class="popup-content__basket"
+            >
                 <button
-
                     class="popup-content__recover-btn"
                     @click="recoverSelected"
                 >
                     Восстановить
                 </button>
                 <button
-                    @click="deleteSelected"
                     class="popup-content__delete-btn"
+                    @click="deleteSelected"
                 >
                     Удалить
                 </button>
             </div>
-
             <button
                 v-else
-                @click="deleteSelected"
                 class="popup-content__delete-btn"
+                @click="deleteSelected"
             >
                 Удалить
             </button>

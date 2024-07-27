@@ -9,27 +9,48 @@
                 <th class="table-title table-header__input">
                     <input
                         type="checkbox"
+                        :checked="selectedItems.length === meetings.length"
                         class="table-header__input-checkbox"
                         @change="toggleSelectAll"
-                        :checked="selectedItems.length === meetings.length"
                     >
                 </th>
                 <th class="table-title" @click="sortBy('name')">
                     <div class="table-title__elem-name">
                         <div>Название</div>
-                        <div><img src="/js/assets/img/sort-arrows.svg" alt=""></div>
+                        <div>
+                            <img
+                                src="/js/assets/img/sort-arrows.svg"
+                                alt=""
+                            >
+                        </div>
                     </div>
                 </th>
-                <th class="table-title" @click="sortBy('place')">
+                <th
+                    class="table-title"
+                    @click="sortBy('place')"
+                >
                     <div class="table-title__elem-place">
                         <div>Место</div>
-                        <div><img src="/js/assets/img/sort-arrows.svg" alt=""></div>
+                        <div>
+                            <img
+                                src="/js/assets/img/sort-arrows.svg"
+                                alt=""
+                            >
+                        </div>
                     </div>
                 </th>
-                <th class="table-title" @click="sortBy('date')">
+                <th
+                    class="table-title"
+                    @click="sortBy('date')"
+                >
                     <div class="table-title__elem-date">
                         <div>Дата</div>
-                        <div><img src="/js/assets/img/sort-arrows.svg" alt=""></div>
+                        <div>
+                            <img
+                                src="/js/assets/img/sort-arrows.svg"
+                                alt=""
+                            >
+                        </div>
                     </div>
                 </th>
                 <th class="table-title">Начало</th>
@@ -78,7 +99,7 @@ const props = defineProps({
         required: true
     },
 });
-const emit = defineEmits(['allMeetingsDeleted','allMeetingsRebuild','meetingDeleted', 'meetingRebuild']);
+const emit = defineEmits(['allMeetingsDeleted', 'allMeetingsRebuild', 'meetingDeleted', 'meetingRebuild']);
 
 const sortByField = ref('');
 const sortOrder = ref('asc');
@@ -168,6 +189,25 @@ const sortedMeetings = computed(() => {
 </script>
 
 <style scoped lang="scss">
+
+@media (max-width: 1031px) {
+    .meeting-list {
+        display: unset !important;
+    }
+
+    thead {
+        display: none !important;
+    }
+
+    .meeting-list__table {
+        border: #CFCED4 1px solid !important;
+        height: 83vh !important;
+        overflow-y: auto;
+    }
+
+
+}
+
 .meeting-list {
     display: flex;
     justify-content: center;

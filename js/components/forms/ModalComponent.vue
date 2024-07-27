@@ -11,10 +11,10 @@
                     >
                 </div>
                 <input
-                    class="search"
-                    type="search"
                     v-model="searchQuery"
+                    type="search"
                     placeholder="Найти по имени"
+                    class="search"
                 >
                 <table>
                     <thead>

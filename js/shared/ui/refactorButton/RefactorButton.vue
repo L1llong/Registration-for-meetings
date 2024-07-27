@@ -4,12 +4,15 @@
         :href="`/edit_meeting_${id}`"
         @click.stop
     >
-        <img src="/js/assets/img/edit.svg" alt="Редактировать">
+        <img
+            src="/js/assets/img/edit.svg"
+            alt="Редактировать"
+        >
     </a>
 </template>
 
 <script setup>
-const props= defineProps({
+const props = defineProps({
     id: {
         type: Number
     }

@@ -25,7 +25,7 @@ const props = defineProps({
         required: true,
     }
 });
-const emit = defineEmits(['allMeetingsDeleted','allMeetingsRebuild','meetingDeleted', 'meetingRebuild']);
+const emit = defineEmits(['allMeetingsDeleted', 'allMeetingsRebuild', 'meetingDeleted', 'meetingRebuild']);
 
 const searchQuery = ref('');
 

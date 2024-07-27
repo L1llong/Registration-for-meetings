@@ -2,11 +2,23 @@
     <div class="second-header">
         <div class="second-header__navbar">
             <ul class="header-list">
-                <li v-for="item in headerItems" :key="item.path" class="header-list__item" :class="{ active: isActive(item.path) }">
+                <li
+                    v-for="item in headerItems"
+                    :key="item.path"
+                    class="header-list__item"
+                    :class="{ active: isActive(item.path) }"
+                >
                     <div class="list__item-content">
-                        <a :href="item.path" class="content__link">{{ item.label }}</a>
+                        <a
+                            :href="item.path"
+                            class="content__link"
+                        >
+                            {{ item.label }}
+                        </a>
                     </div>
-                    <div :class="{ active_count: isActive(item.path) }" class="list__item-content-count">
+                    <div
+                        :class="{ active_count: isActive(item.path) }"
+                        class="list__item-content-count">
                         {{ item.count }}
                     </div>
                 </li>
@@ -21,7 +33,7 @@ import { ref, onMounted } from 'vue';
 const props= defineProps({
     countArray: {
         type: Array,
-        default:() => []
+        default: () => []
     }
 });
 const currentPath = ref(window.location.pathname + window.location.search);
@@ -45,6 +57,17 @@ const headerItems = [
 </script>
 
 <style lang="scss">
+
+@media (max-width: 1031px) {
+
+  .second-header {
+    display: none !important;
+  }
+  .input-container__btn {
+    display: none !important;
+  }
+}
+
 body {
     font-family: 'Inter', sans-serif;
     font-size: 24px;
@@ -58,7 +81,7 @@ body {
     font-size: 24px;
     width: 80%;
     justify-content: center;
-    gap:40px;
+    gap: 40px;
 }
 
 .header-list__item {
@@ -87,10 +110,9 @@ body {
 
 .active {
     background-color: #9A41FE;
-    a{
+    a {
         color: white;
     }
-
 }
 
 .list__item-content-count {
@@ -109,13 +131,15 @@ body {
     align-items: center;
     position: relative;
 }
-.sort-block{
+
+.sort-block {
     position: relative;
 }
-.sorted{
+
+.sorted {
     position: absolute;
-    top:20px;
-    left:10px;
+    top: 20px;
+    left: 10px;
     list-style-type: none;
 }
 .active_count {
