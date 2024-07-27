@@ -1,5 +1,5 @@
 <template>
-    <MainLayout :username="props.username">
+    <MainLayout :username="username" :isAdmin="isAdmin">
         <ConfirmModal
             v-show="confirmModalIsOpen"
             @cancel="confirmModalIsOpen = false"
@@ -78,6 +78,7 @@ const props = defineProps({
         default: () => []
     },
     csrf_token: String,
+    isAdmin: Boolean,
 });
 
 const info = ref([

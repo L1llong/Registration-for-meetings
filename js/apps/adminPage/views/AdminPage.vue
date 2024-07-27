@@ -1,5 +1,5 @@
 <template>
-    <MainLayout>
+    <MainLayout :username="username" :isAdmin="isAdmin">
         <div class="admin-page">
             <RegistrationUserForm
                 @new-user="addUser"
@@ -13,7 +13,7 @@
 </template>
 
 <script setup>
-import MainLayout from "../../../shared/layouts/mainLayout/MainLayout.vue";
+import MainLayout from "../../../components/blocks/MainLayout.vue";
 import RegistrationUserForm from "../../../components/forms/RegistrationUserForm.vue";
 import AdminUserList from "../../../components/blocks/AdminUserList.vue";
 import {ref} from "vue";
@@ -22,7 +22,9 @@ const props = defineProps({
     users: {
         type: Array,
         default: []
-    }
+    },
+    username: String,
+    isAdmin: Boolean,
 });
 const localUsers = ref([...props.users])
 const addUser = (newUser, isAdmin) => {

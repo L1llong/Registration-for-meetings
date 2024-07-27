@@ -1,5 +1,5 @@
 <template>
-    <MainLayout>
+    <MainLayout :username="username">
         <div>
             <h1>Предпросмотр</h1>
             <h2>Тут будет документ .html</h2>

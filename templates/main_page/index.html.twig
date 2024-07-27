@@ -17,6 +17,7 @@
         window.mountMainPage('#app', {
             username: "{{ username }}",
             meetings: data,
+            isAdmin: "{{ isAdmin }}" === "1",
         });
     </script>
 {% endblock %}

@@ -1,5 +1,5 @@
 <template>
-    <MainLayout>
+    <MainLayout :username="username" :isAdmin="isAdmin">
         <div class="guest-page">
             <GuestLayout
                 :search-query="searchQuery"
@@ -44,7 +44,9 @@ const props = defineProps({
     guest_list: {
         type: Array,
         default: () => []
-    }
+    },
+    username: String,
+    isAdmin: Boolean,
 });
 
 const isHidden = ref(false);

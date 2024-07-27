@@ -1,5 +1,5 @@
 <template>
-  <DefaultHeader :username="username"/>
+  <DefaultHeader :username="username" :isAdmin="isAdmin"/>
   <div class="markParticipants">
     <div class="markParticipants__header">
       <h1>
@@ -92,6 +92,7 @@ const props = defineProps({
         type: Object,
         default: () => {},
     },
+    isAdmin: Boolean,
 });
 
 let allParticipants = computed(() => {

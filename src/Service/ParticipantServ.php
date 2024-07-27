@@ -60,7 +60,7 @@ class ParticipantServ
                     'isReplaced'=> $participant->isReplaced(),
                     'reason' => $participant->getReason(),
                     'city' => $participant->getCity(),
-                    'date' => $participant->getDate() ? $participant->getDate()->format('d-m') : null,
+                    'date' => $participant->getDate() ? $participant->getDate()->format('m-d-Y') : null,
                     'comment' => $participant->getComment(),
                     'replacements' => [],
                 ];
@@ -72,7 +72,7 @@ class ParticipantServ
                         $data[$index]['participants'][$participantIndex]['replacements'][] = [
                             'id' => $replacement->getId(),
                             'participant_id' => $replacement->getParticipant()->getId(),
-                            'participant_name' => $replacement->getParticipant()->getName(),
+                            'participant_name' => $replacement->getParticipant()->getPerson()->getName(),
                             'assistant_id' => $replacement->getAssistant()->getId(),
                             'assistant_name' => $replacement->getAssistant()->getName(),
                         ];
