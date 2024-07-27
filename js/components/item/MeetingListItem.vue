@@ -16,16 +16,16 @@
             :class="{ 'empty-field': !meeting.name }"
             class="meeting-list-item__name"
         >
-            {{ meeting.name || 'Название пустое' }}
+            {{ meeting.name || 'Пусто' }}
         </td>
         <td :class="{ 'empty-field': !meeting.place }">
-            {{ meeting.place || 'Место пустое' }}
+            {{ meeting.place || 'Пусто' }}
         </td>
         <td :class="{ 'empty-field': !meeting.date }">
-            {{ meeting.date || 'Дата пустая' }}
+            {{ meeting.date || 'Пусто' }}
         </td>
         <td :class="{ 'empty-field': !meeting.time }">
-            {{ meeting.time || 'Время пустое' }}
+            {{ meeting.time || 'Пусто' }}
         </td>
         <td :class="{ 'empty-field': !meeting.guest_count }">
             {{ meeting.guest_count || 0 }}
@@ -41,13 +41,13 @@
                         :id="meeting.id"
                     />
                     <DeleteButton
-                        @click="showConfirmationModal('delete')"
+                        @click.stop="showConfirmationModal('delete')"
                     />
                 </div>
 
                 <div v-else-if="currentTab==='basket'">
                     <RestoreButton
-                        @click="showConfirmationModal('restore')"
+                        @click.stop="showConfirmationModal('restore')"
                     />
                     <DeleteButton
                         @click.stop="showConfirmationModal('delete')"
@@ -75,10 +75,12 @@
             @toggle-popup="togglePopup"
         />
         <ConfirmModal
+
             v-if="showConfirmModal"
             :action-type="actionType"
             @confirm="confirmAction"
             @cancel="showConfirmModal = false"
+            @click.stop
         />
 
     </tr>
@@ -136,7 +138,6 @@ const rebuildMeeting = async () => {
     } catch (error) {
         console.error('Ошибка обновления одного:', error);
     }
-    window.location.reload();
 };
 
 const deleteMeeting = async () => {
@@ -146,7 +147,6 @@ const deleteMeeting = async () => {
     } catch (error) {
         console.error('Ошибка удаления одного:', error);
     }
-    window.location.reload();
 };
 
 const stopMeeting = async () => {
@@ -156,7 +156,6 @@ const stopMeeting = async () => {
     } catch (error) {
         console.error('Ошибка остановки:', error);
     }
-    window.location.reload();
 };
 
 const openMeetingDetails = () => {

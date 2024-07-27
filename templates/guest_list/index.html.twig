@@ -17,8 +17,9 @@
         console.log('Backend:');
         console.log(data);
         window.mountGuestPage('#app', {
-            username: 'Test Name',
+            username: "{{ username }}",
             guest_list : data,
+            isAdmin: "{{ isAdmin }}" === "1",
         });
     </script>
 {% endblock %}

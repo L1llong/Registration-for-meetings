@@ -1,5 +1,5 @@
 <template>
-    <DefaultHeader :username="props.username"/>
+    <DefaultHeader :username="props.username" :isAdmin="isAdmin"/>
     <div class="container">
         <slot></slot>
     </div>
@@ -10,6 +10,7 @@ import DefaultHeader from "./DefaultHeader.vue";
 
 const props = defineProps({
     username: String,
+    isAdmin: Boolean,
 });
 </script>
 
@@ -32,5 +33,6 @@ const props = defineProps({
     margin-top: 100px;
     color: black;
     font-weight: bold;
+	margin-top: 100px;
 }
 </style>

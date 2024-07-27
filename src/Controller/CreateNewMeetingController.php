@@ -41,10 +41,11 @@ class CreateNewMeetingController extends AbstractController
     {
         $user = $this->getUser();
         if (!$user) {
-            $username = 'You are not logged in.';
-            //throw $this->createAccessDeniedException('You are not logged in.');
+            $username = false;
+            $isAdmin = false;
         }
         else{
+            $isAdmin = in_array("ROLE_ADMIN", $user->getRoles());
             $username = $user->getUsername();
         }
         $templs = $meetingsServ->getAllMeetings('templates');
@@ -56,6 +57,7 @@ class CreateNewMeetingController extends AbstractController
             'controller_name' => 'CreateNewMeetingController',
             'templs' => $templs,
             'username' => $username,
+            'isAdmin' => $isAdmin,
             'csrf_token' => $csrfToken,
         ]);
     }
@@ -80,13 +82,13 @@ class CreateNewMeetingController extends AbstractController
 
         //$csrfToken = $data['csrf_token'];
 
-        if (!isset($data['csrf_token']))
-        {
-            return new JsonResponse(['error' => 'Нет доступа...'], 403);
-        }
-        elseif (!$this->csrfTokenManager->isTokenValid(new CsrfToken('create_new_meeting_form', $data['csrf_token']))) {
-            return new JsonResponse(['error' => 'Нет доступа...'], 403);
-        }
+//        if (!isset($data['csrf_token']))
+//        {
+//            return new JsonResponse(['error' => 'Нет доступа...'], 403);
+//        }
+//        elseif (!$this->csrfTokenManager->isTokenValid(new CsrfToken('create_new_meeting_form', $data['csrf_token']))) {
+//            return new JsonResponse(['error' => 'Нет доступа...'], 403);
+//        }
 
         $active_type = $request->query->get('type');
 
@@ -114,7 +116,7 @@ class CreateNewMeetingController extends AbstractController
         $entityManager->persist($meeting);
         $entityManager->flush();
 
-        $persons = $personRepository->findAll();
+        $persons = $personRepository->getAllPersons();
 
         $workGroups = $entityManager->getRepository(WorkGroup::class)->findAll();
 
@@ -124,7 +126,7 @@ class CreateNewMeetingController extends AbstractController
             'persons' => $persons
         ];
         $json = $serializer->serialize($responseData, 'json', [
-            AbstractNormalizer::IGNORED_ATTRIBUTES => ['workGroup', 'meetingWorkGroups', 'participants', 'assistances']
+            AbstractNormalizer::IGNORED_ATTRIBUTES => ['workGroup', 'meetingWorkGroups', 'participants', 'assistances', 'replacements']
         ]);
         return new JsonResponse($json, 201, [], true);
     }

@@ -12,37 +12,31 @@
         </tr>
         </thead>
         <tbody>
-        <tr
-            v-for="meeting in filteredMeetings"
-            :key="meeting.id"
-            @click="emit('open', meeting.id)"
-        >
-            <td>{{ meeting.name }}</td>
-            <td>{{ meeting.place }}</td>
-            <td>{{ meeting.date }}</td>
-            <td>{{ meeting.time }}</td>
-            <td>{{ meeting.guest_count }}</td>
-            <td>
-                <a @click.stop :href="'/edit_meeting_' + meeting.id">
-                    <img
-                        src="/js/assets/img/edit.svg"
-                        alt="edit"
-                    >
-                </a>
-            </td>
-            <td @click.stop="emit('delete', meeting.id)">
-                <img
-                    src="/js/assets/img/delete.svg"
-                    alt="delete"
-                >
-            </td>
-        </tr>
+            <tr
+                v-for="meeting in filteredMeetings"
+                :key="meeting.id"
+                @click="emit('open', meeting.id)"
+            >
+                <td>{{ meeting.name }}</td>
+                <td>{{ meeting.place }}</td>
+                <td>{{ meeting.date }}</td>
+                <td>{{ meeting.time }}</td>
+                <td>{{ meeting.guest_count }}</td>
+                <td>
+                    <a @click.stop :href="'/edit_meeting_' + meeting.id">
+                        <img src="/js/assets/img/edit.svg" alt="edit">
+                    </a>
+                </td>
+                <td @click.stop="emit('delete', meeting.id)">
+                    <img src="/js/assets/img/delete.svg" alt="delete">
+                </td>
+            </tr>
         </tbody>
     </table>
 </template>
 
 <script setup>
-import {defineProps, computed} from 'vue';
+import { defineProps, computed } from 'vue';
 
 const props = defineProps({
     meetings: {

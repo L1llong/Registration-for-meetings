@@ -1,5 +1,5 @@
 <template>
-    <MainLayout>
+    <MainLayout :username="username" :isAdmin="isAdmin">
         <div class="guest-page">
             <GuestLayout
                 :search-query="searchQuery"
@@ -34,7 +34,7 @@
 <script setup>
 import {computed, ref} from "vue";
 import GuestList from "../../../components/blocks/GuestList.vue";
-import NewGuestModal from "../../../components/blocks/NewGuestModal.vue";
+import NewGuestModal from "../../../components/forms/NewGuestModal.vue";
 import GuestLayout from "../../../components/blocks/GuestLayout.vue";
 import MainLayout from "../../../components/blocks/MainLayout.vue";
 import GuestsApi from "../../../shared/api/guestsApi";
@@ -44,7 +44,9 @@ const props = defineProps({
     guest_list: {
         type: Array,
         default: () => []
-    }
+    },
+    username: String,
+    isAdmin: Boolean,
 });
 
 const isHidden = ref(false);

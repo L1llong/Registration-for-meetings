@@ -24,6 +24,18 @@
                     </div>
                 </li>
             </ul>
+            <!--            <div class="sort-block">
+                            <div class="header-sort">
+                                <div class="header-sort__item">|</div>
+                                <img @click="onSortedItem" src="/js/assets/img/sort.png" alt="" class="header-sort__icon">
+                                <div class="header-sort__item">Фильтр</div>
+                            </div>
+                            <ul class="sort__list sorted" id="sort__list">
+                                <li>Имя</li>
+                                <li>Дата</li>
+                                <li>Статус</li>
+                            </ul>
+                        </div>-->
         </div>
     </div>
 </template>
@@ -117,6 +129,8 @@ body {
         color: white;
     }
 
+.active {
+    color: white;
 }
 
 .list__item-content-count {

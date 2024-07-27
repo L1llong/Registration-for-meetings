@@ -1,11 +1,13 @@
 <template>
     <div class="default-main-page">
         <MainPageLayout
+            :start-date = "startDate"
+            :end-date = "endDate"
             @meetings-changed = "$emit('meetingsChanged', $event)"
         />
         <div class="default-main-page__content">
             <img
-                src="/js/assets/img/main-page-default.png"
+                src="/js/assets/img/main-page-default.svg"
                 alt="Картинка с людьми"
             >
             <div class="content__title">
@@ -27,6 +29,16 @@
 
 <script setup>
 import MainPageLayout from "./MainPageLayout.vue";
+const props= defineProps({
+    startDate: {
+        type: String,
+        required: true
+    },
+    endDate: {
+        type: String,
+        required: true
+    }
+});
 const emit = defineEmits(['meetingsChanged'])
 </script>
 

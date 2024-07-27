@@ -63,8 +63,7 @@
                 Сохранить PDF
             </span>
         </a>
-        <a
-            href="#"
+        <button
             class="item-modal-block__link"
             @click.stop="stopMeeting"
         >
@@ -75,9 +74,8 @@
             <span>
                 Завершить
             </span>
-        </a>
-        <a
-            href="#"
+        </button>
+        <button
             class="item-modal-block__link"
             @click.stop="deleteMeeting"
         >
@@ -88,7 +86,7 @@
             <span>
                 Удалить
             </span>
-        </a>
+        </button>
 
     </div>
 </template>
@@ -130,13 +128,16 @@ const togglePopup = () => {
     padding: 15px;
     z-index: 1000;
 
-    a {
+    a ,button{
         display: flex;
         align-items: center;
         gap: 10px;
         margin-top: 10px;
         text-decoration: none;
         color: #333;
+        background-color: #fff;
+        border: none;
+        padding: 0;
 
         &:hover {
             background-color: #f0f0f0;

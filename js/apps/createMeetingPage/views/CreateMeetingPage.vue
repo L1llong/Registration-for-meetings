@@ -1,5 +1,5 @@
 <template>
-    <MainLayout :username="props.username">
+    <MainLayout :username="username" :isAdmin="isAdmin">
         <ConfirmModal
             v-show="confirmModalIsOpen"
             @cancel="confirmModalIsOpen = false"
@@ -65,7 +65,7 @@ import Templates from "../../../components/forms/Templates.vue";
 import Participants from "../../../components/forms/Participants.vue";
 import BasicInfo from "../../../components/forms/BasicInfo.vue";
 import MainLayout from "../../../components/blocks/MainLayout.vue";
-import {defineProps, ref} from "vue";
+import { defineProps, ref } from "vue";
 import MeetingsApi from "../../../shared/api/meetingsApi";
 import ConfirmModal from "../../../shared/common/ConfirmModal.vue";
 import ErrorModal from "../../../components/blocks/ErrorModal.vue";
@@ -76,7 +76,9 @@ const props = defineProps({
     templates: {
         type: Array,
         default: () => []
-    }
+    },
+    csrf_token: String,
+    isAdmin: Boolean,
 });
 
 const info = ref([
@@ -122,8 +124,8 @@ const useTemplate = () => {
                 group.position = group.group_position;
             })
         }).catch(error => {
-        console.log(error);
-    })
+            console.log(error);
+        })
 }
 
 const sendBasicInfo = () => {
@@ -132,6 +134,7 @@ const sendBasicInfo = () => {
             place: info.value[0].place,
             time: info.value[0].time,
             date: info.value[0].date,
+            csrf_token: props.csrf_token,
         }
     ).then(response => {
         persons.value = response.data.persons;
@@ -154,6 +157,7 @@ const save = () => {
     });
 
     const data = {
+        csrf_token: props.csrf_token,
         meeting_id: meetingId.value,
         name: info.value[0].name,
         place: info.value[0].place,
@@ -272,7 +276,6 @@ form {
             font-weight: bold;
             margin-bottom: 5px;
         }
-
         input[type="text"],
         input[type="time"],
         input[type="date"] {

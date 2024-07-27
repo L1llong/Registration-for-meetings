@@ -80,9 +80,9 @@ class DocumentServ
         $data = [];
         foreach($participants_group as $pg) {
             foreach ($pg['participants'] as $part) {
-                $firstName = mb_strtoupper(explode(" ", $part['person_name'])[0]);
-                $secondName = explode(" ", $part['person_name'])[1] . " " . explode(" ", $part['person_name'])[2];
-                $post = $part['person_post'];
+                $firstName = mb_strtoupper(explode(" ", $part['name'])[0]);
+                $secondName = explode(" ", $part['name'])[1] . " " . explode(" ", $part['name'])[2];
+                $post = $part['post'];
                 if ($part['isPresent']) {
                     $data[] = [
                         'firstName' => $firstName,

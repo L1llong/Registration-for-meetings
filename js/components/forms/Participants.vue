@@ -5,9 +5,7 @@
             @click="toggleParticipants"
             @click.once="emit('sendBasicInfo');"
         >
-            <h2>
-                Участники
-            </h2>
+            <h2>Участники</h2>
             <img
                 src="/js/assets/img/Vector.svg"
                 alt=""
@@ -106,15 +104,9 @@
                                                 alt=""
                                             >
                                         </td>
-                                        <td>
-                                            {{ allSelectedPersons.findIndex(p => p.id === participant.id) + 1 }}
-                                        </td>
-                                        <td>
-                                            {{ participant.name }}
-                                        </td>
-                                        <td>
-                                            {{ participant.post }}
-                                        </td>
+                                        <td>{{ allSelectedPersons.findIndex(p => p.id === participant.id) + 1 }}</td>
+                                        <td>{{ participant.name }}</td>
+                                        <td>{{ participant.post }}</td>
                                         <td>
                                             <img
                                                 src="/js/assets/img/delete.svg"
@@ -147,8 +139,8 @@
 </template>
 
 <script setup>
-import {ref, computed, defineProps, defineEmits} from 'vue';
-import {VueDraggableNext} from 'vue-draggable-next'
+import { ref, computed, defineProps, defineEmits } from 'vue';
+import { VueDraggableNext } from 'vue-draggable-next'
 import ModalComponent from "./ModalComponent.vue";
 
 const props = defineProps({
@@ -318,7 +310,6 @@ const changePositions = () => {
     padding: 0 20px 0 5px;
     margin: 10px 0 30px 0;
     width: 90%;
-
     h3 {
         margin-left: 20px;
     }
@@ -337,7 +328,7 @@ const changePositions = () => {
 .item-participants__table {
     width: 100%;
     margin-top: 40px;
-
+    padding-right: 20px;
     th:last-child, td:last-child {
         text-align: right;
     }

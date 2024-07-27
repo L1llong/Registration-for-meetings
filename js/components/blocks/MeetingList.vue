@@ -16,9 +16,7 @@
                 </th>
                 <th class="table-title" @click="sortBy('name')">
                     <div class="table-title__elem-name">
-                        <div>
-                            Название
-                        </div>
+                        <div>Название</div>
                         <div>
                             <img
                                 src="/js/assets/img/sort-arrows.svg"
@@ -32,9 +30,7 @@
                     @click="sortBy('place')"
                 >
                     <div class="table-title__elem-place">
-                        <div>
-                            Место
-                        </div>
+                        <div>Место</div>
                         <div>
                             <img
                                 src="/js/assets/img/sort-arrows.svg"
@@ -48,9 +44,7 @@
                     @click="sortBy('date')"
                 >
                     <div class="table-title__elem-date">
-                        <div>
-                            Дата
-                        </div>
+                        <div>Дата</div>
                         <div>
                             <img
                                 src="/js/assets/img/sort-arrows.svg"
@@ -59,12 +53,8 @@
                         </div>
                     </div>
                 </th>
-                <th class="table-title">
-                    Начало
-                </th>
-                <th class="table-title">
-                    Гости
-                </th>
+                <th class="table-title">Начало</th>
+                <th class="table-title">Гости</th>
             </tr>
             </thead>
             <tbody>
@@ -126,7 +116,6 @@ const deleteSelected = async () => {
     } catch (error) {
         console.error('Ошибка удаления всех:', error)
     }
-    window.location.reload()
 };
 
 const recoverSelected = async () => {
@@ -138,7 +127,6 @@ const recoverSelected = async () => {
     } catch (error) {
         console.error('Ошибка восстановления всех:', error)
     }
-    window.location.reload()
 };
 
 watchEffect(() => {

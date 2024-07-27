@@ -18,6 +18,8 @@
         window.mountCreateMeetingPage('#app', {
             username: "{{ username }}",
             templates: arrayTemplates,
+            csrf_token: "{{ csrf_token }}",
+            isAdmin: "{{ isAdmin }}" === "1",
         });
     </script>
 {% endblock %}

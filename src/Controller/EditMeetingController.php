@@ -17,34 +17,42 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\Serializer\SerializerInterface;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 
 class EditMeetingController extends AbstractController
 {
     #[Route('/edit_meeting_{id}', name: 'get_edit_meeting', methods: ['GET'])]
-    public function get_edit_meeting($id, ParticipantServ $participantServ, EntityManagerInterface $entityManager, MeetingsServ $meetingsServ, PersonRepository $personRepository): Response
+    public function get_edit_meeting($id, ParticipantServ $participantServ, EntityManagerInterface $entityManager, MeetingsServ $meetingsServ, PersonRepository $personRepository, SerializerInterface $serializer): Response
     {
         $meeting_info = $meetingsServ->getMeetingInfo($id);
         if (!$meeting_info) {
             return $this->json(['message' => 'Meeting not found'], 404);
         }
-        $persons = $personRepository->findAll();
+        $persons = $personRepository->getAllPersons();
 
         $user = $this->getUser();
         if (!$user) {
-            $username = 'You are not logged in.';
-            //throw $this->createAccessDeniedException('You are not logged in.');
+            $username = false;
+            $isAdmin = false;
         }
         else{
+            $isAdmin = in_array("ROLE_ADMIN", $user->getRoles());
             $username = $user->getUsername();
         }
-
-        return $this->render('edit_meeting/index.html.twig', [
+        $responseData = [
             'controller_name' => 'EditMeetingController',
             'meeting' => $meeting_info,
             'username' => $username,
+            'isAdmin' => $isAdmin,
             'persons' => $persons,
+        ];
+        $json = $serializer->serialize($responseData, 'json', [
+            AbstractNormalizer::IGNORED_ATTRIBUTES => ['participants', 'assistances', 'replacements']
         ]);
-        //return $this->json($meeting_info, 200);
+        //return new JsonResponse($json, 201, [], true);
+        $parameters = json_decode($json, true);
+        return $this->render('edit_meeting/index.html.twig', $parameters);
     }
 
     #[Route('/edit_meeting_{id}', name: 'post_edit_meeting', methods: ['POST'])]

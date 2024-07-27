@@ -37,10 +37,11 @@ class MainPageController extends AbstractController
     {
         $user = $this->getUser();
         if (!$user) {
-            $username = 'No name';
-            //throw $this->createAccessDeniedException('You are not logged in.');
+            $username = false;
+            $isAdmin = false;
         }
         else{
+            $isAdmin = in_array("ROLE_ADMIN", $user->getRoles());
             $username = $user->getUsername();
         }
 
@@ -53,13 +54,24 @@ class MainPageController extends AbstractController
             $data = $meetingsServ->getAllMeetings('planned', $period);
             $counts = $meetingsServ->getCountsMeeting($period, "planned");
         }
+        if ($active_tab == 'completed')
+        {
+            $start_default = (new \DateTime())->setTime(0, 0, 0);
+            $final_default = new \DateTime('+7 days');
+        }
+        else
+        {
+            $start_default = (new \DateTime())->setTime(0, 0, 0)->modify('-7 days');
+            $final_default = (new \DateTime())->setTime(23, 59, 59);
+        }
 
         if ($request->isMethod('POST')) {
             return new JsonResponse([
                 'meetings' => $data,
                 'tab' => $active_tab,
                 'username' => $username,
-                'counts' => $counts
+                'counts' => $counts,
+                'period' => $period,
             ], 201);
         }
 
@@ -67,7 +79,10 @@ class MainPageController extends AbstractController
             'meetings' => $data,
             'tab' => $active_tab,
             'username' => $username,
-            'counts' => $counts
+            'counts' => $counts,
+            'start_default' => $start_default->format('d-m-Y'),
+            'final_default' => $final_default->format('d-m-Y'),
+            'isAdmin' => $isAdmin,
         ]);
 //        return $this->json([
 //            'meetings' => $data,
@@ -289,24 +304,29 @@ class MainPageController extends AbstractController
                     $comment_span_1 ->setAttribute('style','font-weight: bold; color: red;');
                     $comment_td->appendChild($comment_span_1);
                     if ($p_i['comment'] != '') {
-                        $comment_span_2 = $dom->createElement('span',$p_i['comment']);
+                        $comment_span_2 = $dom->createElement('span', "\n".$p_i['comment']);
                         $comment_span_2 ->setAttribute('style','color: red;');
                         $comment_td->appendChild($comment_span_2);
 
+                        if (isset($p_i['assists']))
+                        {
+                            foreach ($p_i['assists'] as $repl) {
+                                $parts = explode(' ', $repl['assistant_name']);
+                                $familia = $parts[0];
+                                $initials = substr($parts[1], 0, 1) . '.' . substr($parts[2], 0, 1) . '.';
 
-                        foreach ($p_i['assists'] as $repl) {
-                            $parts = explode(' ', $repl['assistant_name']);
-                            $familia = $parts[0];
-                            $initials = substr($parts[1], 0, 1) . '.' . substr($parts[2], 0, 1) . '.';
-
-                            $result = $familia . ' ' . $initials;
-                            $assist_span = $dom->createElement('span',', ' . $result . '-зам.');
-                            $assist_span->setAttribute('style','color: red;');
-                            $comment_td->appendChild($assist_span);
+                                $result = $familia . ' ' . $initials;
+                                $assist_span = $dom->createElement('span',', ' . $result . '-зам.');
+                                $assist_span->setAttribute('style','color: red;');
+                                $comment_td->appendChild($assist_span);
+                            }
                         }
+
                     } else {
                         $i = 0;
-                        foreach ($p_i['assists'] as $repl) {
+                        if (isset($p_i['assists']))
+                        {
+                            foreach ($p_i['assists'] as $repl) {
                             if ($i < 1) {
                                 $assist_span = $dom->createElement('span',$result . '-зам.');
                                 $assist_span->setAttribute('style','color: red;');
@@ -318,9 +338,7 @@ class MainPageController extends AbstractController
                                 $comment_td->appendChild($assist_span);
                             }
                         }
-
-
-
+                        }
                     }
                 }
             } else {
@@ -332,13 +350,20 @@ class MainPageController extends AbstractController
                 $comment_span_1_reason = $dom->createElement('span', $p_i['fileReason']);
                 $comment_span_1_reason->setAttribute('style', 'font-weight: bold; color: red;');
                 $comment_td->appendChild($comment_span_1_reason);
+
+                if (isset($p_i['city']))
+                {
+                    $comment_span_1_reason = $dom->createElement('span', "\n".$p_i['city']);
+                    $comment_span_1_reason->setAttribute('style', 'color: red;');
+                    $comment_td->appendChild($comment_span_1_reason);
+                }
+
+
                 if ($p_i['comment'] != '') {
                     $comment_span_2_reason = $dom->createElement('span', $p_i['fileReason']);
                     $comment_span_2_reason->setAttribute('style', 'color: red;');
                     $comment_td->appendChild($comment_span_2_reason);
                 }
-
-
             }
 
             $participant_tr->appendChild($pos_td);
@@ -389,5 +414,11 @@ class MainPageController extends AbstractController
         $entityManager->persist($meeting);
         $entityManager->flush();
         return new JsonResponse(['message' => 'Operation completed successfully'], 201);
+    }
+
+    #[Route('/get_participants_info_meeting_{id}', name: 'complete_meeting', methods: ['GET'])]
+    public function get_participants_info_meeting(int $id, DocumentServ $documentServ, EntityManagerInterface $em, MeetingsServ $meetingsServ): Response
+    {
+        return new JsonResponse($documentServ->ParticipantsInfo($em, $id, $meetingsServ), 200);
     }
 }

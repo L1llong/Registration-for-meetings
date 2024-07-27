@@ -75,16 +75,23 @@ import MeetingsApi from "../../shared/api/meetingsApi";
 
 const props = defineProps({
     searchQuery: String,
-    isHidden: Boolean
+    isHidden: Boolean,
+    startDate: {
+        type: String,
+        required: true
+    },
+    endDate: {
+        type: String,
+        required: true
+    },
 });
 const emit = defineEmits(['update-search-query', 'toggleHidden','meetingsChanged']);
 
 const localSearchQuery = ref(props.searchQuery);
 const showFilterInput = ref(false);
-const today = new Date().toISOString().split('T')[0];
 const filterDatePeriod = ref({
-    start: '',
-    finish: ''
+    start: props.startDate,
+    finish: props.endDate
 });
 const errorMessage = ref('');
 
@@ -132,6 +139,10 @@ const sendFilterDate = async () => {
     }
 };
 </script>
+
+<style scoped lang="scss">
+// Ваши стили
+</style>
 
 <style scoped lang="scss">
 

@@ -44,7 +44,8 @@
                             v-model="newAssistance.post"
                             type="text"
                             placeholder="Должность"
-                            class="modal-content__input-position">
+                            class="modal-content__input-position"
+                        >
                     </div>
                 </div>
                 <div>
@@ -56,6 +57,7 @@
                     </button>
                 </div>
             </div>
+
             <div class="modal-content__assistance-list">
                 <div
                     v-for="(assistance, index) in visibleAssistance"
@@ -100,7 +102,7 @@ const props = defineProps({
 
 const emit = defineEmits(['toggleHidden', 'update-guest']);
 
-const localGuest = ref({...props.guest});
+const localGuest = ref({ ...props.guest });
 const newAssistance = ref({
     id: 0,
     fullname: '',
@@ -109,7 +111,7 @@ const newAssistance = ref({
 });
 
 watch(() => props.guest, (newGuest) => {
-    localGuest.value = {...newGuest};
+    localGuest.value = { ...newGuest };
 });
 
 const deleteAssistance = (id) => {
