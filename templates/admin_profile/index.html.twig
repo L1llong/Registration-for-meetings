@@ -14,9 +14,11 @@
             },
             {% endfor %}
         ];
+
         window.mountAdminPage('#app', {
             username: "{{ username }}",
             users: data,
+            isAdmin: "{{ isAdmin }}" === "1",
         });
     </script>
 {% endblock %}

@@ -24,9 +24,9 @@
                             {% for k, v in value %}
                             {
                                 {% for ke, va in v %}
-                                    {% set continue = false %}
-                                    {% if va == "replacements" %}
-                                        {% set continue = true %}
+                                    {% set continue = true %}
+                                    {% if va is iterable %}
+                                        {% set continue = false %}
                                     {% endif %}
                                     {% if continue %}
                                         "{{ ke }}": "{{ va|join('; ') }}",
@@ -57,6 +57,7 @@
             username: "{{ username }}",
             meeting: meeting,
             persons: persons,
+            isAdmin: "{{ isAdmin }}" === "1",
         });
     </script>
 {% endblock %}

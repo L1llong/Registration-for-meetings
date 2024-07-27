@@ -18,6 +18,7 @@
         window.mountTemplatesPage('#app', {
             username: "{{ username }}",
             templates: arrayTemplates,
+            isAdmin: "{{ isAdmin }}" === "1",
         });
     </script>
 {% endblock %}
