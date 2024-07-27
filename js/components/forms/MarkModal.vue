@@ -305,11 +305,12 @@
 </template>
 
 <script setup>
-import {ref, defineProps, onMounted} from 'vue';
+import { ref, defineProps } from 'vue';
 import MarkApi from "../../shared/api/markApi";
 import {Calendar} from "v-calendar";
 import 'v-calendar/style.css'
 import FormatDate from "../../shared/utils/formatDate";
+
 const props = defineProps({
   participantIndex: String,
   participantName: String,

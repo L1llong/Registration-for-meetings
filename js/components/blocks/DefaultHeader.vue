@@ -9,21 +9,9 @@
         </a>
         <nav class="header-menu">
             <ul>
-                <li>
-                    <a href="/main_page">
-                        Собрания
-                    </a>
-                </li>
-                <li>
-                    <a href="/guestlist">
-                        Список гостей
-                    </a>
-                </li>
-                <li>
-                    <a href="/templs">
-                        Шаблоны
-                    </a>
-                </li>
+                <li><a href="/main_page">Собрания</a></li>
+                <li><a href="/guestlist">Список гостей</a></li>
+                <li><a href="/templs">Шаблоны</a></li>
             </ul>
         </nav>
         <div class="user-menu">
@@ -32,9 +20,7 @@
                 alt="user"
                 class="user-menu__img"
             >
-            <p>
-                {{ username }}
-            </p>
+            <p>{{ username }}</p>
             <img
                 src="/js/assets/img/Vector.svg"
                 alt="user"
@@ -47,7 +33,7 @@
             >
                 <a
                     v-show="isAdmin"
-                    href="/admin"
+                    href="/admin/profile"
                     class="dropdown-item"
                 >
                     Панель администратора
@@ -64,7 +50,7 @@
 </template>
 
 <script setup>
-import {ref} from 'vue';
+import { ref } from 'vue';
 
 const props = defineProps({
     username: {
@@ -134,7 +120,6 @@ nav.header-menu {
     display: flex;
     margin-left: auto;
 }
-
 nav.header-menu ul {
     display: flex;
     gap: 120px;

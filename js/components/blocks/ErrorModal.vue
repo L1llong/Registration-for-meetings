@@ -2,9 +2,7 @@
     <div class="modal-mask">
         <div class="modal-wrapper">
             <div class="modal-container">
-                <p>
-                    {{ props.message }}
-                </p>
+                <p>{{ props.message }}</p>
                 <div class="modal-footer">
                     <button @click="emit('cancel')">
                         OK
@@ -16,7 +14,7 @@
 </template>
 
 <script setup>
-import {defineProps, defineEmits} from "vue";
+import { defineProps, defineEmits } from "vue";
 
 const emit = defineEmits('cancel');
 const props = defineProps({

@@ -5,7 +5,7 @@
         @click.stop
     >
         <img
-            src="/js/assets/img/pen.svg"
+            src="/js/assets/img/edit.svg"
             alt="Редактировать"
         >
     </a>

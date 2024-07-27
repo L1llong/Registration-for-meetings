@@ -5,8 +5,8 @@
                 <li
                     v-for="item in headerItems"
                     :key="item.path"
-                    :class="{ active: isActive(item.path) }"
                     class="header-list__item"
+                    :class="{ active: isActive(item.path) }"
                 >
                     <div class="list__item-content">
                         <a
@@ -18,8 +18,7 @@
                     </div>
                     <div
                         :class="{ active_count: isActive(item.path) }"
-                        class="list__item-content-count"
-                    >
+                        class="list__item-content-count">
                         {{ item.count }}
                     </div>
                 </li>
@@ -29,9 +28,9 @@
 </template>
 
 <script setup>
-import {ref, onMounted} from 'vue';
+import { ref, onMounted } from 'vue';
 
-const props = defineProps({
+const props= defineProps({
     countArray: {
         type: Array,
         default: () => []
@@ -50,10 +49,10 @@ onMounted(() => {
 });
 
 const headerItems = [
-    {path: '/main_page', label: 'Запланированные', count: props.countArray[0]},
-    {path: '/main_page?tab=drafts', label: 'Черновики', count: props.countArray[1]},
-    {path: '/main_page?tab=basket', label: 'Корзина', count: props.countArray[2]},
-    {path: '/main_page?tab=completed', label: 'Завершенные', count: props.countArray[3]}
+    { path: '/main_page', label: 'Запланированные', count: props.countArray[0]},
+    { path: '/main_page?tab=drafts', label: 'Черновики',count: props.countArray[1] },
+    { path: '/main_page?tab=basket', label: 'Корзина', count: props.countArray[2] },
+    { path: '/main_page?tab=completed', label: 'Завершенные', count: props.countArray[3] }
 ];
 </script>
 
@@ -111,11 +110,9 @@ body {
 
 .active {
     background-color: #9A41FE;
-
     a {
         color: white;
     }
-
 }
 
 .list__item-content-count {
@@ -145,7 +142,6 @@ body {
     left: 10px;
     list-style-type: none;
 }
-
 .active_count {
     display: none;
 }

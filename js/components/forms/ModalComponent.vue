@@ -3,9 +3,7 @@
         <div class="modal__container">
             <div class="modal__content">
                 <div style="display: flex; justify-content: space-between">
-                    <h2>
-                        Добавление участников
-                    </h2>
+                    <h2>Добавление участников</h2>
                     <img
                         src="/js/assets/img/cancel.svg"
                         alt=""
@@ -27,12 +25,8 @@
                                 @click="selectAllCheckboxes"
                             >
                         </th>
-                        <th>
-                            Имя
-                        </th>
-                        <th>
-                            Должность
-                        </th>
+                        <th>Имя</th>
+                        <th>Должность</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -46,9 +40,7 @@
                                 v-if="props.allSelected.findIndex(p => p.id === participant.id || p.person_id === participant.id) !== -1"
                                 class="custom-checkbox"
                             >
-                                {{
-                                    props.allSelected.findIndex(p => p.id === participant.id || p.person_id === participant.id) + 1
-                                }}
+                                {{ props.allSelected.findIndex(p => p.id === participant.id || p.person_id === participant.id) + 1 }}
                             </div>
                             <input
                                 v-else
@@ -75,7 +67,7 @@
 </template>
 
 <script setup>
-import {ref, computed, defineProps, defineEmits} from 'vue';
+import { ref, computed, defineProps, defineEmits } from 'vue';
 
 const props = defineProps({
     hidden: Boolean,
@@ -90,8 +82,7 @@ const props = defineProps({
     },
     selectedGroup: {
         type: Object,
-        default: () => {
-        },
+        default: () => {},
     },
 });
 
@@ -189,7 +180,6 @@ const selectAllCheckboxes = (e) => {
     display: flex;
     justify-content: flex-end;
     align-items: center;
-
     button {
         margin: 10px 20px;
     }

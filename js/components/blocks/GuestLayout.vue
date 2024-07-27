@@ -49,10 +49,6 @@ const emitToggleHidden = () => {
 </script>
 
 <style scoped lang="scss">
-
-@media (max-width: 1031px) {
-}
-
 .guest-layout {
     margin: 20px 0;
     display: flex;

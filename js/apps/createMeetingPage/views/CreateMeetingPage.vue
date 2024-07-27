@@ -65,7 +65,7 @@ import Templates from "../../../components/forms/Templates.vue";
 import Participants from "../../../components/forms/Participants.vue";
 import BasicInfo from "../../../components/forms/BasicInfo.vue";
 import MainLayout from "../../../components/blocks/MainLayout.vue";
-import {defineProps, ref} from "vue";
+import { defineProps, ref } from "vue";
 import MeetingsApi from "../../../shared/api/meetingsApi";
 import ConfirmModal from "../../../shared/common/ConfirmModal.vue";
 import ErrorModal from "../../../components/blocks/ErrorModal.vue";
@@ -123,8 +123,8 @@ const useTemplate = () => {
                 group.position = group.group_position;
             })
         }).catch(error => {
-        console.log(error);
-    })
+            console.log(error);
+        })
 }
 
 const sendBasicInfo = () => {
@@ -275,7 +275,6 @@ form {
             font-weight: bold;
             margin-bottom: 5px;
         }
-
         input[type="text"],
         input[type="time"],
         input[type="date"] {
