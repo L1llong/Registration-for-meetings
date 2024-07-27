@@ -1,5 +1,5 @@
 <template>
-    <MainLayout :username="username">
+    <MainLayout :username="username" :isAdmin="isAdmin">
         <ConfirmModal
             v-show="confirmModalIsOpen"
             @cancel="confirmModalIsOpen = false"
@@ -45,7 +45,8 @@ const props = defineProps({
     templates: {
         type: Array,
         default: () => [],
-    }
+    },
+    isAdmin: Boolean,
 });
 const search = ref('');
 const templates = ref([...props.templates]);

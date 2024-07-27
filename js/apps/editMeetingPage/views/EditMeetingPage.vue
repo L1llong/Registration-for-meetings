@@ -1,5 +1,5 @@
 <template>
-    <MainLayout :username="props.username">
+    <MainLayout :username="username" :isAdmin="isAdmin">
         <div class="createMeeting">
             <div class="createMeeting__container">
                 <h1>
@@ -62,6 +62,7 @@ const props = defineProps({
         type: Array,
         default: () => []
     },
+    isAdmin: Boolean,
 });
 
 const info = ref([
@@ -101,7 +102,7 @@ const save = () => {
             position: group.position !== undefined ? group.position : group.group_position,
             participants: group.participants.map((item, index) => ({
                 person_id: item.person_id !== undefined ? item.person_id : item.id,
-                position: item.position !== undefined ? item.position : index + 1,
+                position: index + 1,
             }))
         })
     });

@@ -1,5 +1,5 @@
 <template>
-    <MainLayout :username="username">
+    <MainLayout :username="username" :isAdmin="isAdmin">
         <div class="main-page">
             <SecondLevelHeader :countArray="meetingsCountArray"/>
             <DefaultMainPage
@@ -29,11 +29,12 @@ const props = defineProps({
         type: Array,
         default: () => []
     },
-    username: String,
     meetingsCountArray: {
         type: Array,
         default: () => [1, 2, 3, 4]
-    }
+    },
+    username: String,
+    isAdmin: Boolean,
 });
 
 const meetingsArray = ref(props.meetings);
