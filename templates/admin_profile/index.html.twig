@@ -1,1 +1,22 @@
-<p>admin page</p>
+{% extends 'base.html.twig' %}
+{% block javascripts %}
+    <script type="text/javascript" src="{{ asset('adminPage.bundle.js') }}"></script>
+{% endblock %}
+{% block body %}
+    <div id="app"></div>
+    <script>
+        const data = [
+            {% for user in users %}
+            {
+                {% for key, value in user %}
+                "{{ key }}": "{{ value|join('; ') }}",
+                {% endfor %}
+            },
+            {% endfor %}
+        ];
+        window.mountAdminPage('#app', {
+            username: "{{ username }}",
+            users: data,
+        });
+    </script>
+{% endblock %}

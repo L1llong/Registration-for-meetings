@@ -15,7 +15,7 @@
 </template>
 
 <script setup>
-import {computed, ref} from 'vue';
+import { computed, ref } from 'vue';
 import MeetingList from "./MeetingList.vue";
 import MainPageLayout from "./MainPageLayout.vue";
 

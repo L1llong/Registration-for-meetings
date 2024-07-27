@@ -2,7 +2,7 @@
     <div class="default-main-page">
         <div class="default-main-page__content">
             <img
-                src="/js/assets/img/main-page-default.png"
+                src="/js/assets/img/main-page-default.svg"
                 alt="Картинка с людьми"
             >
             <div class="content__title">

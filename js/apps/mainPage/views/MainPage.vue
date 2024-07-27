@@ -1,14 +1,15 @@
 <template>
     <MainLayout :username="username">
-        <h1 style="display: none">Запланированные собрания</h1>
         <div class="main-page">
             <SecondLevelHeader :countArray="meetingsCountArray"/>
-            <DefaultMainPage v-if="defaultShow"/>
+            <DefaultMainPage
+                v-if="defaultShow"
+            />
             <MeetingMainPage
                 v-else
                 :meeting-list="meetingsArray"
                 @meeting-deleted="sortMeetingsAfterDeleteAndRebuild"
-                @meeting-rebuild="sortMeetingsAfterDeleteAndRebuild"
+                @meeting-rebuild = "sortMeetingsAfterDeleteAndRebuild"
                 @all-meetings-deleted="sortMeetingsAfterAllDeleteAndRebuild"
                 @all-meetings-rebuild="sortMeetingsAfterAllDeleteAndRebuild"
             />

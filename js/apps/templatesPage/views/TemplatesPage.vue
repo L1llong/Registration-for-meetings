@@ -6,15 +6,13 @@
             @confirm="deleteTemplate"
         />
         <div class="templates-container">
-            <h1>
-                Список шаблонов
-            </h1>
+            <h1>Список шаблонов</h1>
             <div class="templates-container__row-container">
                 <input
-                    v-model="search"
+                    class="templates-container__search"
                     type="text"
                     placeholder="Найти по названию"
-                    class="templates-container__search"
+                    v-model="search"
                 >
                 <a href="/new_meeting">
                     <button class="templates-container__create-button">
@@ -36,7 +34,7 @@
 </template>
 
 <script setup>
-import {defineProps, ref} from 'vue';
+import { defineProps, ref } from 'vue';
 import MainLayout from "../../../components/blocks/MainLayout.vue";
 import MeetingTable from "../../../components/blocks/MeetingTable.vue";
 import ConfirmModal from "../../../components/blocks/ConfirmModal.vue";

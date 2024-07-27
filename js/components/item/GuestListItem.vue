@@ -72,12 +72,10 @@ const emit = defineEmits(['deleteGuest', 'refactorGuest']);
 
         .assistance__ul-item {
             list-style-type: none;
-
             a {
                 text-decoration: none;
                 color: black;
             }
-
             a:hover {
                 color: blue;
             }

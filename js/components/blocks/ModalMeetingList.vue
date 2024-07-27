@@ -2,10 +2,7 @@
 <template>
     <div v-if="isVisible" class="popup">
         <span class="popup__close" @click="closePopup">
-            <img
-                src="/js/assets/img/exit.png"
-                alt=""
-            >
+            <img src="/js/assets/img/exit.png" alt="">
         </span>
         <div class="popup-content">
             <span>
@@ -40,7 +37,7 @@
 </template>
 
 <script setup>
-import {computed} from 'vue';
+import { computed } from 'vue';
 
 const props = defineProps({
     isVisible: {
