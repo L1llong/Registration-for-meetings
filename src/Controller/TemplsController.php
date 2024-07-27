@@ -28,7 +28,8 @@ class TemplsController extends AbstractController
 
         return $this->render('templs/index.html.twig', [
             'meetings' => $data,
-            'username' => $username
+            'username' => $username,
+            'isAdmin' => $isAdmin
         ]);
     }
     #[Route('/templs/meeting_{id}', name: 'templs_meeting_details')]

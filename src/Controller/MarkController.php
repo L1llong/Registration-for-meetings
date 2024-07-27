@@ -112,6 +112,7 @@ class MarkController extends AbstractController
             $username = false;
             $isAdmin = false;
         } else {
+            $isAdmin = in_array("ROLE_ADMIN", $user->getRoles());
             $username = $user->getUsername();
         }
 
