@@ -26,7 +26,7 @@
                 >
                     <div class="holiday__date">
                         <label>
-                            Дата отпуска:
+                            Конец отпуска:
                         </label>
                         <input
                             type="text"
@@ -309,7 +309,6 @@ import { ref, defineProps } from 'vue';
 import MarkApi from "../../shared/api/markApi";
 import { Calendar } from "v-calendar";
 import 'v-calendar/style.css'
-import FormatDate from "../../shared/utils/formatDate";
 
 const props = defineProps({
     participantIndex: String,
@@ -330,7 +329,7 @@ const formatDate = (date) => {
     if (month.length < 2) month = '0' + month;
     if (day.length < 2) day = '0' + day;
 
-    return [month, day, year].join('/');
+    return [day, month, year].join('/');
 }
 const handleDayClick = (day) => {
     props.participantData.holidayDate = formatDate(day.date);
