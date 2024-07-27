@@ -1,5 +1,5 @@
 <template>
-    <MainLayout>
+    <MainLayout :username="username" :isAdmin="isAdmin">
         <div class="admin-page">
             <RegistrationUserForm
                 @new-user="addUser"
@@ -22,7 +22,9 @@ const props = defineProps({
     users: {
         type: Array,
         default: []
-    }
+    },
+    username: String,
+    isAdmin: Boolean,
 });
 const localUsers = ref([...props.users])
 const addUser = (newUser, isAdmin) => {

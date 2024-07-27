@@ -1,5 +1,5 @@
 <template>
-    <MainLayout :username="props.username">
+    <MainLayout :username="username" :isAdmin="isAdmin">
         <div class="createMeeting">
             <div class="createMeeting__container">
                 <h1>
@@ -62,6 +62,7 @@ const props = defineProps({
         type: Array,
         default: () => []
     },
+    isAdmin: Boolean,
 });
 
 const info = ref([
