@@ -13,7 +13,7 @@
 </template>
 
 <script setup>
-import MainLayout from "../../../shared/layouts/mainLayout/MainLayout.vue";
+import MainLayout from "../../../components/blocks/MainLayout.vue";
 import RegistrationUserForm from "../../../components/forms/RegistrationUserForm.vue";
 import AdminUserList from "../../../components/blocks/AdminUserList.vue";
 import {ref} from "vue";
