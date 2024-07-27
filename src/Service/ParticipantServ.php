@@ -72,7 +72,7 @@ class ParticipantServ
                         $data[$index]['participants'][$participantIndex]['replacements'][] = [
                             'id' => $replacement->getId(),
                             'participant_id' => $replacement->getParticipant()->getId(),
-                            'participant_name' => $replacement->getParticipant()->getName(),
+                            'participant_name' => $replacement->getParticipant()->getPerson()->getName(),
                             'assistant_id' => $replacement->getAssistant()->getId(),
                             'assistant_name' => $replacement->getAssistant()->getName(),
                         ];

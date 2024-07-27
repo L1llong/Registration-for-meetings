@@ -404,4 +404,10 @@ class MainPageController extends AbstractController
         $entityManager->flush();
         return new JsonResponse(['message' => 'Operation completed successfully'], 201);
     }
+
+    #[Route('/get_participants_info_meeting_{id}', name: 'complete_meeting', methods: ['GET'])]
+    public function get_participants_info_meeting(int $id, DocumentServ $documentServ, EntityManagerInterface $em, MeetingsServ $meetingsServ): Response
+    {
+        return new JsonResponse($documentServ->ParticipantsInfo($em, $id, $meetingsServ), 200);
+    }
 }
