@@ -62,7 +62,7 @@
     </div>
   </div>
   <MarkModal
-      v-if="isHiddenModal"
+      v-show="isHiddenModal"
       :participant-name="selectedParticipantName"
       :participant-index="selectedParticipantIndex"
       :assistants="assistants"

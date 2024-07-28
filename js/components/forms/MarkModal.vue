@@ -34,8 +34,18 @@
                             v-model="participantData.holidayDate"
                             @click="showCalendar = !showCalendar"
                         />
-                        <div v-if="showCalendar" class="holiday__calendar">
-                            <Calendar :rows="2" @dayclick="handleDayClick"/>
+                        <div v-show="showCalendar" class="holiday__calendar-container">
+                            <Calendar
+                                :rows="2"
+                                @dayclick="handleDayClick"
+                                class="calendar-container__calendar"
+                            />
+                            <div
+                                class="calendar-container__close-btn"
+                                @click="showCalendar = false"
+                            >
+                                Закрыть
+                            </div>
                         </div>
                     </div>
                     <div class="assistant__select">
@@ -332,8 +342,8 @@ const formatDate = (date) => {
     return [day, month, year].join('/');
 }
 const handleDayClick = (day) => {
+    showCalendar.value = false;
     props.participantData.holidayDate = formatDate(day.date);
-    showCalendar.value = false; // Скрыть календарь после выбора даты
 }
 let showInput = ref(false);
 
@@ -582,7 +592,7 @@ const markAbsence = () => {
     }
 }
 
-.holiday__calendar {
+.holiday__calendar-container {
     position: fixed;
     top: 0;
     left: 0;
@@ -592,15 +602,28 @@ const markAbsence = () => {
     display: flex;
     justify-content: center;
     align-items: center;
-
+    flex-direction: column;
     button {
         background-color: unset !important;
-
         span {
             margin-top: unset !important;
             padding: unset !important;
         }
     }
+}
+
+.calendar-container__calendar {
+    width: 100%;
+    height: 90%;
+}
+
+.calendar-container__close-btn {
+    color: white;
+    background-color: #6C11C9;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-size: 60px;
 }
 
 .comment {
