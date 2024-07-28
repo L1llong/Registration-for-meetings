@@ -31,12 +31,20 @@
                             </label>
                         </div>
                     </div>
-                    <button
-                        :disabled="!selectedCheckbox"
-                        @click="save"
-                    >
-                        Сохранить
-                    </button>
+                    <div class="footer__buttons">
+                        <button
+                            :disabled="!selectedCheckbox"
+                            @click="save"
+                        >
+                            Сохранить
+                        </button>
+                        <button
+                            :disabled="!selectedCheckbox"
+                            @click="saveAs"
+                        >
+                            Сохранить как новое
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -124,6 +132,16 @@ const save = () => {
         }).catch(error => {
             console.log('Error:', error);
     })
+}
+
+const saveAs = async () => {
+    await MeetingsApi.saveNewId()
+        .then(response => {
+            meetingId.value = response.data.id;
+        }).catch(error => {
+            console.log('Error:', error);
+        })
+    save();
 }
 </script>
 
@@ -226,6 +244,11 @@ img {
     gap: 20px;
     align-items: center;
     padding-left: 20px;
+}
+
+.footer__buttons button {
+    margin-left: 5px;
+    margin-right: 5px;
 }
 
 </style>
