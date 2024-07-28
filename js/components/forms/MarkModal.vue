@@ -346,7 +346,22 @@ const toggleAssistant = () => {
     selectIsHidden.value = !selectIsHidden.value;
 }
 
-let nav_active = ref('holiday');
+const setActiveTab = () => {
+    if (props.participantData.reason === 'Отпуск') {
+        return 'holiday';
+    } else if (props.participantData.reason === 'Командировка') {
+        return 'trip';
+    } else if (props.participantData.reason === 'Болезнь') {
+        return 'illness';
+    } else if (props.participantData.reason === 'Другое') {
+        return 'other';
+    } else {
+        return 'holiday';
+    }
+}
+
+let nav_active = ref(setActiveTab());
+
 let nav_items = ref([
     {id: 1, value: 'holiday', name: 'Отпуск'},
     {id: 2, value: 'trip', name: 'Командировка'},
