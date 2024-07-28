@@ -344,6 +344,7 @@ const formatDate = (date) => {
 const handleDayClick = (day) => {
     showCalendar.value = false;
     props.participantData.holidayDate = formatDate(day.date);
+
 }
 let showInput = ref(false);
 
@@ -589,6 +590,12 @@ const markAbsence = () => {
         display: block !important;
         justify-content: unset !important;
         align-items: unset !important;
+    }
+}
+
+@media (min-width: 1032px) {
+    .default-header {
+        position: relative !important;
     }
 }
 
