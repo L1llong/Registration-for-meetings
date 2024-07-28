@@ -16,7 +16,7 @@
             <div class="content__subtitle">
                 Не нашлось собраний за заданный период,
                 <br>
-                поробуйте изменить или создайте новое
+                попробуйте изменить или создайте новое
             </div>
             <div class="content__button">
                 <a href="/new_meeting">

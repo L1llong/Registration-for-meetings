@@ -38,7 +38,7 @@
             </span>
         </a>
         <a
-            :href="`/document/word/${meetingId}`"
+            :href="`/document/docx/${meetingId}`"
             class="item-modal-block__link"
             @click.stop
         >

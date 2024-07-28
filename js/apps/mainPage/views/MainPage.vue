@@ -1,6 +1,7 @@
 <template>
     <MainLayout
         :username="username"
+        :isAdmin="isAdmin"
     >
         <div class="main-page">
             <SecondLevelHeader
