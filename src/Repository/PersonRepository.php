@@ -27,7 +27,7 @@ class PersonRepository extends ServiceEntityRepository
     public function getAllPersons()
     {
         return $this->createQueryBuilder('p')
-            ->where('p.isDeleted IS NULL')
+            ->where('p.isDeleted IS NULL or p.isDeleted = 0')
             ->getQuery()
             ->getResult();
     }
