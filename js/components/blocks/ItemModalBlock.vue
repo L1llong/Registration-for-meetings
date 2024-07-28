@@ -6,35 +6,87 @@
         <div class="item-modal-block__close">
             <img
                 src="/js/assets/img/exit.png"
+                alt=""
                 class="item-modal-block__close-img"
                 @click.stop="togglePopup"
             >
         </div>
-
-        <a :href="`/edit_meeting_${meetingId}`" class="item-modal-block__link" @click.stop>
-            <img src="/js/assets/img/modal-edit.svg" alt="Редакт">
-            <span>Редактировать</span>
+        <a
+            :href="`/edit_meeting_${meetingId}`"
+            class="item-modal-block__link"
+            @click.stop
+        >
+            <img
+                src="/js/assets/img/modal-edit.svg"
+                alt="Редакт"
+            >
+            <span>
+                Редактировать
+            </span>
         </a>
-        <a :href="`/main_page/meeting_${meetingId}`" class="item-modal-block__link" @click.stop>
-            <img src="/js/assets/img/meeting-info.svg" alt="Просмотр">
-            <span>О собрании</span>
+        <a
+            :href="`/main_page/meeting_${meetingId}`"
+            class="item-modal-block__link"
+            @click.stop
+        >
+            <img
+                src="/js/assets/img/meeting-info.svg"
+                alt="Просмотр"
+            >
+            <span>
+                О собрании
+            </span>
         </a>
-        <a :href="`/document/word`" class="item-modal-block__link" @click.stop>
-            <img src="/js/assets/img/word.svg" alt="Сохранить">
-            <span>Сохранить Word</span>
+        <a
+            :href="`/document/docx/${meetingId}`"
+            class="item-modal-block__link"
+            @click.stop
+        >
+            <img
+                src="/js/assets/img/word.svg"
+                alt="Сохранить"
+            >
+            <span>
+                Сохранить Word
+            </span>
         </a>
-        <a :href="`/document/pdf`" class="item-modal-block__link" @click.stop>
-            <img src="/js/assets/img/pdf.svg" alt="Сохранить">
-            <span>Сохранить PDF</span>
+        <a
+            :href="`/document/pdf/${meetingId}`"
+            class="item-modal-block__link"
+            @click.stop
+        >
+            <img
+                src="/js/assets/img/pdf.svg"
+                alt="Сохранить"
+            >
+            <span>
+                Сохранить PDF
+            </span>
         </a>
-        <a href="#" class="item-modal-block__link" @click.stop="stopMeeting">
-            <img src="/js/assets/img/meeting-end.svg" alt="Завершить">
-            <span>Завершить</span>
-        </a>
-        <a href="#" class="item-modal-block__link" @click.stop="deleteMeeting">
-            <img src="/js/assets/img/modal-delete.svg" alt="Удалить">
-            <span>Удалить</span>
-        </a>
+        <button
+            class="item-modal-block__link"
+            @click.stop="stopMeeting"
+        >
+            <img
+                src="/js/assets/img/meeting-end.svg"
+                alt="Завершить"
+            >
+            <span>
+                Завершить
+            </span>
+        </button>
+        <button
+            class="item-modal-block__link"
+            @click.stop="deleteMeeting"
+        >
+            <img
+                src="/js/assets/img/modal-delete.svg"
+                alt="Удалить"
+            >
+            <span>
+                Удалить
+            </span>
+        </button>
 
     </div>
 </template>
@@ -76,19 +128,23 @@ const togglePopup = () => {
     padding: 15px;
     z-index: 1000;
 
-    a {
+    a ,button{
         display: flex;
         align-items: center;
         gap: 10px;
         margin-top: 10px;
         text-decoration: none;
         color: #333;
+        background-color: #fff;
+        border: none;
+        padding: 0;
 
         &:hover {
             background-color: #f0f0f0;
         }
     }
 }
+
 .item-modal-block__close {
     position: relative;
 

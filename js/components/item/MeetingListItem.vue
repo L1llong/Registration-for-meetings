@@ -16,19 +16,19 @@
             :class="{ 'empty-field': !meeting.name }"
             class="meeting-list-item__name"
         >
-            {{ meeting.name || 'Название пустое' }}
+            {{ meeting.name || 'Пусто' }}
         </td>
         <td :class="{ 'empty-field': !meeting.place }">
-            {{ meeting.place || 'Место пустое' }}
+            {{ meeting.place || 'Пусто' }}
         </td>
         <td :class="{ 'empty-field': !meeting.date }">
-            {{ meeting.date || 'Дата пустая' }}
+            {{ meeting.date || 'Пусто' }}
         </td>
         <td :class="{ 'empty-field': !meeting.time }">
-            {{ meeting.time || 'Время пустое' }}
+            {{ meeting.time || 'Пусто' }}
         </td>
         <td :class="{ 'empty-field': !meeting.guest_count }">
-            {{ meeting.guest_count || 'Кол-во пустое' }}
+            {{ meeting.guest_count || 0 }}
         </td>
 
         <td class="meeting-list-item__btn">
@@ -41,22 +41,22 @@
                         :id="meeting.id"
                     />
                     <DeleteButton
-                        @meeting-deleted="deleteMeeting"
+                        @click.stop="showConfirmationModal('delete')"
                     />
                 </div>
 
                 <div v-else-if="currentTab==='basket'">
                     <RestoreButton
-                        @meeting-rebuild="rebuildMeeting"
+                        @click.stop="showConfirmationModal('restore')"
                     />
                     <DeleteButton
-                        @meeting-deleted="deleteMeeting"
+                        @click.stop="showConfirmationModal('delete')"
                     />
                 </div>
 
                 <div v-else-if="currentTab==='completed'">
                     <DeleteButton
-                        @meeting-deleted="deleteMeeting"
+                        @click.stop="showConfirmationModal('delete')"
                     />
                 </div>
 
@@ -70,10 +70,19 @@
         <ItemModalBlock
             :meeting-id="meeting.id"
             :is-visible="isPopupVisible"
-            @delete-meeting="deleteMeeting"
+            @delete-meeting="showConfirmationModal('delete')"
             @stop-meeting='stopMeeting'
             @toggle-popup="togglePopup"
         />
+        <ConfirmModal
+
+            v-if="showConfirmModal"
+            :action-type="actionType"
+            @confirm="confirmAction"
+            @cancel="showConfirmModal = false"
+            @click.stop
+        />
+
     </tr>
 </template>
 
@@ -85,6 +94,7 @@ import RefactorButton from "../../shared/ui/refactorButton/RefactorButton.vue";
 import DeleteButton from "../../shared/ui/deleteButton/DeleteButton.vue";
 import EllipsisButton from "../../shared/ui/ellipsisButton/EllipsisButton.vue";
 import RestoreButton from "../../shared/ui/restoreButton/RestoreButton.vue";
+import ConfirmModal from "../../shared/common/ConfirmModal.vue";
 
 const props = defineProps({
     meeting: {
@@ -97,12 +107,28 @@ const props = defineProps({
     }
 });
 
-const emit = defineEmits(['toggleSelect', 'meeting-deleted', 'meeting-rebuild']);
+const emit = defineEmits(['toggleSelect', 'meeting-deleted', 'meeting-rebuild','meeting-stoped']);
 
 const isPopupVisible = ref(false);
+const showConfirmModal = ref(false);
+const actionType = ref('');
 
 const togglePopup = () => {
     isPopupVisible.value = !isPopupVisible.value;
+};
+
+const showConfirmationModal = (type) => {
+    actionType.value = type;
+    showConfirmModal.value = true;
+};
+
+const confirmAction = async () => {
+    if (actionType.value === 'delete') {
+        await deleteMeeting();
+    } else if (actionType.value === 'restore') {
+        await rebuildMeeting();
+    }
+    showConfirmModal.value = false;
 };
 
 const rebuildMeeting = async () => {
@@ -113,6 +139,7 @@ const rebuildMeeting = async () => {
         console.error('Ошибка обновления одного:', error);
     }
 };
+
 const deleteMeeting = async () => {
     emit('meeting-deleted', props.meeting.id);
     try {
@@ -121,14 +148,16 @@ const deleteMeeting = async () => {
         console.error('Ошибка удаления одного:', error);
     }
 };
+
 const stopMeeting = async () => {
     emit('meeting-stop', props.meeting.id);
     try {
         await MeetingsApi.finishMeeting([props.meeting.id]);
     } catch (error) {
-        console.error('Ошибка удаления одного:', error);
+        console.error('Ошибка остановки:', error);
     }
 };
+
 const openMeetingDetails = () => {
     if (!hasQueryParams.value) {
         window.location.href = `/mark/${props.meeting.id}`;

@@ -66,7 +66,8 @@
                 @toggle-select="toggleSelectItem(meeting.id)"
                 @meeting-deleted="$emit('meetingDeleted', $event)"
                 @meeting-rebuild="$emit('meetingRebuild', $event)"
-            />
+                @meeting-stoped="$emit('meetingStoped', $event)"
+                />
             </tbody>
         </table>
         <h2
@@ -99,7 +100,7 @@ const props = defineProps({
         required: true
     },
 });
-const emit = defineEmits(['allMeetingsDeleted', 'allMeetingsRebuild', 'meetingDeleted', 'meetingRebuild']);
+const emit = defineEmits(['allMeetingsDeleted', 'allMeetingsRebuild', 'meetingDeleted', 'meetingRebuild','meetingStoped']);
 
 const sortByField = ref('');
 const sortOrder = ref('asc');

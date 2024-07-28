@@ -71,6 +71,7 @@ class MainPageController extends AbstractController
                 'tab' => $active_tab,
                 'username' => $username,
                 'counts' => $counts,
+                'period' => $period,
             ], 201);
         }
 
