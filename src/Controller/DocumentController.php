@@ -33,7 +33,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpKernel\KernelInterface;
 
 
-
 //require 'vendor/autoload.php';
 
 class DocumentController extends AbstractController
@@ -211,26 +210,37 @@ class DocumentController extends AbstractController
                     $cell->addText($p_i['anotherReason'] . "<w:br/>", $fontStyleRedBold);
                     if ($p_i['comment'] != '') {
                         $cell->addText($p_i['comment'], $fontStyleRed);
-                        foreach ($p_i['assists'] as $repl) {
-                            $parts = explode(' ', $repl['assistant_name']);
-                            $familia = $parts[0];
-                            $initials = substr($parts[1], 0, 1) . '.' . substr($parts[2], 0, 1) . '.';
+                        if (isset($p_i['assists'])) {
+                            foreach ($p_i['assists'] as $repl) {
+                                $parts = explode(' ', $repl['assistant_name']);
+                                $familia = $parts[0];
+                                $initials = substr($parts[1], 0, 1) . '.' . substr($parts[2], 0, 1) . '.';
 
-                            $result = $familia . ' ' . $initials;
-                            $cell->addText(', ' . $result . '-зам.', $fontStyleRed);
+                                $result = $familia . ' ' . $initials;
+                                $cell->addText(', ' . $result . '-зам.', $fontStyleRed);
+                            }
                         }
                     } else {
                         $i = 0;
-                        foreach ($p_i['assists'] as $repl) {
-                            if ($i < 1)
-                                $cell->addText($result . '-зам.', $fontStyleRed);
-                            else
-                                $cell->addText(', ' . $result . '-зам.', $fontStyleRed);
+                        if (isset($p_i['assists'])) {
+                            foreach ($p_i['assists'] as $repl) {
+                                if ($i < 1)
+                                    $cell->addText($result . '-зам.', $fontStyleRed);
+                                else
+                                    $cell->addText(', ' . $result . '-зам.', $fontStyleRed);
 
+                            }
                         }
                     }
                 }
 
+            } elseif ($p_i['fileReason'] == 'Отсутствует') {
+                $table->addRow();
+                $table->addCell(Converter::cmToTwip(0.92))->addText($i . '.', $fontStyle);
+                $table->addCell(Converter::cmToTwip(4.87))->addText($p_i['firstName'] . "<w:br/>" . $p_i['secondName'], $fontStyle);
+                $table->addCell(Converter::cmToTwip(8.02))->addText($p_i['post'], $fontStyle);
+                $cell = $table->addCell(Converter::cmToTwip(3.69));
+                $cell->addTextRun()->addText('Отсутствует', $fontStyleRedBold);
             } else {
                 $table->addRow();
                 $table->addCell(Converter::cmToTwip(0.92))->addText($i . '.', $fontStyle);
@@ -252,7 +262,6 @@ class DocumentController extends AbstractController
         $localFileHTML = $this->getParameter('kernel.project_dir') . '/public/documents/' . $meeting_info['meeting_name'] . ' ' . $datee . ' ' . $time . '.html';
 
 
-
         $tempFile = tempnam(sys_get_temp_dir(), 'word');
         $phpWord->save($tempFile, 'Word2007');
         $response = new Response();
@@ -264,14 +273,6 @@ class DocumentController extends AbstractController
 //        return $this->json('all ok');
 
     }
-
-
-
-
-
-
-
-
 
 
     #[Route('/document/pdf/{meeting_id}', name: 'app_document_das')]
@@ -474,15 +475,11 @@ class DocumentController extends AbstractController
             $comment_td = $dom->createElement('td');
             if ($p_i['fileReason'] == "Присутствует") {
 
-                $name_span_first = $dom->createElement('span', $p_i['firstName']);
-                $name_span_second = $dom->createElement('span', $p_i['secondName']);
-//                $post_p = $dom->createElement('p', $p_i['post']);
+
                 $comment_td = $dom->createElement('td', 'Присутствует');
                 $comment_td->setAttribute('style', 'width: 21%; font-weight: bold;');
             } elseif ($p_i['fileReason'] == "Другое") {
-                $name_span_first = $dom->createElement('span', $p_i['firstName']);
-                $name_span_second = $dom->createElement('span', $p_i['secondName']);
-                $post_p = $dom->createElement('p', $p_i['post']);
+
 
                 if ($p_i['anotherReason'] == 'null') {
                     if ($p_i['comment'] != '') {
@@ -498,40 +495,46 @@ class DocumentController extends AbstractController
                         $comment_span_2->setAttribute('style', 'color: red;');
                         $comment_td->appendChild($comment_span_2);
 
+                        if (isset($p_i['assists'])) {
+                            foreach ($p_i['assists'] as $repl) {
+                                $parts = explode(' ', $repl['assistant_name']);
+                                $familia = $parts[0];
+                                $initials = substr($parts[1], 0, 1) . '.' . substr($parts[2], 0, 1) . '.';
 
-                        foreach ($p_i['assists'] as $repl) {
-                            $parts = explode(' ', $repl['assistant_name']);
-                            $familia = $parts[0];
-                            $initials = substr($parts[1], 0, 1) . '.' . substr($parts[2], 0, 1) . '.';
-
-                            $result = $familia . ' ' . $initials;
-                            $assist_span = $dom->createElement('span', ', ' . $result . '-зам.');
-                            $assist_span->setAttribute('style', 'color: red;');
-                            $comment_td->appendChild($assist_span);
-                        }
-                    } else {
-                        $i = 0;
-                        foreach ($p_i['assists'] as $repl) {
-                            if ($i < 1) {
-                                $assist_span = $dom->createElement('span', $result . '-зам.');
-                                $assist_span->setAttribute('style', 'color: red;');
-                                $comment_td->appendChild($assist_span);
-                            } else {
+                                $result = $familia . ' ' . $initials;
                                 $assist_span = $dom->createElement('span', ', ' . $result . '-зам.');
                                 $assist_span->setAttribute('style', 'color: red;');
                                 $comment_td->appendChild($assist_span);
+                            }
+                        }
+                    } else {
+                        $i = 0;
+                        if (isset($p_i['assists'])) {
+                            foreach ($p_i['assists'] as $repl) {
+                                $parts = explode(' ', $repl['assistant_name']);
+                                $familia = $parts[0];
+                                $initials = substr($parts[1], 0, 1) . '.' . substr($parts[2], 0, 1) . '.';
+                                $result = $familia . ' ' . $initials;
+                                if ($i < 1) {
+                                    $assist_span = $dom->createElement('span', $result . '-зам.');
+                                    $assist_span->setAttribute('style', 'color: red;');
+                                    $comment_td->appendChild($assist_span);
+                                } else {
+                                    $assist_span = $dom->createElement('span', ', ' . $result . '-зам.');
+                                    $assist_span->setAttribute('style', 'color: red;');
+                                    $comment_td->appendChild($assist_span);
+                                }
                             }
                         }
 
 
                     }
                 }
+            } elseif ($p_i['fileReason'] == 'Отсутствует') {
+
+                $comment_td = $dom->createElement('td', 'Отсутсвует');
+                $comment_td->setAttribute('style', 'width: 21%; font-weight: bold; color: red;');
             } else {
-                $name_span_first = $dom->createElement('span', $p_i['firstName']);
-                $name_span_second = $dom->createElement('span', $p_i['secondName']);
-                $post_p = $dom->createElement('p', $p_i['post']);
-
-
                 $comment_span_1_reason = $dom->createElement('span', $p_i['fileReason']);
                 $comment_span_1_reason->setAttribute('style', 'font-weight: bold; color: red;');
                 $comment_td->appendChild($comment_span_1_reason);
@@ -575,19 +578,6 @@ class DocumentController extends AbstractController
         $dom->appendChild($html);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
         $tempFileHTML = tempnam(sys_get_temp_dir(), 'html');
         file_put_contents($tempFileHTML, $dom->saveHTML());
 
@@ -607,7 +597,7 @@ class DocumentController extends AbstractController
         $dompdf->setPaper('A4', 'portrait');
         $dompdf->render();
         $pdf = $dompdf->output();
-        file_put_contents($tempFilePDF,$pdf);
+        file_put_contents($tempFilePDF, $pdf);
 
         $response = new Response();
         $response->headers->set('Content-Type', 'application/pdf');
