@@ -53,4 +53,9 @@ export default class MeetingsApi extends AxiosWrapper {
             return this.post(url,data)
         }
     }
+
+    static saveNewId() {
+        const url = '/create_new_meeting';
+        return this.post(url, {});
+    }
 }

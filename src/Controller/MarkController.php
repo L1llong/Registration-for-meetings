@@ -40,6 +40,7 @@ class MarkController extends AbstractController
         $assistanceRepository = $entityManager -> getRepository(Assistance::class);
         $replacementRepository = $entityManager -> getRepository(Replacement::class);
         $here_id = $request->query->get('here_id');
+
         if ($request->isMethod('POST')) {
             $data = json_decode($request->getContent(), true);
             $participant_id = $data['participant_id'];
@@ -51,12 +52,13 @@ class MarkController extends AbstractController
             $participant->setCity('');
             $participant->setDate(null);
             $participant->setComment('');
+            $participant->setReason($data['reason']);
 
             foreach ($participant->getReplacements() as $repl){
                 $replacementRepository->delete($repl);
             }
-            $participant->setReason($data['reason']);
-            if ($data['reason'] == 'Отпуск'){
+
+            if ($data['reason'] == 'Отпуск') {
                 $date = new \DateTime($data['date']);
                 $participant->setDate($date);
                 $participant->setComment($data['comment']);
@@ -66,7 +68,7 @@ class MarkController extends AbstractController
                     $participant->setReplaced(true);
                 }
             }
-            elseif($data['reason']  == 'Командировка'){
+            elseif($data['reason']  == 'Командировка') {
                 $participant->setCity($data['city']);
                 $participant->setComment($data['comment']);
 
@@ -75,7 +77,7 @@ class MarkController extends AbstractController
                     $participant->setReplaced(true);
                 }
             }
-            elseif($data['reason'] == 'Болен'){
+            elseif($data['reason'] == 'Болен') {
                 $participant->setComment($data['comment']);
 
                 foreach ($data['assistant'] as $assistant_id) {
@@ -83,7 +85,7 @@ class MarkController extends AbstractController
                     $participant->setReplaced(true);
                 }
             }
-            elseif ($data['reason'] == 'Другое'){
+            elseif ($data['reason'] == 'Другое') {
                 $participant->setComment($data['anotherReason']."<w:br/>".$data['comment']);
                 foreach ($data['assistant'] as $assistant_id) {
                     $markServ->AddNewReplacement($participant_id, $assistant_id, $entityManager);
@@ -93,6 +95,7 @@ class MarkController extends AbstractController
             elseif ($data['isPresent']) {
                 $participant->setPresent(true);
             }
+
             $entityManager->persist($participant);
             $entityManager->flush();
             return new JsonResponse(['message' => 'Operation completed successfully'], 200);
