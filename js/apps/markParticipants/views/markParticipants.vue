@@ -70,6 +70,7 @@
       :meeting-id="info.id"
       @close-markModal="closeMarkModal"
       @mark-participant="markParticipantInList"
+      @switch-tab="changeAbsenceReason"
   />
 </template>
 
@@ -246,6 +247,10 @@ const displayedParticipants = computed(() => {
 
 const handleClick = (tab) => {
   activeTab.value = tab;
+}
+
+const changeAbsenceReason = (reason) => {
+    participantData.value.reason = reason;
 }
 </script>
 

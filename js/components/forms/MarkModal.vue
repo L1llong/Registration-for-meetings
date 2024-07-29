@@ -13,7 +13,7 @@
             v-for="(item, index) in nav_items"
             :key="nav_items[index].id"
             :class="{ 'active': nav_active === item.value }"
-            @click="nav_active = item.value"
+            @click="emit('switch-tab', item.name)"
         >
             {{ item.name }}
         </span>
@@ -315,7 +315,7 @@
 </template>
 
 <script setup>
-import { ref, defineProps } from 'vue';
+import {ref, defineProps, defineEmits, computed} from 'vue';
 import MarkApi from "../../shared/api/markApi";
 import { Calendar } from "v-calendar";
 import 'v-calendar/style.css'
@@ -328,6 +328,9 @@ const props = defineProps({
     participantData: Object,
     meetingId: Number,
 });
+
+const emit = defineEmits(['mark-participant', 'close-markModal', 'switch-tab']);
+
 let showCalendar = ref(false);
 
 const formatDate = (date) => {
@@ -357,7 +360,7 @@ const toggleAssistant = () => {
     selectIsHidden.value = !selectIsHidden.value;
 }
 
-const setActiveTab = () => {
+const setActiveTab = computed(() => {
     if (props.participantData.reason === 'Отпуск') {
         return 'holiday';
     } else if (props.participantData.reason === 'Командировка') {
@@ -369,9 +372,9 @@ const setActiveTab = () => {
     } else {
         return 'holiday';
     }
-}
+})
 
-let nav_active = ref(setActiveTab());
+let nav_active = ref(setActiveTab);
 
 let nav_items = ref([
     {id: 1, value: 'holiday', name: 'Отпуск'},
@@ -379,8 +382,6 @@ let nav_items = ref([
     {id: 3, value: 'illness', name: 'Болезнь'},
     {id: 4, value: 'other', name: 'Другое'},
 ])
-
-const emit = defineEmits(['mark-participant', 'close-markModal']);
 
 const markAbsence = () => {
     if (nav_active.value === 'holiday' && props.participantData.holidayDate !== '') {
