@@ -61,7 +61,6 @@
             </div>
         </div>
     </div>
-  </div>
   <MarkModal
       v-show="isHiddenModal"
       :participant-name="selectedParticipantName"
