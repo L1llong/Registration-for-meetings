@@ -62,7 +62,7 @@
         </div>
     </div>
     <MarkModal
-        v-if="isHiddenModal"
+        v-show="isHiddenModal"
         :participant-name="selectedParticipantName"
         :participant-index="selectedParticipantIndex"
         :assistants="assistants"
@@ -295,6 +295,12 @@ const handleClick = (tab) => {
                 top: 10px !important;
                 width: 30px !important;
                 height: 30px !important;
+            }
+
+            .items__name{
+                word-wrap: break-word;
+                white-space: normal;
+                width: 700px;
             }
         }
     }

@@ -70,244 +70,244 @@
             <span>
                 Комментарий:
             </span>
-            <input
-                type="text"
-                placeholder="Введите комментарий"
-                class="input input-comment"
-                v-model="participantData.comment"
-            >
-          </div>
-          <br>
-          <button
-              class="mark-btn"
-              @click="markAbsence"
-          >
-            Отметить
-          </button>
-        </div>
-        <div
-            v-show="nav_active === 'trip'"
-            :key="'trip'"
-            class="markModal__body-trip"
-        >
-          <div class="trip-place">
+                        <input
+                            type="text"
+                            placeholder="Введите комментарий"
+                            class="input input-comment"
+                            v-model="participantData.comment"
+                        >
+                    </div>
+                    <br>
+                    <button
+                        class="mark-btn"
+                        @click="markAbsence"
+                    >
+                        Отметить
+                    </button>
+                </div>
+                <div
+                    v-show="nav_active === 'trip'"
+                    :key="'trip'"
+                    class="markModal__body-trip"
+                >
+                    <div class="trip-place">
             <span>
                 Место командировки:
             </span>
-            <form action="" method="post">
-              <p>
-                <select
-                    size="1"
-                    @change="handleSelectChange($event)"
-                    v-model="participantData.tripPlace"
-                >
-                  <option value="Москва">
-                    Москва
-                  </option>
-                  <option value="Альметьевск">
-                    Альметьевск
-                  </option>
-                  <option value="Санкт-Петербург">
-                    Санкт-Петербург
-                  </option>
-                  <option
-                      value="Нет варианта"
-                  >
-                    Нет варианта
-                  </option>
-                </select>
-              </p>
-            </form>
-          </div>
-          <input
-              v-show="showInput"
-              type="text"
-              placeholder="Введите город"
-              style="margin-bottom: 100px;"
-              v-model="participantData.otherCity"
-              class="input input-comment"
-          >
-          <div class="assistant__select">
-            <div>
-              <div
-                  class="assistant__select-row"
-                  @click="toggleAssistant"
-              >
-                Все заместители
-                <img src="/js/assets/img/Vector.svg" alt="">
-              </div>
-              <div v-if="selectIsHidden">
-                <div
-                    v-for="(assistant, index) in assistants"
-                    :key="index"
-                    class="select-row__item"
-                >
-                  <input
-                      type="checkbox"
-                      :id="assistant.name"
-                      :value="assistant.id"
-                      v-model="participantData.selectedAssistants"
-                  >
-                  <label :for="assistant.name">
-                    {{ assistant.name }}
-                  </label>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="comment">
-            <span>
-                Комментарий:
-            </span>
-            <input
-                type="text"
-                placeholder="Введите комментарий"
-                class="input input-comment"
-                v-model="participantData.comment"
-            >
-          </div>
-          <br>
-            <button
-                class="mark-btn"
-                @click="markAbsence"
-            >
-                Отметить
-            </button>
-        </div>
-        <div
-            v-show="nav_active === 'illness'"
-            class="markModal__body-illness"
-            :key="'illness'"
-        >
-          <div class="assistant__select">
-            <div>
-              <div
-                  class="assistant__select-row"
-                  @click="toggleAssistant"
-              >
-                Все заместители
-                <img src="/js/assets/img/Vector.svg" alt="">
-              </div>
-              <div v-if="selectIsHidden">
-                <div
-                    v-for="(assistant, index) in assistants"
-                    :key="index"
-                    class="select-row__item"
-                >
-                  <input
-                      type="checkbox"
-                      :id="assistant.name"
-                      :value="assistant.id"
-                      v-model="participantData.selectedAssistants"
-                  >
-                  <label :for="assistant.name">
-                    {{ assistant.name }}
-                  </label>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="comment">
-            <span>
-                Комментарий:
-            </span>
-            <input
-                type="text"
-                placeholder="Введите комментарий"
-                class="input input-comment"
-                v-model="participantData.comment"
-            >
-          </div>
-          <br>
-            <button
-                class="mark-btn"
-                @click="markAbsence"
-            >
-                Отметить
-            </button>
-        </div>
-        <div
-            v-show="nav_active === 'other'"
-            class="markModal__body-other"
-            :key="'other'"
-        >
-            <div class="assistant__select">
-                <div>
-                    <div
-                        class="assistant__select-row"
-                        @click="toggleAssistant"
-                    >
-                        Все заместители
-                        <img src="/js/assets/img/Vector.svg" alt="">
+                        <form action="" method="post">
+                            <p>
+                                <select
+                                    size="1"
+                                    @change="handleSelectChange($event)"
+                                    v-model="participantData.tripPlace"
+                                >
+                                    <option value="Москва">
+                                        Москва
+                                    </option>
+                                    <option value="Альметьевск">
+                                        Альметьевск
+                                    </option>
+                                    <option value="Санкт-Петербург">
+                                        Санкт-Петербург
+                                    </option>
+                                    <option
+                                        value="Нет варианта"
+                                    >
+                                        Нет варианта
+                                    </option>
+                                </select>
+                            </p>
+                        </form>
                     </div>
-                    <div v-if="selectIsHidden">
-                        <div
-                            v-for="(assistant, index) in assistants"
-                            :key="index"
-                            class="select-row__item"
-                        >
-                            <input
-                                type="checkbox"
-                                :id="assistant.name"
-                                :value="assistant.id"
-                                v-model="participantData.selectedAssistants"
+                    <input
+                        v-show="showInput"
+                        type="text"
+                        placeholder="Введите город"
+                        style="margin-bottom: 100px;"
+                        v-model="participantData.otherCity"
+                        class="input input-comment"
+                    >
+                    <div class="assistant__select">
+                        <div>
+                            <div
+                                class="assistant__select-row"
+                                @click="toggleAssistant"
                             >
-                            <label :for="assistant.name">
-                                {{ assistant.name }}
+                                Все заместители
+                                <img src="/js/assets/img/Vector.svg" alt="">
+                            </div>
+                            <div v-if="selectIsHidden">
+                                <div
+                                    v-for="(assistant, index) in assistants"
+                                    :key="index"
+                                    class="select-row__item"
+                                >
+                                    <input
+                                        type="checkbox"
+                                        :id="assistant.name"
+                                        :value="assistant.id"
+                                        v-model="participantData.selectedAssistants"
+                                    >
+                                    <label :for="assistant.name">
+                                        {{ assistant.name }}
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="comment">
+            <span>
+                Комментарий:
+            </span>
+                        <input
+                            type="text"
+                            placeholder="Введите комментарий"
+                            class="input input-comment"
+                            v-model="participantData.comment"
+                        >
+                    </div>
+                    <br>
+                    <button
+                        class="mark-btn"
+                        @click="markAbsence"
+                    >
+                        Отметить
+                    </button>
+                </div>
+                <div
+                    v-show="nav_active === 'illness'"
+                    class="markModal__body-illness"
+                    :key="'illness'"
+                >
+                    <div class="assistant__select">
+                        <div>
+                            <div
+                                class="assistant__select-row"
+                                @click="toggleAssistant"
+                            >
+                                Все заместители
+                                <img src="/js/assets/img/Vector.svg" alt="">
+                            </div>
+                            <div v-if="selectIsHidden">
+                                <div
+                                    v-for="(assistant, index) in assistants"
+                                    :key="index"
+                                    class="select-row__item"
+                                >
+                                    <input
+                                        type="checkbox"
+                                        :id="assistant.name"
+                                        :value="assistant.id"
+                                        v-model="participantData.selectedAssistants"
+                                    >
+                                    <label :for="assistant.name">
+                                        {{ assistant.name }}
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="comment">
+            <span>
+                Комментарий:
+            </span>
+                        <input
+                            type="text"
+                            placeholder="Введите комментарий"
+                            class="input input-comment"
+                            v-model="participantData.comment"
+                        >
+                    </div>
+                    <br>
+                    <button
+                        class="mark-btn"
+                        @click="markAbsence"
+                    >
+                        Отметить
+                    </button>
+                </div>
+                <div
+                    v-show="nav_active === 'other'"
+                    class="markModal__body-other"
+                    :key="'other'"
+                >
+                    <div class="assistant__select">
+                        <div>
+                            <div
+                                class="assistant__select-row"
+                                @click="toggleAssistant"
+                            >
+                                Все заместители
+                                <img src="/js/assets/img/Vector.svg" alt="">
+                            </div>
+                            <div v-if="selectIsHidden">
+                                <div
+                                    v-for="(assistant, index) in assistants"
+                                    :key="index"
+                                    class="select-row__item"
+                                >
+                                    <input
+                                        type="checkbox"
+                                        :id="assistant.name"
+                                        :value="assistant.id"
+                                        v-model="participantData.selectedAssistants"
+                                    >
+                                    <label :for="assistant.name">
+                                        {{ assistant.name }}
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="another-reason__select">
+                        <div>
+                            <input
+                                type="radio"
+                                :id="'agreed'"
+                                :value="'Согласовано.'"
+                                v-model="participantData.anotherReason"
+                            >
+                            <label :for="'agreed'">
+                                Согласовано
+                            </label>
+                        </div>
+                        <div>
+                            <input
+                                type="radio"
+                                :id="'agreedWithManagement'"
+                                :value="'Согласовано с руководством'"
+                                v-model="participantData.anotherReason"
+                            >
+                            <label :for="'agreedWithManagement'">
+                                Согласовано с руководством
                             </label>
                         </div>
                     </div>
+                    <div class="comment">
+                        <input
+                            type="text"
+                            placeholder="Введите комментарий"
+                            class="input input-comment"
+                            v-model="participantData.comment"
+                        >
+                    </div>
+                    <br>
+                    <button
+                        class="mark-btn"
+                        @click="markAbsence"
+                    >
+                        Отметить
+                    </button>
                 </div>
             </div>
-            <div class="another-reason__select">
-                <div>
-                    <input
-                        type="radio"
-                        :id="'agreed'"
-                        :value="'Согласовано.'"
-                        v-model="participantData.anotherReason"
-                    >
-                    <label :for="'agreed'">
-                        Согласовано
-                    </label>
-                </div>
-                <div>
-                    <input
-                        type="radio"
-                        :id="'agreedWithManagement'"
-                        :value="'Согласовано с руководством'"
-                        v-model="participantData.anotherReason"
-                    >
-                    <label :for="'agreedWithManagement'">
-                        Согласовано с руководством
-                    </label>
-                </div>
-            </div>
-          <div class="comment">
-            <input
-                type="text"
-                placeholder="Введите комментарий"
-                class="input input-comment"
-                v-model="participantData.comment"
-            >
-          </div>
-          <br>
-            <button
-                class="mark-btn"
-                @click="markAbsence"
-            >
-                Отметить
-            </button>
         </div>
-      </div>
     </div>
-  </div>
 </template>
 
 <script setup>
-import { ref, defineProps } from 'vue';
+import {ref, defineProps} from 'vue';
 import MarkApi from "../../shared/api/markApi";
-import { Calendar } from "v-calendar";
+import {Calendar} from "v-calendar";
 import 'v-calendar/style.css'
 
 const props = defineProps({
@@ -565,6 +565,11 @@ const markAbsence = () => {
         justify-content: unset !important;
         align-items: unset !important;
     }
+
+    input[type=checkbox], .another-reason__select input[type=radio] {
+        width: 50px !important;
+        height: 50px !important;
+    }
 }
 
 .holiday__calendar {
@@ -650,6 +655,9 @@ const markAbsence = () => {
     display: grid;
     justify-content: center;
     border-bottom: 1px solid #888888;
+    word-wrap: break-word;
+    white-space: normal;
+    padding: 0 50px;
 }
 
 .markModal__nav {
@@ -699,10 +707,6 @@ hr {
     border-color: #dddddd;
 }
 
-input[type=checkbox], .another-reason__select input[type=radio] {
-  width: 50px;
-  height: 50px;
-}
 
 span {
     font-size: unset !important;
