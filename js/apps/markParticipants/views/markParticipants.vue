@@ -429,6 +429,12 @@ const markOther = (participant) => {
                 width: 30px !important;
                 height: 30px !important;
             }
+
+            .items__name{
+                word-wrap: break-word;
+                white-space: normal;
+                width: 700px;
+            }
         }
     }
 

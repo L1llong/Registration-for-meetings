@@ -313,7 +313,7 @@
 </template>
 
 <script setup>
-import {ref, defineProps, defineEmits, computed} from 'vue';
+import { ref, defineProps, defineEmits, computed } from 'vue';
 import MarkApi from "../../shared/api/markApi";
 import { Calendar } from "v-calendar";
 import 'v-calendar/style.css'
@@ -577,6 +577,11 @@ const markOther = () => {
         justify-content: unset !important;
         align-items: unset !important;
     }
+
+    input[type=checkbox], .another-reason__select input[type=radio] {
+        width: 50px !important;
+        height: 50px !important;
+    }
 }
 
 @media (min-width: 1032px) {
@@ -681,6 +686,9 @@ const markOther = () => {
     display: grid;
     justify-content: center;
     border-bottom: 1px solid #888888;
+    word-wrap: break-word;
+    white-space: normal;
+    padding: 0 50px;
 }
 
 .markModal__nav {
@@ -730,10 +738,6 @@ hr {
     border-color: #dddddd;
 }
 
-input[type=checkbox], .another-reason__select input[type=radio] {
-  width: 50px;
-  height: 50px;
-}
 
 span {
     font-size: unset !important;
