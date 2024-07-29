@@ -61,16 +61,22 @@
             </div>
         </div>
     </div>
-    <MarkModal
-        v-show="isHiddenModal"
-        :participant-name="selectedParticipantName"
-        :participant-index="selectedParticipantIndex"
-        :assistants="assistants"
-        :participantData="participantData"
-        :meeting-id="info.id"
-        @close-markModal="closeMarkModal"
-        @mark-participant="markParticipantInList"
-    />
+  <MarkModal
+      v-show="isHiddenModal"
+      :participant-name="selectedParticipantName"
+      :participant-index="selectedParticipantIndex"
+      :assistants="assistants"
+      :participantData="participantData"
+      :meeting-id="info.id"
+      @close-markModal="closeMarkModal"
+      @mark-participant="markParticipantInList"
+      @switch-tab="changeAbsenceReason"
+      @show-city-input="setOtherCity"
+      @mark-holiday="markHoliday"
+      @mark-trip="markTrip"
+      @mark-illness="markIllness"
+      @mark-other="markOther"
+  />
 </template>
 
 <script setup>
@@ -219,21 +225,24 @@ const markParticipantInList = (participantName) => {
 
 let assistants = ref([]);
 const openModal = (participant, index) => {
-    markInfo.value.find(el => el.id === participant.id).isBeingEdited = true;
-    socket.emit('updateParticipant', participant);
-    selectedParticipantName.value = participant.name;
-    selectedParticipantIndex.value = index + '.';
-    assistants.value = participant.assistants;
-    participantData.value = {
-        ...participant,
-        anotherReason: participant.anotherReason || '',
-        comment: participant.comment || '',
-        selectedAssistants: participant.selectedAssistants || [],
-        holidayDate: participant.holidayDate || '',
-        tripPlace: markInfo.value.find(el => el.id === participant.id).tripPlace || 'Москва',
-        otherCity: markInfo.value.find(el => el.id === participant.id).otherCity || '',
-    };
-    isHiddenModal.value = true;
+  markInfo.value.find(el => el.id === participant.id).isBeingEdited = true;
+  socket.emit('updateParticipant', participant);
+  selectedParticipantName.value = participant.name;
+  selectedParticipantIndex.value = index + '.';
+  assistants.value = participant.assistants;
+
+  const otherCity = markInfo.value.find(el => el.id === participant.id).otherCity;
+
+  participantData.value = {
+    ...participant,
+    anotherReason: participant.anotherReason || '',
+    comment: participant.comment || '',
+    selectedAssistants: participant.selectedAssistants || [],
+    holidayDate: participant.holidayDate || '',
+    tripPlace: otherCity !== '' ? 'Нет варианта' : (markInfo.value.find(el => el.id === participant.id).tripPlace || 'Москва'),
+    otherCity: otherCity || '',
+  };
+  isHiddenModal.value = true;
 }
 
 
@@ -248,6 +257,130 @@ const displayedParticipants = computed(() => {
 const handleClick = (tab) => {
     activeTab.value = tab;
 }
+
+const changeAbsenceReason = (reason) => {
+    participantData.value.reason = reason;
+}
+
+const setOtherCity = (isShown) => {
+    if (isShown) {
+        participantData.value.otherCity = ' ';
+    } else {
+        participantData.value.otherCity = '';
+    }
+}
+
+const markHoliday = (participant) => {
+    if (participant.holidayDate !== '') {
+        try {
+            const date = participant.holidayDate;
+            const markInfo = {
+                participant_id: participant.id,
+                reason: 'Отпуск',
+                date: date,
+                comment: participant.comment,
+                assistant: participant.selectedAssistants,
+            };
+
+            MarkApi.markPresence(markInfo, props.info.id)
+                .then((response) => {
+                    console.log(response);
+
+                    const updated = props.participants.find(el => el.id === participant.id);
+                    updated.reason = markInfo.reason;
+                    updated.holidayDate = markInfo.date;
+                    updated.comment = markInfo.comment;
+                    updated.selectedAssistants = markInfo.assistant;
+
+                }).catch(error => {
+                console.log(error);
+            })
+        } catch (error) {
+            console.log(error);
+        }
+    }
+}
+
+const markTrip = (participant) => {
+    if (participant.tripPlace !== '' || participant.otherCity !== '') {
+        const info = {
+            participant_id: participant.id,
+            reason: 'Командировка',
+            comment: participant.comment,
+            assistant: participant.selectedAssistants,
+            city: participant.otherCity.trim() || participant.tripPlace.trim(),
+        };
+
+        MarkApi.markPresence(info, props.info.id)
+            .then((response) => {
+                console.log(response);
+
+                const updated = props.participants.find(el => el.id === participant.id);
+                updated.reason = info.reason;
+                updated.comment = info.comment;
+                updated.selectedAssistants = info.assistant;
+                updated.city = info.city;
+
+                const updatedMarkInfo = markInfo.value.find(el => el.id === participant.id);
+                updatedMarkInfo.tripPlace = ['Москва', 'Санкт-Петербург', 'Альметьевск'].includes(info.city) ? info.city : '';
+                updatedMarkInfo.otherCity = ['Москва', 'Санкт-Петербург', 'Альметьевск'].includes(info.city) ? '' : info.city;
+
+            }).catch(error => {
+            console.log(error);
+        })
+    }
+}
+
+const markIllness = (participant) => {
+    if (participant.selectedAssistants.length > 0) {
+        const markInfo = {
+            participant_id: participant.id,
+            reason: 'Болен',
+            comment: participant.comment,
+            assistant: participant.selectedAssistants,
+        };
+
+        MarkApi.markPresence(markInfo, props.info.id)
+            .then((response) => {
+                console.log(response);
+
+                const updated = props.participants.find(el => el.id === participant.id);
+                updated.reason = markInfo.reason;
+                updated.comment = markInfo.comment;
+                updated.selectedAssistants = markInfo.assistant;
+
+            }).catch(error => {
+            console.log(error);
+        })
+    }
+}
+
+const markOther = (participant) => {
+    if (participant.comment !== '' && participant.anotherReason !== '') {
+        const markInfo = {
+            participant_id: participant.id,
+            reason: 'Другое',
+            anotherReason: participant.anotherReason,
+            comment: participant.comment,
+            assistant: participant.selectedAssistants,
+        };
+
+        MarkApi.markPresence(markInfo, props.info.id)
+            .then((response) => {
+                console.log(response);
+
+                const updated = props.participants.find(el => el.id === participant.id);
+                updated.reason = markInfo.reason;
+                updated.anotherReason = markInfo.anotherReason;
+                updated.comment = markInfo.comment;
+                updated.selectedAssistants = markInfo.assistant;
+
+            }).catch(error => {
+            console.log(error);
+        })
+    }
+}
+
 </script>
 
 <style lang="scss">

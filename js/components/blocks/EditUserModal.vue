@@ -31,18 +31,12 @@
                                         v-model="editedUser.admin"
                                         type="checkbox"
                                         class="make-admin__input"
+                                        id="checkbox"
                                     >
                                     <label
-                                        v-if="editedUser.admin"
                                         for="checkbox"
                                     >
-                                        Удалить право администратора
-                                    </label>
-                                    <label
-                                        v-else
-                                        for="checkbox"
-                                    >
-                                        Сделать администратором
+                                        Администратор
                                     </label>
                                 </span>
                                 <button
