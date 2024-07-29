@@ -73,6 +73,9 @@
       @switch-tab="changeAbsenceReason"
       @show-city-input="setOtherCity"
       @mark-holiday="markHoliday"
+      @mark-trip="markTrip"
+      @mark-illness="markIllness"
+      @mark-other="markOther"
   />
 </template>
 
@@ -277,15 +280,16 @@ const markHoliday = (participant) => {
                 comment: participant.comment,
                 assistant: participant.selectedAssistants,
             };
+
             MarkApi.markPresence(markInfo, props.info.id)
                 .then((response) => {
                     console.log(response);
 
                     const updated = props.participants.find(el => el.id === participant.id);
-                    updated.reason = 'Отпуск';
-                    updated.holidayDate = date;
-                    updated.comment = participant.comment;
-                    updated.selectedAssistants = participant.selectedAssistants;
+                    updated.reason = markInfo.reason;
+                    updated.holidayDate = markInfo.date;
+                    updated.comment = markInfo.comment;
+                    updated.selectedAssistants = markInfo.assistant;
 
                 }).catch(error => {
                 console.log(error);
@@ -293,6 +297,86 @@ const markHoliday = (participant) => {
         } catch (error) {
             console.log(error);
         }
+    }
+}
+
+const markTrip = (participant) => {
+    if (participant.tripPlace !== '' || participant.otherCity !== '') {
+        const info = {
+            participant_id: participant.id,
+            reason: 'Командировка',
+            comment: participant.comment,
+            assistant: participant.selectedAssistants,
+            city: participant.otherCity.trim() || participant.tripPlace.trim(),
+        };
+
+        MarkApi.markPresence(info, props.info.id)
+            .then((response) => {
+                console.log(response);
+
+                const updated = props.participants.find(el => el.id === participant.id);
+                updated.reason = info.reason;
+                updated.comment = info.comment;
+                updated.selectedAssistants = info.assistant;
+                updated.city = info.city;
+
+                const updatedMarkInfo = markInfo.value.find(el => el.id === participant.id);
+                updatedMarkInfo.tripPlace = ['Москва', 'Санкт-Петербург', 'Альметьевск'].includes(info.city) ? info.city : '';
+                updatedMarkInfo.otherCity = ['Москва', 'Санкт-Петербург', 'Альметьевск'].includes(info.city) ? '' : info.city;
+
+            }).catch(error => {
+            console.log(error);
+        })
+    }
+}
+
+const markIllness = (participant) => {
+    if (participant.selectedAssistants.length > 0) {
+        const markInfo = {
+            participant_id: participant.id,
+            reason: 'Болен',
+            comment: participant.comment,
+            assistant: participant.selectedAssistants,
+        };
+
+        MarkApi.markPresence(markInfo, props.info.id)
+            .then((response) => {
+                console.log(response);
+
+                const updated = props.participants.find(el => el.id === participant.id);
+                updated.reason = markInfo.reason;
+                updated.comment = markInfo.comment;
+                updated.selectedAssistants = markInfo.assistant;
+
+            }).catch(error => {
+            console.log(error);
+        })
+    }
+}
+
+const markOther = (participant) => {
+    if (participant.comment !== '' && participant.anotherReason !== '') {
+        const markInfo = {
+            participant_id: participant.id,
+            reason: 'Другое',
+            anotherReason: participant.anotherReason,
+            comment: participant.comment,
+            assistant: participant.selectedAssistants,
+        };
+
+        MarkApi.markPresence(markInfo, props.info.id)
+            .then((response) => {
+                console.log(response);
+
+                const updated = props.participants.find(el => el.id === participant.id);
+                updated.reason = markInfo.reason;
+                updated.anotherReason = markInfo.anotherReason;
+                updated.comment = markInfo.comment;
+                updated.selectedAssistants = markInfo.assistant;
+
+            }).catch(error => {
+            console.log(error);
+        })
     }
 }
 

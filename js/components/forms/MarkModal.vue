@@ -376,7 +376,7 @@ const setActiveTab = computed(() => {
         return 'holiday';
     } else if (props.participantData.reason === 'Командировка') {
         return 'trip';
-    } else if (props.participantData.reason === 'Болезнь') {
+    } else if (props.participantData.reason === 'Болен') {
         return 'illness';
     } else if (props.participantData.reason === 'Другое') {
         return 'other';
@@ -412,57 +412,34 @@ const markHoliday = () => {
 
 const markTrip = () => {
     if (props.participantData.tripPlace !== '' || props.participantData.otherCity !== '') {
-        const markInfo = {
-            participant_id: props.participantData.id,
-            reason: 'Командировка',
-            comment: props.participantData.comment,
-            assistant: props.participantData.selectedAssistants,
-            city: props.participantData.otherCity.trim() || props.participantData.tripPlace.trim(),
-        };
-        MarkApi.markPresence(markInfo, props.meetingId)
-            .then((response) => {
-                console.log(response);
-                sendEmitsWhenMarked();
-            }).catch(error => {
+        try {
+            emit('mark-trip', props.participantData);
+            sendEmitsWhenMarked();
+        } catch (error) {
             console.log(error);
-        })
+        }
     }
 }
 
 const markIllness = () => {
     if (props.participantData.selectedAssistants.length > 0) {
-        const markInfo = {
-            participant_id: props.participantData.id,
-            reason: 'Болен',
-            comment: props.participantData.comment,
-            assistant: props.participantData.selectedAssistants,
-        };
-        MarkApi.markPresence(markInfo, props.meetingId)
-            .then((response) => {
-                console.log(response);
-                sendEmitsWhenMarked();
-            }).catch(error => {
+        try {
+            emit('mark-illness', props.participantData);
+            sendEmitsWhenMarked();
+        } catch (error) {
             console.log(error);
-        })
+        }
     }
 }
 
 const markOther = () => {
     if (props.participantData.comment !== '' && props.participantData.anotherReason !== '') {
-        const markInfo = {
-            participant_id: props.participantData.id,
-            reason: 'Другое',
-            anotherReason: props.participantData.anotherReason,
-            comment: props.participantData.comment,
-            assistant: props.participantData.selectedAssistants,
-        };
-        MarkApi.markPresence(markInfo, props.meetingId)
-            .then((response) => {
-                console.log(response);
-                sendEmitsWhenMarked();
-            }).catch(error => {
+        try {
+            emit('mark-other', props.participantData);
+            sendEmitsWhenMarked();
+        } catch (error) {
             console.log(error);
-        })
+        }
     }
 }
 </script>
