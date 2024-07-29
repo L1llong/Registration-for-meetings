@@ -83,10 +83,7 @@
 import DefaultHeader from "../../../components/blocks/DefaultHeader.vue";
 import MarkModal from "../../../components/forms/MarkModal.vue";
 import {ref, onMounted, onUnmounted, computed, defineProps} from 'vue';
-import io from 'socket.io-client';
 import MarkApi from "../../../shared/api/markApi";
-
-const socket = io('wss://172.18.141.119:8009');
 
 const props = defineProps({
     username: String,
@@ -139,8 +136,16 @@ let selectedParticipantIndex = ref('');
 const searchQuery = ref('');
 let participantData = ref({});
 
-onMounted(() => {
-    socket.on('updateParticipant', (participant) => {
+const ws = new WebSocket('ws://172.18.141.119:8009');
+
+ws.onopen = () => {
+    console.log('WebSocket connection established');
+};
+
+ws.onmessage = (event) => {
+    const data = JSON.parse(event.data);
+    if (data.type === 'updateParticipant') {
+        const participant = data.participant;
         const index = participants.value.findIndex(p => p.id === participant.id);
         if (index !== -1) {
             if (participant.checked) {
@@ -160,12 +165,21 @@ onMounted(() => {
                 }
             }
         }
-    });
-});
+        const markInfoEntry = markInfo.value.find(el => el.id === participant.id);
+        if (markInfoEntry) {
+            markInfoEntry.isBeingEdited = participant.isBeingEdited || false;
+        }
+    }
+};
 
-onUnmounted(() => {
-    socket.disconnect();
-});
+ws.onerror = (error) => {
+    console.error('WebSocket error:', error);
+};
+
+ws.onclose = () => {
+    console.log('WebSocket connection closed');
+};
+
 const markParticipant = (participant) => {
     participant.checked = !participant.checked;
 
@@ -191,7 +205,7 @@ const markParticipant = (participant) => {
         markInfo.value.find(el => el.id === participant.id).tripPlace = '';
         markInfo.value.find(el => el.id === participant.id).otherCity = '';
     }
-    socket.emit('updateParticipant', participant); // Отправляем изменения на сервер
+    ws.send(JSON.stringify({ type: 'updateParticipant', participant }));
 }
 
 const closeMarkModal = () => {
@@ -201,11 +215,23 @@ const closeMarkModal = () => {
         const markedParticipant = markedParticipants.value.find(p => p.name === selectedParticipantName.value);
         if (markedParticipant) {
             markInfo.value.find(el => el.id === markedParticipant.id).isBeingEdited = false;
-            socket.emit('updateParticipant', markedParticipant); // Отправляем изменения на сервер
+            ws.send(JSON.stringify({
+                type: 'updateParticipant',
+                participant: {
+                    ...markedParticipant,
+                    isBeingEdited: false // Обновляем состояние isBeingEdited
+                }
+            }));
         }
     } else {
         markInfo.value.find(el => el.id === participant.id).isBeingEdited = false;
-        socket.emit('updateParticipant', participant); // Отправляем изменения на сервер
+        ws.send(JSON.stringify({
+            type: 'updateParticipant',
+            participant: {
+                ...participant,
+                isBeingEdited: false // Обновляем состояние isBeingEdited
+            }
+        }));
     }
     isHiddenModal.value = false;
 }
@@ -218,7 +244,7 @@ const markParticipantInList = (participantName) => {
         markedParticipants.value.unshift(participant);
         participant.checked = true;
         markInfo.value.find(el => el.id === participant.id).isBeingEdited = false;
-        socket.emit('updateParticipant', participant);
+        ws.send(JSON.stringify({ type: 'updateParticipant', participant }));
     }
     isHiddenModal.value = false;
 }
@@ -226,7 +252,15 @@ const markParticipantInList = (participantName) => {
 let assistants = ref([]);
 const openModal = (participant, index) => {
   markInfo.value.find(el => el.id === participant.id).isBeingEdited = true;
-  socket.emit('updateParticipant', participant);
+
+    ws.send(JSON.stringify({
+        type: 'updateParticipant',
+        participant: {
+            ...participant,
+            isBeingEdited: true // Добавляем информацию о редактировании
+        }
+    }));
+
   selectedParticipantName.value = participant.name;
   selectedParticipantIndex.value = index + '.';
   assistants.value = participant.assistants;
