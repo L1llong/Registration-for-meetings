@@ -90,7 +90,7 @@
           <br>
           <button
               class="mark-btn"
-              @click="markAbsence"
+              @click="markHoliday"
           >
             Отметить
           </button>
@@ -177,7 +177,7 @@
           <br>
             <button
                 class="mark-btn"
-                @click="markAbsence"
+                @click="markTrip"
             >
                 Отметить
             </button>
@@ -229,7 +229,7 @@
           <br>
             <button
                 class="mark-btn"
-                @click="markAbsence"
+                @click="markIllness"
             >
                 Отметить
             </button>
@@ -302,7 +302,7 @@
           <br>
             <button
                 class="mark-btn"
-                @click="markAbsence"
+                @click="markOther"
             >
                 Отметить
             </button>
@@ -385,8 +385,13 @@ let nav_items = ref([
     {id: 4, value: 'other', name: 'Другое'},
 ])
 
-const markAbsence = () => {
-    if (nav_active.value === 'holiday' && props.participantData.holidayDate !== '') {
+const sendEmitsWhenMarked = () => {
+    emit('mark-participant', props.participantName);
+    emit('close-markModal');
+}
+
+const markHoliday = () => {
+    if (props.participantData.holidayDate !== '') {
         try {
             const date = props.participantData.holidayDate;
             const markInfo = {
@@ -399,15 +404,18 @@ const markAbsence = () => {
             MarkApi.markPresence(markInfo, props.meetingId)
                 .then((response) => {
                     console.log(response);
+                    sendEmitsWhenMarked();
                 }).catch(error => {
                 console.log(error);
             })
         } catch (error) {
             console.log(error);
         }
-    } else if (nav_active.value === 'trip' && (
-        props.participantData.tripPlace !== '' || props.participantData.otherCity !== ''
-    )) {
+    }
+}
+
+const markTrip = () => {
+    if (props.participantData.tripPlace !== '' || props.participantData.otherCity !== '') {
         const markInfo = {
             participant_id: props.participantData.id,
             reason: 'Командировка',
@@ -418,10 +426,15 @@ const markAbsence = () => {
         MarkApi.markPresence(markInfo, props.meetingId)
             .then((response) => {
                 console.log(response);
+                sendEmitsWhenMarked();
             }).catch(error => {
             console.log(error);
         })
-    } else if (nav_active.value === 'illness' && props.participantData.selectedAssistants.length > 0) {
+    }
+}
+
+const markIllness = () => {
+    if (props.participantData.selectedAssistants.length > 0) {
         const markInfo = {
             participant_id: props.participantData.id,
             reason: 'Болен',
@@ -431,13 +444,15 @@ const markAbsence = () => {
         MarkApi.markPresence(markInfo, props.meetingId)
             .then((response) => {
                 console.log(response);
+                sendEmitsWhenMarked();
             }).catch(error => {
             console.log(error);
         })
-    } else if (nav_active.value === 'other'
-        && props.participantData.comment !== ''
-        && props.participantData.anotherReason !== ''
-    ) {
+    }
+}
+
+const markOther = () => {
+    if (props.participantData.comment !== '' && props.participantData.anotherReason !== '') {
         const markInfo = {
             participant_id: props.participantData.id,
             reason: 'Другое',
@@ -448,16 +463,12 @@ const markAbsence = () => {
         MarkApi.markPresence(markInfo, props.meetingId)
             .then((response) => {
                 console.log(response);
+                sendEmitsWhenMarked();
             }).catch(error => {
             console.log(error);
         })
-    } else {
-        return;
     }
-    emit('mark-participant', props.participantName);
-    emit('close-markModal');
 }
-
 
 </script>
 
