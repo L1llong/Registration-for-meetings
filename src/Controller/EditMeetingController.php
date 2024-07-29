@@ -63,17 +63,24 @@ class EditMeetingController extends AbstractController
 //            return $this->json(['message' => 'Meeting not found'], 404);
 //        }
         $data = json_decode($request->getContent(), true);
-
-        $meeting = $entityManager->getRepository(Meeting::class)->find($id);
-        foreach ($meeting->getParticipants() as $participant) {
-            $entityManager->remove($participant);
-        }
-        foreach ($meeting->getMeetingWorkGroups() as $meetingWorkGroup) {
-            $entityManager->remove($meetingWorkGroup);
-        }
-        $entityManager->flush();
-        $meetingsServ->updateMeeting($data);
+        $meetingsServ->editMeetingInfo($data);
         return new JsonResponse(['message' => 'Operation completed successfully'], 201);
+    }
+
+    #[Route('/mwg_{meeting_id}_{work_group_id}', name: 'mwg', methods: ['GET'])]
+    public function mwg($meeting_id, $work_group_id, EntityManagerInterface $entityManager, SerializerInterface $serializer)
+    {
+        $meeting = $entityManager->getRepository(Meeting::class)->find($meeting_id);
+        $workGroup = $entityManager->getRepository(WorkGroup::class)->find($work_group_id);
+        $mwg = $entityManager->getRepository(MeetingWorkGroup::class)->getMeetingWorkGroupsByMeetingAndWorkGroup($meeting, $workGroup);
+        //return $this->json(count($mwg), 200);
+        $data = [
+            'id' => $mwg->getId(),
+            'meeting_id' => $mwg->getMeeting()->getId(),
+            'work_group_id' => $mwg->getWorkGroup()->getId(),
+            'position' => $mwg->getPosition(),
+        ];
+        return $this->json($data, 200);
     }
 
     #[Route('/create_new_meeting', name: 'post_create_new_meeting', methods: ['POST'])]

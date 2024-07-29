@@ -36,6 +36,17 @@ class MeetingWorkGroupRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    public function getMeetingWorkGroupsByMeetingAndWorkGroup($meeting, $workGroup)
+    {
+        return $this->createQueryBuilder('mwg')
+            ->where('mwg.meeting = :meeting')
+            ->andWhere('mwg.workGroup = :workGroup')
+            ->setParameter('meeting', $meeting)
+            ->setParameter('workGroup', $workGroup)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
 
 
     //    /**

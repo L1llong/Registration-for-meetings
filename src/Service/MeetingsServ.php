@@ -10,18 +10,21 @@ use App\Entity\Person;
 use App\Entity\Status;
 use App\Entity\WorkGroup;
 use App\Repository\MeetingRepository;
+use App\Repository\ParticipantRepository;
 use Doctrine\ORM\EntityManagerInterface;
 class MeetingsServ
 {
     private $meetingRepository;
+    private $participantRepository;
     private $participantServ;
     private $entityManager;
 
-    public function __construct(MeetingRepository $meetingRepository, ParticipantServ $participantServ, EntityManagerInterface $entityManager)
+    public function __construct(MeetingRepository $meetingRepository, ParticipantServ $participantServ, EntityManagerInterface $entityManager, ParticipantRepository $participantRepository)
     {
         $this->meetingRepository = $meetingRepository;
         $this->participantServ = $participantServ;
         $this->entityManager = $entityManager;
+        $this->participantRepository = $participantRepository;
     }
 
     public function getAllMeetings(string $status, $period = null){
@@ -324,4 +327,179 @@ class MeetingsServ
         return $counts;
     }
 
+    public function editMeetingInfo($data)
+    {
+        $meeting = $this->entityManager->getRepository(Meeting::class)->find($data['meeting_id']);
+        $active_type = $data['meeting_type'];
+        switch ($active_type)
+        {
+            case 'template':
+                $status_id = 5;
+                break;
+            case 'draft':
+                $status_id = 2;
+                break;
+            default:
+                $status_id = 1;
+                break;
+        }
+        $meeting->setName($data['name']);
+        $meeting->setPlace($data['place']);
+        $status = $this->entityManager->getRepository(Status::class)->find($status_id);
+        $meeting->setStatus($status);
+        if ($data['date'] != null or $data['time'] != null)
+        {
+            $dateTime = new \DateTime($data['date'] . ' ' . $data['time']);
+            $meeting->setDatetime($dateTime);
+        }
+        $this->entityManager->persist($meeting);
+        $this->entityManager->flush();
+
+        $newMeetingWorkGroups = [];
+
+        //$responseData = [];
+        foreach ($data['details'] as $group)
+        {
+            if ($group['work_group_id'] != 0){
+                $workGroup = $this->entityManager->getRepository(WorkGroup::class)->find($group['work_group_id']);
+
+                //получаем участников
+                $participants = $this->participantRepository->getParticipants($meeting, $workGroup);
+
+                if ($group['name'] != $workGroup->getName())
+                {
+                    //удаляем предыдущую связь
+                    $this->entityManager->remove($this->entityManager->getRepository(MeetingWorkGroup::class)->getMeetingWorkGroupsByMeetingAndWorkGroup($meeting, $workGroup));
+                    $this->entityManager->flush();
+
+                    $workGroup = new WorkGroup();
+                    $workGroup->setName($group['name']);
+                    $this->entityManager->persist($workGroup);
+                    $this->entityManager->flush();
+
+                    //создаем новую связь
+                    $meetingWorkGroup = new MeetingWorkGroup();
+                    $meetingWorkGroup->setWorkGroup($workGroup);
+                    $meetingWorkGroup->setMeeting($meeting);
+                    $meetingWorkGroup->setPosition($group['position']);
+                    $this->entityManager->persist($meetingWorkGroup);
+                    $this->entityManager->flush();
+                    $newMeetingWorkGroups[] = $meetingWorkGroup->getId();
+
+                    //обновляем группу у участников
+                    foreach ($participants as $participant)
+                    {
+                        $participant->setWorkGroup($workGroup);
+                    }
+                }
+                else
+                {
+                    $meetingWorkGroup = $this->entityManager->getRepository(MeetingWorkGroup::class)->getMeetingWorkGroupsByMeetingAndWorkGroup($meeting, $workGroup);
+                    $meetingWorkGroup->setPosition($group['position']);
+                    $this->entityManager->persist($meetingWorkGroup);
+                    $this->entityManager->flush();
+                }
+
+                foreach ($group['participants'] as $json_participant)
+                {
+                    $isExist = false;
+                    foreach ($participants as $participant)
+                    {
+                        if ($participant->getPerson()->getId() == $json_participant['person_id'])
+                        {
+                            $participant->setPosition($json_participant['position']);
+                            $this->entityManager->persist($participant);
+                            $this->entityManager->flush();
+                            $isExist = true;
+                            break;
+                        }
+                    }
+                    if (!$isExist)
+                    {
+                        $newParticipant = new Participant();
+                        $person = $this->entityManager->getRepository(Person::class)->find($json_participant['person_id']);
+                        $newParticipant->setPerson($person);
+                        $newParticipant->setWorkGroup($workGroup);
+                        $newParticipant->setMeeting($meeting);
+                        $newParticipant->setPosition($json_participant['position']);
+                        $this->entityManager->persist($newParticipant);
+                        $this->entityManager->flush();
+                    }
+                }
+
+                //Проверка, не удалили ли какого-либо участника
+                foreach ($participants as $participant)
+                {
+                    $isInJson = false;
+                    foreach ($group['participants'] as $json_participant)
+                    {
+                        if ($participant->getPerson()->getId() == $json_participant['person_id'])
+                        {
+                            $isInJson = true;
+                            break;
+                        }
+                    }
+                    if (!$isInJson)
+                    {
+                        $this->entityManager->remove($participant);
+                        $this->entityManager->flush();
+                    }
+                }
+
+            }
+            else {
+                $workGroup = new WorkGroup();
+                $workGroup->setName($group['name']);
+                $this->entityManager->persist($workGroup);
+                $this->entityManager->flush();
+
+                $meetingWorkGroup = new MeetingWorkGroup();
+                $meetingWorkGroup->setWorkGroup($workGroup);
+                $meetingWorkGroup->setMeeting($meeting);
+                $meetingWorkGroup->setPosition($group['position']);
+                $this->entityManager->persist($meetingWorkGroup);
+                $this->entityManager->flush();
+                $newMeetingWorkGroups[] = $meetingWorkGroup->getId();
+
+                foreach ($group['participants'] as $participantInGroup)
+                {
+                    $participant = new Participant();
+                    $person = $this->entityManager->getRepository(Person::class)->find($participantInGroup['person_id']);
+                    $participant->setPerson($person);
+                    $participant->setWorkGroup($workGroup);
+                    $participant->setMeeting($meeting);
+                    $participant->setPosition($participantInGroup['position']);
+                    $this->entityManager->persist($participant);
+                    $this->entityManager->flush();
+                }
+            }
+        }
+
+//        //проверка, не удалили ли группу
+        foreach ($this->entityManager->getRepository(MeetingWorkGroup::class)->getMeetingWorkGroupsByMeeting($meeting) as $meetingWg)
+        {
+            $isInJson = false;
+            foreach ($data['details'] as $group)
+            {
+                if ($meetingWg->getWorkGroup()->getId() == $group['work_group_id'])
+                {
+                    $isInJson = true;
+                    break;
+                }
+            }
+            if (!$isInJson and !in_array($meetingWg->getId(), $newMeetingWorkGroups))
+            {
+                $this->entityManager->remove($meetingWg);
+                $this->entityManager->flush();
+
+                $participantsDeletedWorkGroup = $this->participantRepository->getParticipants($meeting, $meetingWg->getWorkGroup());
+                foreach ($participantsDeletedWorkGroup as $deletedParticipant)
+                {
+                    $this->entityManager->remove($deletedParticipant);
+                    $this->entityManager->flush();
+                }
+            }
+        }
+    }
 }
+
