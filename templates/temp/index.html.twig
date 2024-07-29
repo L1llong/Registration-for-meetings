@@ -1,11 +1,11 @@
 {% extends 'base.html.twig' %}
 {% block javascripts %}
-    <script type="text/javascript" src="{{ asset('markParticipants.bundle.js') }}"></script>
+    <script type="text/javascript" src="{{ asset('test.bundle.js') }}"></script>
 {% endblock %}
 {% block body %}
     <div id="app"></div>
     <script>
-        window.mountMarkParticipants('#app', {
+        window.mountTest('#app', {
             username: 'Test Name',
         });
     </script>
