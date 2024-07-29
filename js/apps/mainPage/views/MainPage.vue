@@ -20,7 +20,7 @@
                 :end-date="formattedEndDate"
                 @meeting-deleted="sortMeetingsAfterDeleteAndRebuild"
                 @meeting-rebuild="sortMeetingsAfterDeleteAndRebuild"
-                @meeting-stoped="sortMeetingsAfterDeleteAndRebuild"
+                @meeting-stop="sortMeetingsAfterDeleteAndRebuild"
                 @all-meetings-deleted="sortMeetingsAfterAllDeleteAndRebuild"
                 @all-meetings-rebuild="sortMeetingsAfterAllDeleteAndRebuild"
                 @meetings-changed="updateMeetingsArray"
@@ -112,6 +112,7 @@ const defaultShow = computed(() =>
         font-size: 60px !important;
         text-align: center;
     }
+
 
     .main-page {
         font-size: xxx-large !important;

@@ -56,13 +56,13 @@ class MainPageController extends AbstractController
         }
         if ($active_tab == 'completed')
         {
-            $start_default = (new \DateTime())->setTime(0, 0, 0);
-            $final_default = new \DateTime('+7 days');
+            $start_default = (new \DateTime())->setTime(0, 0, 0)->modify('-7 days');
+            $final_default = (new \DateTime())->setTime(23, 59, 59);
         }
         else
         {
-            $start_default = (new \DateTime())->setTime(0, 0, 0)->modify('-7 days');
-            $final_default = (new \DateTime())->setTime(23, 59, 59);
+            $start_default = (new \DateTime())->setTime(0, 0, 0);
+            $final_default = new \DateTime('+7 days');
         }
 
         if ($request->isMethod('POST')) {
@@ -414,11 +414,5 @@ class MainPageController extends AbstractController
         $entityManager->persist($meeting);
         $entityManager->flush();
         return new JsonResponse(['message' => 'Operation completed successfully'], 201);
-    }
-
-    #[Route('/get_participants_info_meeting_{id}', name: 'complete_meeting', methods: ['GET'])]
-    public function get_participants_info_meeting(int $id, DocumentServ $documentServ, EntityManagerInterface $em, MeetingsServ $meetingsServ): Response
-    {
-        return new JsonResponse($documentServ->ParticipantsInfo($em, $id, $meetingsServ), 200);
     }
 }

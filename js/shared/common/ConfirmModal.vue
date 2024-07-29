@@ -1,5 +1,8 @@
 <template>
-    <div class="modal-mask">
+    <div
+        class="modal-mask"
+        @click.stop
+    >
         <div class="modal-wrapper">
             <div class="modal-container">
                 <p>
@@ -8,10 +11,10 @@
                     Отменить его будет невозможно.
                 </p>
                 <div class="modal-footer">
-                    <button @click="$emit('cancel')">
+                    <button @click.stop="$emit('cancel')">
                         Отменить
                     </button>
-                    <button @click="$emit('confirm')">
+                    <button @click.stop="$emit('confirm')">
                         Подтвердить
                     </button>
                 </div>
