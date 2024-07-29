@@ -39,8 +39,7 @@ class MainPageController extends AbstractController
         if (!$user) {
             $username = false;
             $isAdmin = false;
-        }
-        else{
+        } else {
             $isAdmin = in_array("ROLE_ADMIN", $user->getRoles());
             $username = $user->getUsername();
         }
@@ -56,13 +55,13 @@ class MainPageController extends AbstractController
         }
         if ($active_tab == 'completed')
         {
-            $start_default = (new \DateTime())->setTime(0, 0, 0);
-            $final_default = new \DateTime('+7 days');
+            $start_default = (new \DateTime())->setTime(0, 0, 0)->modify('-7 days');
+            $final_default = (new \DateTime())->setTime(23, 59, 59);
         }
         else
         {
-            $start_default = (new \DateTime())->setTime(0, 0, 0)->modify('-7 days');
-            $final_default = (new \DateTime())->setTime(23, 59, 59);
+            $start_default = (new \DateTime())->setTime(0, 0, 0);
+            $final_default = new \DateTime('+7 days');
         }
 
         if ($request->isMethod('POST')) {
@@ -91,6 +90,7 @@ class MainPageController extends AbstractController
 //            'counts' => $counts
 //        ]);
     }
+
     #[Route('/main_page/meeting_{id}', name: 'meeting_details')]
     public function meetingDetails(int $id, Request $request, MeetingsServ $meetingsServ, ParticipantServ $participantServ, DocumentServ $documentServ, EntityManagerInterface $em): Response
     {
@@ -161,9 +161,8 @@ class MainPageController extends AbstractController
         $body = $dom->createElement('body');
 
 
-
         $head = $dom->createElement('head');
-        $head -> appendChild($dom->createElement('style',"
+        $head->appendChild($dom->createElement('style', "
         td {
         box-sizing: border-box;
         vertical-align: top;
@@ -179,11 +178,10 @@ class MainPageController extends AbstractController
          "));
 
 
-
         $meta = $dom->createElement('meta');
         $meta->setAttribute('charset', 'UTF-8');
-        $meta->setAttribute('http-equiv','"Content-Type"');
-        $meta->setAttribute('content','"text/html"');
+        $meta->setAttribute('http-equiv', '"Content-Type"');
+        $meta->setAttribute('content', '"text/html"');
 
 
         //Heaader
@@ -214,7 +212,7 @@ class MainPageController extends AbstractController
         $dateTime_td->appendChild($dateTime_p);
 
         ///Place
-        $place_td = $dom->createElement('td',$meeting_info['meeting_place']);
+        $place_td = $dom->createElement('td', $meeting_info['meeting_place']);
         $place_td->setAttribute('style', 'width: 50%; text-align: right; padding-top: 0.35cm; padding-left: 0.18cm; padding-right: 0.18cm;');
 
         $dateTimePlace_tr->appendChild($dateTime_td);
@@ -223,28 +221,28 @@ class MainPageController extends AbstractController
 
         //Participant Table
         $participantTable = $dom->createElement('table');
-        $participantTable -> setAttribute('style','border: none; width: 100%; table-layout: fixed;');
+        $participantTable->setAttribute('style', 'border: none; width: 100%; table-layout: fixed;');
 
         $tableHeaderPosition_td = $dom->createElement('td');
         $tableHeaderPosition_td->setAttribute('style', 'width: 6.5%;');
-        $tableHeaderPosition_td->appendChild($dom->createElement('span','№'));
+        $tableHeaderPosition_td->appendChild($dom->createElement('span', '№'));
         $tableHeaderPosition_td->appendChild($dom->createElement('br'));
-        $tableHeaderPosition_td->appendChild($dom->createElement('span','п/п'));
+        $tableHeaderPosition_td->appendChild($dom->createElement('span', 'п/п'));
 
-        $tableHeaderName_td = $dom->createElement('td','Фамилия Имя Отчество');
+        $tableHeaderName_td = $dom->createElement('td', 'Фамилия Имя Отчество');
         $tableHeaderName_td->setAttribute('style', 'width: 27.8%;');
 
-        $tableHeaderPost_td = $dom->createElement('td','Должность');
+        $tableHeaderPost_td = $dom->createElement('td', 'Должность');
         $tableHeaderPost_td->setAttribute('style', 'width: 45.8%;');
 
-        $tableHeaderComment_td = $dom->createElement('td','Примечание');
+        $tableHeaderComment_td = $dom->createElement('td', 'Примечание');
         $tableHeaderComment_td->setAttribute('style', 'width: 21%;');
 
         $participantHeader_tr = $dom->createElement('tr');
-        $participantHeader_tr -> appendChild($tableHeaderPosition_td);
-        $participantHeader_tr -> appendChild($tableHeaderName_td);
-        $participantHeader_tr -> appendChild($tableHeaderPost_td);
-        $participantHeader_tr -> appendChild($tableHeaderComment_td);
+        $participantHeader_tr->appendChild($tableHeaderPosition_td);
+        $participantHeader_tr->appendChild($tableHeaderName_td);
+        $participantHeader_tr->appendChild($tableHeaderPost_td);
+        $participantHeader_tr->appendChild($tableHeaderComment_td);
 
 
         $participantTable->appendChild($participantHeader_tr);
@@ -255,9 +253,9 @@ class MainPageController extends AbstractController
             if ($p_i['group'] != $prev_group) {
                 $group_tr = $dom->createElement('tr');
                 $prev_group = $p_i['group'];
-                $group_td = $dom->createElement('td',$p_i['group']);
+                $group_td = $dom->createElement('td', $p_i['group']);
                 $group_td->setAttribute('style', 'width: 100%; text-align: center;');
-                $group_td->setAttribute('colspan',4);
+                $group_td->setAttribute('colspan', 4);
 //                $group_td->setAttribute('valign','top');
                 $group_tr->appendChild($group_td);
                 $group_tr->setAttribute('style', 'width: 100%; text-align: center; font-weight: bold;');
@@ -265,17 +263,17 @@ class MainPageController extends AbstractController
             }
             $participant_tr = $dom->createElement('tr');
 
-            $pos_td = $dom->createElement('td', $i.'.');
+            $pos_td = $dom->createElement('td', $i . '.');
             $pos_td->setAttribute('style', 'width: 6.5%;');
 
             $name_td = $dom->createElement('td');
             $name_td->setAttribute('style', 'width: 4.87cm;');
-            $name_td->appendChild($dom->createElement('span', $p_i['firstName'])) ;
+            $name_td->appendChild($dom->createElement('span', $p_i['firstName']));
             $name_td->appendChild($dom->createElement('br'));
-            $name_td->appendChild($dom->createElement('span', $p_i['secondName'])) ;
+            $name_td->appendChild($dom->createElement('span', $p_i['secondName']));
 //            $name_td->setAttribute('valign','top');
 
-            $post_td = $dom->createElement('td',$p_i['post']);
+            $post_td = $dom->createElement('td', $p_i['post']);
             $post_td->setAttribute('style', 'width: 8.02cm;');
 //            $post_td->setAttribute('valign','top');
 
@@ -287,7 +285,7 @@ class MainPageController extends AbstractController
                 $name_span_first = $dom->createElement('span', $p_i['firstName']);
                 $name_span_second = $dom->createElement('span', $p_i['secondName']);
 //                $post_p = $dom->createElement('p', $p_i['post']);
-                $comment_td = $dom->createElement('td','Присутствует');
+                $comment_td = $dom->createElement('td', 'Присутствует');
                 $comment_td->setAttribute('style', 'width: 21%; font-weight: bold;');
             } elseif ($p_i['fileReason'] == "Другое") {
                 $name_span_first = $dom->createElement('span', $p_i['firstName']);
@@ -297,63 +295,62 @@ class MainPageController extends AbstractController
                 if ($p_i['anotherReason'] == 'null') {
                     if ($p_i['comment'] != '') {
                         $comment_td = $dom->createElement('td', $p_i['comment']);
-                        $comment_td->setAttribute('style','color: red');
+                        $comment_td->setAttribute('style', 'color: red');
                     }
                 } else {
-                    $comment_span_1 = $dom->createElement('span',$p_i['anotherReason']);
-                    $comment_span_1 ->setAttribute('style','font-weight: bold; color: red;');
+                    $comment_span_1 = $dom->createElement('span', $p_i['anotherReason']);
+                    $comment_span_1->setAttribute('style', 'font-weight: bold; color: red;');
                     $comment_td->appendChild($comment_span_1);
                     if ($p_i['comment'] != '') {
-                        $comment_span_2 = $dom->createElement('span', "\n".$p_i['comment']);
-                        $comment_span_2 ->setAttribute('style','color: red;');
+                        $comment_span_2 = $dom->createElement('span', "\n" . $p_i['comment']);
+                        $comment_span_2->setAttribute('style', 'color: red;');
                         $comment_td->appendChild($comment_span_2);
 
-                        if (isset($p_i['assists']))
-                        {
+                        if (isset($p_i['assists'])) {
                             foreach ($p_i['assists'] as $repl) {
                                 $parts = explode(' ', $repl['assistant_name']);
                                 $familia = $parts[0];
                                 $initials = substr($parts[1], 0, 1) . '.' . substr($parts[2], 0, 1) . '.';
 
                                 $result = $familia . ' ' . $initials;
-                                $assist_span = $dom->createElement('span',', ' . $result . '-зам.');
-                                $assist_span->setAttribute('style','color: red;');
+                                $assist_span = $dom->createElement('span', ', ' . $result . '-зам.');
+                                $assist_span->setAttribute('style', 'color: red;');
                                 $comment_td->appendChild($assist_span);
                             }
                         }
 
                     } else {
                         $i = 0;
-                        if (isset($p_i['assists']))
-                        {
+                        if (isset($p_i['assists'])) {
                             foreach ($p_i['assists'] as $repl) {
-                            if ($i < 1) {
-                                $assist_span = $dom->createElement('span',$result . '-зам.');
-                                $assist_span->setAttribute('style','color: red;');
-                                $comment_td->appendChild($assist_span);
+                                $parts = explode(' ', $repl['assistant_name']);
+                                $familia = $parts[0];
+                                $initials = substr($parts[1], 0, 1) . '.' . substr($parts[2], 0, 1) . '.';
+
+                                $result = $familia . ' ' . $initials;
+                                if ($i < 1) {
+                                    $assist_span = $dom->createElement('span', $result . '-зам.');
+                                    $assist_span->setAttribute('style', 'color: red;');
+                                    $comment_td->appendChild($assist_span);
+                                } else {
+                                    $assist_span = $dom->createElement('span', ', ' . $result . '-зам.');
+                                    $assist_span->setAttribute('style', 'color: red;');
+                                    $comment_td->appendChild($assist_span);
+                                }
                             }
-                            else {
-                                $assist_span = $dom->createElement('span',', ' . $result . '-зам.');
-                                $assist_span->setAttribute('style','color: red;');
-                                $comment_td->appendChild($assist_span);
-                            }
-                        }
                         }
                     }
                 }
+            } elseif ($p_i['fileReason'] == 'Отсутствует') {
+                $comment_td = $dom->createElement('td', ' ');
+                $comment_td->setAttribute('style', 'width: 21%; font-weight: bold; color: red;');
             } else {
-                $name_span_first = $dom->createElement('span', $p_i['firstName']);
-                $name_span_second = $dom->createElement('span', $p_i['secondName']);
-                $post_p = $dom->createElement('p', $p_i['post']);
-
-
                 $comment_span_1_reason = $dom->createElement('span', $p_i['fileReason']);
                 $comment_span_1_reason->setAttribute('style', 'font-weight: bold; color: red;');
                 $comment_td->appendChild($comment_span_1_reason);
 
-                if (isset($p_i['city']))
-                {
-                    $comment_span_1_reason = $dom->createElement('span', "\n".$p_i['city']);
+                if (isset($p_i['city'])) {
+                    $comment_span_1_reason = $dom->createElement('span', "\n" . $p_i['city']);
                     $comment_span_1_reason->setAttribute('style', 'color: red;');
                     $comment_td->appendChild($comment_span_1_reason);
                 }
@@ -371,9 +368,8 @@ class MainPageController extends AbstractController
             $participant_tr->appendChild($post_td);
             $participant_tr->appendChild($comment_td);
             $participantTable->appendChild($participant_tr);
-            $participantTable->setAttribute('cellpadding','0.18cm');
+            $participantTable->setAttribute('cellpadding', '0.18cm');
         }
-
 
 
         //Final append
@@ -397,7 +393,7 @@ class MainPageController extends AbstractController
         $dom->appendChild($html);
 
 
-        $localFileHTML = $this->getParameter('kernel.project_dir').'/public/documents/' . $meeting_info['meeting_name'] . ' ' . $datee . ' ' . $time . '.html';
+        $localFileHTML = $this->getParameter('kernel.project_dir') . '/public/documents/' . $meeting_info['meeting_name'] . ' ' . $datee . ' ' . $time . '.html';
         $tempFileHTML = tempnam(sys_get_temp_dir(), 'html');
         file_put_contents($tempFileHTML, $dom->saveHTML());
 
@@ -414,11 +410,5 @@ class MainPageController extends AbstractController
         $entityManager->persist($meeting);
         $entityManager->flush();
         return new JsonResponse(['message' => 'Operation completed successfully'], 201);
-    }
-
-    #[Route('/get_participants_info_meeting_{id}', name: 'complete_meeting', methods: ['GET'])]
-    public function get_participants_info_meeting(int $id, DocumentServ $documentServ, EntityManagerInterface $em, MeetingsServ $meetingsServ): Response
-    {
-        return new JsonResponse($documentServ->ParticipantsInfo($em, $id, $meetingsServ), 200);
     }
 }

@@ -75,4 +75,13 @@ class EditMeetingController extends AbstractController
         $meetingsServ->updateMeeting($data);
         return new JsonResponse(['message' => 'Operation completed successfully'], 201);
     }
+
+    #[Route('/create_new_meeting', name: 'post_create_new_meeting', methods: ['POST'])]
+    public function post_create_new_meeting(EntityManagerInterface $entityManager): JsonResponse
+    {
+        $meeting = new Meeting();
+        $entityManager->persist($meeting);
+        $entityManager->flush();
+        return new JsonResponse(['id' => $meeting->getId()], 200);
+    }
 }
