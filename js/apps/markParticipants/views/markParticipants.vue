@@ -80,7 +80,7 @@ import { ref, onMounted, onUnmounted, computed, defineProps } from 'vue';
 import io from 'socket.io-client';
 import MarkApi from "../../../shared/api/markApi";
 
-const socket = io('http://localhost:3000');
+const socket = io('ws://172.18.141.119:8009');
 
 const props = defineProps({
     username: String,
