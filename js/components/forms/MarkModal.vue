@@ -272,7 +272,7 @@
                     <input
                         type="radio"
                         :id="'agreed'"
-                        :value="'Согласовано.'"
+                        :value="'Согласовано'"
                         v-model="participantData.anotherReason"
                     >
                     <label :for="'agreed'">
@@ -327,7 +327,16 @@ const props = defineProps({
     meetingId: Number,
 });
 
-const emit = defineEmits(['mark-participant', 'close-markModal', 'switch-tab', 'show-city-input']);
+const emit = defineEmits([
+    'mark-participant',
+    'close-markModal',
+    'switch-tab',
+    'show-city-input',
+    'mark-holiday',
+    'mark-trip',
+    'mark-illness',
+    'mark-other'
+]);
 
 let showCalendar = ref(false);
 
@@ -393,21 +402,8 @@ const sendEmitsWhenMarked = () => {
 const markHoliday = () => {
     if (props.participantData.holidayDate !== '') {
         try {
-            const date = props.participantData.holidayDate;
-            const markInfo = {
-                participant_id: props.participantData.id,
-                reason: 'Отпуск',
-                date: date,
-                comment: props.participantData.comment,
-                assistant: props.participantData.selectedAssistants,
-            };
-            MarkApi.markPresence(markInfo, props.meetingId)
-                .then((response) => {
-                    console.log(response);
-                    sendEmitsWhenMarked();
-                }).catch(error => {
-                console.log(error);
-            })
+            emit('mark-holiday', props.participantData);
+            sendEmitsWhenMarked();
         } catch (error) {
             console.log(error);
         }
@@ -469,7 +465,6 @@ const markOther = () => {
         })
     }
 }
-
 </script>
 
 <style lang="scss">

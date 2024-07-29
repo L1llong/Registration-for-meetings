@@ -72,6 +72,7 @@
       @mark-participant="markParticipantInList"
       @switch-tab="changeAbsenceReason"
       @show-city-input="setOtherCity"
+      @mark-holiday="markHoliday"
   />
 </template>
 
@@ -262,6 +263,36 @@ const setOtherCity = (isShown) => {
         participantData.value.otherCity = ' ';
     } else {
         participantData.value.otherCity = '';
+    }
+}
+
+const markHoliday = (participant) => {
+    if (participant.holidayDate !== '') {
+        try {
+            const date = participant.holidayDate;
+            const markInfo = {
+                participant_id: participant.id,
+                reason: 'Отпуск',
+                date: date,
+                comment: participant.comment,
+                assistant: participant.selectedAssistants,
+            };
+            MarkApi.markPresence(markInfo, props.info.id)
+                .then((response) => {
+                    console.log(response);
+
+                    const updated = props.participants.find(el => el.id === participant.id);
+                    updated.reason = 'Отпуск';
+                    updated.holidayDate = date;
+                    updated.comment = participant.comment;
+                    updated.selectedAssistants = participant.selectedAssistants;
+
+                }).catch(error => {
+                console.log(error);
+            })
+        } catch (error) {
+            console.log(error);
+        }
     }
 }
 
