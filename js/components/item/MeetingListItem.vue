@@ -142,6 +142,7 @@ const rebuildMeeting = async () => {
 };
 
 const deleteMeeting = async () => {
+    isPopupVisible.value = false;
     try {
         await MeetingsApi.deleteMeetings([props.meeting.id]);
     } catch (error) {
@@ -151,6 +152,7 @@ const deleteMeeting = async () => {
 };
 
 const stopMeeting = async () => {
+    isPopupVisible.value = false;
     try {
         await MeetingsApi.finishMeeting([props.meeting.id]);
     } catch (error) {
