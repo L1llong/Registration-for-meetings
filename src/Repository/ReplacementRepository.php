@@ -5,15 +5,18 @@ namespace App\Repository;
 use App\Entity\Replacement;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Doctrine\ORM\EntityManagerInterface;
 
 /**
  * @extends ServiceEntityRepository<Replacement>
  */
 class ReplacementRepository extends ServiceEntityRepository
 {
-    public function __construct(ManagerRegistry $registry)
+    private EntityManagerInterface $entityManager;
+    public function __construct(ManagerRegistry $registry, EntityManagerInterface $entityManager)
     {
         parent::__construct($registry, Replacement::class);
+        $this->entityManager = $entityManager;
     }
     public function getRowsByColumn($column,$value)
     {
@@ -22,6 +25,12 @@ class ReplacementRepository extends ServiceEntityRepository
             ->setParameter('value', $value)
             ->getQuery()
             ->getResult();
+    }
+
+    public function delete(Replacement $replacement): void
+    {
+        $this->entityManager->remove($replacement);
+        $this->entityManager->flush();
     }
     //    /**
     //     * @return Replacement[] Returns an array of Replacement objects
