@@ -18,7 +18,18 @@ class RegistrationController extends AbstractController
     #[Route('/admin/register', name: 'app_register_form', methods: 'GET')]
     public function login(Request $request): Response
     {
-        return $this->render('registration/register.html.twig');
+        $user = $this->getUser();
+        if (!$user) {
+            $username = false;
+            $isAdmin = false;
+        } else {
+            $isAdmin = in_array("ROLE_ADMIN", $user->getRoles());
+            $username = $user->getUsername();
+        }
+        return $this->render('registration/register.html.twig', [
+            'username' => $username,
+            'isAdmin' => $isAdmin
+        ]);
     }
 
     //#[Route('/admin/register', name: 'app_register')]

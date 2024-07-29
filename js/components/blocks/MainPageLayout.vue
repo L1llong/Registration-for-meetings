@@ -26,20 +26,74 @@
                     </div>
                 </button>
             </div>
+            <div
+                v-if="currentTab===null || currentTab==='completed'"
+                class="input-container__filter"
+            >
+                <div
+                    class="input-container__filter-items"
+                    @click="showFilterInput=!showFilterInput"
+                >
+                    <div>
+                        Период
+                    </div>
+                    <div>
+                        <img
+                            src="/js/assets/img/filter.svg"
+                            alt=""
+                        >
+                    </div>
+                </div>
+                <div
+                    v-if="showFilterInput"
+                    class="input-container__filter-inputs"
+                >
+                    <div class="input-container__filter-input-group">
+                        <label for="date-from">От:</label>
+                        <input type="date" id="date-from" v-model="filterDatePeriod.start" placeholder="От">
+                    </div>
+                    <div class="input-container__filter-input-group">
+                        <label for="date-to">До:</label>
+                        <input type="date" id="date-to" v-model="filterDatePeriod.finish" placeholder="До">
+                    </div>
+                    <div v-if="errorMessage.length>0" class="input-container__error-message">{{ errorMessage }}</div>
+                    <button
+                        @click="sendFilterDate"
+                        :disabled="!isFormValid"
+                    >
+                        Показать
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 </template>
 
 <script setup>
-import {ref, watch} from "vue";
+import {computed, ref, watch} from "vue";
+import MeetingsApi from "../../shared/api/meetingsApi";
 
 const props = defineProps({
     searchQuery: String,
-    isHidden: Boolean
+    isHidden: Boolean,
+    startDate: {
+        type: String,
+        required: true
+    },
+    endDate: {
+        type: String,
+        required: true
+    },
 });
-const emit = defineEmits(['update-search-query', 'toggleHidden']);
+const emit = defineEmits(['update-search-query', 'toggleHidden','meetingsChanged']);
 
 const localSearchQuery = ref(props.searchQuery);
+const showFilterInput = ref(false);
+const filterDatePeriod = ref({
+    start: props.startDate,
+    finish: props.endDate
+});
+const errorMessage = ref('');
 
 watch(localSearchQuery, (newValue) => {
     emit('update-search-query', newValue);
@@ -48,7 +102,47 @@ watch(localSearchQuery, (newValue) => {
 const createNewMeeting = () => {
     window.location.href = '/new_meeting';
 };
+
+const currentTab = computed(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get('tab');
+});
+
+const formatDate = (date) => {
+    if (!date) return '';
+    const [year, month, day] = date.split('-');
+    return `${day}-${month}-${year}`;
+};
+
+const isFormValid = computed(() => {
+    return filterDatePeriod.value.start && filterDatePeriod.value.finish;
+});
+
+const sendFilterDate = async () => {
+    if (!isFormValid.value) {
+        errorMessage.value = 'Пожалуйста, заполните оба поля даты';
+        return;
+    }
+
+    const formattedData = {
+        start: formatDate(filterDatePeriod.value.start),
+        finish: formatDate(filterDatePeriod.value.finish)
+    };
+    try {
+        const response = await MeetingsApi.sortMeetingByDate(currentTab.value,formattedData);
+        const responceData = response.data;
+        emit('meetingsChanged', responceData);
+        showFilterInput.value = !showFilterInput.value
+        errorMessage.value = '';
+    } catch (error) {
+        console.error('Error:', error);
+    }
+};
 </script>
+
+<style scoped lang="scss">
+// Ваши стили
+</style>
 
 <style scoped lang="scss">
 
@@ -74,6 +168,10 @@ const createNewMeeting = () => {
     .input-container__search img[data-v-4eaff6ac] {
         width: 50px !important;
         height: 50px !important;
+    }
+
+    .input-container__filter {
+        display: none !important;
     }
 }
 
@@ -134,5 +232,77 @@ const createNewMeeting = () => {
         background-color: #6C11C9;
         color: white;
     }
+}
+
+.input-container__filter {
+    font-size: 20px;
+    cursor: pointer;
+    position: relative;
+
+    .input-container__filter-items {
+        display: flex;
+        gap:15px;
+        align-items: center;
+    }
+
+    .input-container__filter-inputs {
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        position: absolute;
+        bottom:-170px;
+        z-index: 1;
+        gap: 10px;
+        margin-top: 20px;
+        padding: 10px;
+        border: 1px solid #CFCED4;
+        border-radius: 5px;
+        background-color: #f9f9f9;
+
+        .input-container__filter-input-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+
+            label {
+                font-size: 16px;
+                color: #333;
+            }
+
+            input[type="date"] {
+                padding: 10px;
+                border: 1px solid #CFCED4;
+                border-radius: 5px;
+                outline: none;
+                font-size: 16px;
+                color: #333;
+                background-color: #fff;
+
+                &:focus {
+                    border-color: #6C11C9;
+                }
+            }
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            background-color: #6C11C9;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+
+            &:hover {
+                background-color: #5a0fa9;
+            }
+        }
+    }
+}
+.input-container__error-message {
+    color: red;
+    font-size: 14px;
+    margin-top: 5px;
 }
 </style>

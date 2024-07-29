@@ -2,12 +2,17 @@
     <div class="meeting-main-page">
         <MainPageLayout
             :search-query="searchQuery"
+            :start-date = "startDate"
+            :end-date = "endDate"
             @update-search-query="searchQuery = $event"
+            @meetings-changed = "$emit('meetingsChanged', $event)"
+
         />
         <MeetingList
             :meetings="filteredGuests"
             @meeting-deleted="$emit('meetingDeleted', $event)"
             @meeting-rebuild="$emit('meetingRebuild', $event)"
+            @meeting-stop="$emit('meetingStop', $event)"
             @all-meetings-deleted="$emit('allMeetingsDeleted',$event)"
             @all-meetings-rebuild="$emit('allMeetingsRebuild',$event)"
         />
@@ -23,9 +28,18 @@ const props = defineProps({
     meetingList: {
         type: Array,
         required: true,
-    }
+    },
+    startDate: {
+        type: String,
+        required: true
+    },
+    endDate: {
+        type: String,
+        required: true
+    },
 });
-const emit = defineEmits(['allMeetingsDeleted', 'allMeetingsRebuild', 'meetingDeleted', 'meetingRebuild']);
+
+const emit = defineEmits(['allMeetingsDeleted', 'allMeetingsRebuild', 'meetingDeleted', 'meetingRebuild','meetingStop','meetingsChanged']);
 
 const searchQuery = ref('');
 

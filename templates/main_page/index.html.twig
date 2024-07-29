@@ -17,7 +17,10 @@
         window.mountMainPage('#app', {
             username: "{{ username }}",
             meetings: data,
+            meetingsCountArray: {{ counts|json_encode|raw }},
             isAdmin: "{{ isAdmin }}" === "1",
+            startDefault : "{{ start_default }}",
+            finalDefault : "{{ final_default }}",
         });
     </script>
 {% endblock %}

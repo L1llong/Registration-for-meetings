@@ -43,4 +43,19 @@ export default class MeetingsApi extends AxiosWrapper {
         const url = '<url>';
         return this.get(url, {});
     }
+    static sortMeetingByDate(tab,data){
+        if(tab!=null){
+            const url=`/main_page?tab=${tab}`
+            return this.post(url,data)
+        }
+        else{
+            const url=`/main_page`
+            return this.post(url,data)
+        }
+    }
+
+    static saveNewId() {
+        const url = '/create_new_meeting';
+        return this.post(url, {});
+    }
 }
