@@ -59,7 +59,9 @@ class MarkController extends AbstractController
             }
 
             if ($data['reason'] == 'Отпуск') {
-                $date = new \DateTime($data['date']);
+                $dateString = $data['date']; // Предположим, что $data['date'] содержит строку даты в формате 'd-m-Y'
+                $date = \DateTime::createFromFormat('d\/m\/Y', $dateString);
+                //$date = new \DateTime($data['date']);
                 $participant->setDate($date);
                 $participant->setComment($data['comment']);
 
