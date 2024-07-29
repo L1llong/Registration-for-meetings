@@ -98,15 +98,6 @@ const toggleMenu = () => {
     }
 }
 
-@media (min-width: 1032px) {
-    .default-header {
-        top: 0;
-        position: fixed;
-        background: white;
-        z-index: 1000;
-        width: 98%;
-    }
-}
 
 .default-header {
     font-size: 24px;

@@ -22,17 +22,14 @@ const props = defineProps({
         margin: 0 0 0 35px !important;
         color: unset !important;
         font-weight: unset !important;
-        margin-top: 100px;
+        margin-top: 100px !important;
     }
 }
-
 .container {
     font-size: 16px;
     margin-left: 20px;
     margin-right: 20px;
-    margin-top: 100px;
     color: black;
     font-weight: bold;
-	margin-top: 100px;
 }
 </style>

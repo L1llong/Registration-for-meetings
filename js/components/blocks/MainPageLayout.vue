@@ -169,6 +169,10 @@ const sendFilterDate = async () => {
         width: 50px !important;
         height: 50px !important;
     }
+
+    .input-container__filter {
+        display: none !important;
+    }
 }
 
 .main-page-layout {
