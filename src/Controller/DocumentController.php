@@ -49,17 +49,15 @@ class DocumentController extends AbstractController
 
 
         $phpWord = new PhpWord();
-
-
+        $phpWord->setDefaultFontName('Times New Roman Cyr');
         $section = $phpWord->addSection();
-
         // Set page margins
         $section->getStyle()->setMarginTop(Converter::cmToTwip(2)); // top margin in twips (1 inch = 1440 twips)
         $section->getStyle()->setMarginRight(Converter::cmToTwip(1.5)); // right margin in twips
         $section->getStyle()->setMarginBottom(Converter::cmToTwip(2)); // bottom margin in twips
         $section->getStyle()->setMarginLeft(Converter::cmToTwip(2)); // left margin in twips
 
-        $fontName = 'Times New Roman Cyr';
+        $fontName = 'timesnrcyrmt';
         //add font and style
         $fontStyle = new \PhpOffice\PhpWord\Style\Font();
         $fontStyle->setSize(12);
@@ -166,7 +164,11 @@ class DocumentController extends AbstractController
 
 
         // Create a new table
-        $table = $section->addTable(array('cellMargin' => Converter::cmToTwip(0.18)));
+        $table = $section->addTable(array(
+            'cellMargin' => Converter::cmToTwip(0.18),
+            'layout' => \PhpOffice\PhpWord\Style\Table::LAYOUT_FIXED,
+                )
+        );
 
 
         // Set table properties
@@ -189,6 +191,7 @@ class DocumentController extends AbstractController
                 $table->addRow();
                 $table->addCell(Converter::cmToTwip(17.5), array('gridSpan' => 4))->addText($p_i['group'], $fontStyleBold, array('align' => 'center'));
             }
+
             if ($p_i['fileReason'] == "Присутствует") {
                 $table->addRow();
                 $table->addCell(Converter::cmToTwip(0.92))->addText($i . '.', $fontStyle);
@@ -201,39 +204,41 @@ class DocumentController extends AbstractController
                 $table->addCell(Converter::cmToTwip(0.92))->addText($i . '.', $fontStyle);
                 $table->addCell(Converter::cmToTwip(4.87))->addText($p_i['firstName'] . "<w:br/>" . $p_i['secondName'], $fontStyle);
                 $table->addCell(Converter::cmToTwip(8.02))->addText($p_i['post'], $fontStyle);
-
+                $cell = $table->addCell(Converter::cmToTwip(3.69))->addTextRun();
                 if ($p_i['anotherReason'] == 'null') {
                     if ($p_i['comment'] != '')
-                        $table->addCell(Converter::cmToTwip(3.69))->addText($p_i['comment'], $fontStyleRed);
+                        $cell->addText($p_i['comment'], $fontStyleRed);
                 } else {
-                    $cell = $table->addCell(Converter::cmToTwip(3.69))->addTextRun();
                     $cell->addText($p_i['anotherReason'] . "<w:br/>", $fontStyleRedBold);
                     if ($p_i['comment'] != '') {
                         $cell->addText($p_i['comment'], $fontStyleRed);
                         if (isset($p_i['assists'])) {
                             foreach ($p_i['assists'] as $repl) {
                                 $parts = explode(' ', $repl['assistant_name']);
-                                $familia = $parts[0];
+                                $families = $parts[0];
                                 $initials = substr($parts[1], 0, 1) . '.' . substr($parts[2], 0, 1) . '.';
 
-                                $result = $familia . ' ' . $initials;
-                                $cell->addText(', ' . $result . '-зам.', $fontStyleRed);
+                                $result = $families . ' ' . $initials;
+                                $cell->addText(', ' . $result . '- зам.', $fontStyleRed);
                             }
                         }
                     } else {
                         $i = 0;
                         if (isset($p_i['assists'])) {
                             foreach ($p_i['assists'] as $repl) {
+                                $parts = explode(' ', $repl['assistant_name']);
+                                $families = $parts[0];
+                                $initials = (str_split($parts[1]))[0] . '.' . (str_split($parts[1]))[0] . '.';
+                                $result = $families . ' ' . $initials;
                                 if ($i < 1)
-                                    $cell->addText($result . '-зам.', $fontStyleRed);
+                                    $cell->addText($result . '- зам.', $fontStyleRed);
                                 else
-                                    $cell->addText(', ' . $result . '-зам.', $fontStyleRed);
-
+                                    $cell->addText(', ' . $result . '- зам.', $fontStyleRed);
+                                $i += 1;
                             }
                         }
                     }
                 }
-
             } elseif ($p_i['fileReason'] == 'Отсутствует') {
                 $table->addRow();
                 $table->addCell(Converter::cmToTwip(0.92))->addText($i . '.', $fontStyle);
@@ -246,13 +251,33 @@ class DocumentController extends AbstractController
                 $table->addCell(Converter::cmToTwip(0.92))->addText($i . '.', $fontStyle);
                 $table->addCell(Converter::cmToTwip(4.87))->addText($p_i['firstName'] . "<w:br/>" . $p_i['secondName'], $fontStyle);
                 $table->addCell(Converter::cmToTwip(8.02))->addText($p_i['post'], $fontStyle);
-
                 $cell = $table->addCell(Converter::cmToTwip(3.69))->addTextRun();
                 $cell->addText($p_i['fileReason'] . "<w:br/>", $fontStyleRedBold);
-                if ($p_i['comment'] != '')
+
+                $smth_before = false;
+                if (isset($p_i['city'])) {
+                    if ($smth_before) $cell->addText(', ',$fontStyleRed);
+                    $cell->addText($p_i['city'], $fontStyleRed);
+                    $smth_before = true;
+                }
+                if (isset($p_i['date'])) {
+                    if ($smth_before) $cell->addText(', ',$fontStyleRed);
+                    $cell->addText($p_i['date'], $fontStyleRed);
+                    $smth_before = true;
+                }
+                if ($p_i['comment'] != '') {
+                    if ($smth_before) $cell->addText(', ',$fontStyleRed);
                     $cell->addText($p_i['comment'], $fontStyleRed);
-
-
+                    $smth_before = true;
+                }
+                if (isset($p_i['assists'])) {
+                    foreach ($p_i['assists'] as $repl) {
+                        if ($smth_before) $cell->addText(', ',$fontStyleRed);
+                        $parts = explode(' ', $repl['assistant_name']);
+                        $cell->addText($parts[0] . ' ' . mb_substr($parts[1], 0, 1).'. '. mb_substr($parts[2], 0, 1).'. - зам.', $fontStyleRed);
+                        $smth_before = true;
+                    }
+                }
             }
         }
 
@@ -275,7 +300,8 @@ class DocumentController extends AbstractController
     }
 
 
-    #[Route('/document/pdf/{meeting_id}', name: 'app_document_das')]
+    #[
+        Route('/document/pdf/{meeting_id}', name: 'app_document_das')]
     public function generatePDF(int $meeting_id, Request $request, MeetingsServ $meetingsServ, ParticipantServ $participantServ, DocumentServ $documentServ, EntityManagerInterface $em): Response
     {
         $dom = new DOMDocument();
@@ -487,61 +513,58 @@ class DocumentController extends AbstractController
                         $comment_td->setAttribute('style', 'width: 21%; color: red;');
                     }
                 } else {
+                    $smth_before = false;
                     $comment_span_1 = $dom->createElement('span', $p_i['anotherReason']);
                     $comment_span_1->setAttribute('style', 'font-weight: bold; color: red;');
                     $comment_td->appendChild($comment_span_1);
                     if ($p_i['comment'] != '') {
-                        $comment_span_2 = $dom->createElement('span', $p_i['comment']);
-                        $comment_span_2->setAttribute('style', 'color: red;');
-                        $comment_td->appendChild($comment_span_2);
-
-                        if (isset($p_i['assists'])) {
-                            foreach ($p_i['assists'] as $repl) {
-                                $parts = explode(' ', $repl['assistant_name']);
-                                $familia = $parts[0];
-                                $initials = substr($parts[1], 0, 1) . '.' . substr($parts[2], 0, 1) . '.';
-
-                                $result = $familia . ' ' . $initials;
-                                $assist_span = $dom->createElement('span', ', ' . $result . '-зам.');
-                                $assist_span->setAttribute('style', 'color: red;');
-                                $comment_td->appendChild($assist_span);
-                            }
+                        if ($smth_before) $comment_td->appendChild($dom->createElement('span',', '));
+                        $comment_td->appendChild($dom->createElement('span',$p_i['comment']));
+                        $smth_before = true;
+                    }
+                    if (isset($p_i['assists'])) {
+                        foreach ($p_i['assists'] as $repl) {
+                            if ($smth_before) $comment_td->appendChild($dom->createElement('span',', '));
+                            $parts = explode(' ', $repl['assistant_name']);
+                            $comment_td->appendChild($dom->createElement('span',$parts[0] . ' ' . mb_substr($parts[1], 0, 1).'. '. mb_substr($parts[2], 0, 1).'. - зам.'));
+                            $smth_before = true;
                         }
-                    } else {
-                        $i = 0;
-                        if (isset($p_i['assists'])) {
-                            foreach ($p_i['assists'] as $repl) {
-                                $parts = explode(' ', $repl['assistant_name']);
-                                $familia = $parts[0];
-                                $initials = substr($parts[1], 0, 1) . '.' . substr($parts[2], 0, 1) . '.';
-                                $result = $familia . ' ' . $initials;
-                                if ($i < 1) {
-                                    $assist_span = $dom->createElement('span', $result . '-зам.');
-                                    $assist_span->setAttribute('style', 'color: red;');
-                                    $comment_td->appendChild($assist_span);
-                                } else {
-                                    $assist_span = $dom->createElement('span', ', ' . $result . '-зам.');
-                                    $assist_span->setAttribute('style', 'color: red;');
-                                    $comment_td->appendChild($assist_span);
-                                }
-                            }
-                        }
-
-
                     }
                 }
             } elseif ($p_i['fileReason'] == 'Отсутствует') {
 
-                $comment_td = $dom->createElement('td', 'Отсутсвует');
+                $comment_td = $dom->createElement('td', 'Отсутствует');
                 $comment_td->setAttribute('style', 'width: 21%; font-weight: bold; color: red;');
             } else {
+                $smth_before = false;
                 $comment_span_1_reason = $dom->createElement('span', $p_i['fileReason']);
                 $comment_span_1_reason->setAttribute('style', 'font-weight: bold; color: red;');
                 $comment_td->appendChild($comment_span_1_reason);
+                $comment_td->appendChild($dom->createElement('br'));
+                $comment_td->setAttribute('style','color: red;');
+
+                if (isset($p_i['city'])){
+                    if ($smth_before) $comment_td->appendChild($dom->createElement('span',', '));
+                    $comment_td->appendChild($dom->createElement('span',$p_i['city']));
+                    $smth_before=true;
+                }
+                if(isset($p_i['date'])){
+                    if ($smth_before) $comment_td->appendChild($dom->createElement('span',', '));
+                    $comment_td->appendChild($dom->createElement('span','до '.$p_i['date']));
+                    $smth_before=true;
+                }
                 if ($p_i['comment'] != '') {
-                    $comment_span_2_reason = $dom->createElement('span', $p_i['fileReason']);
-                    $comment_span_2_reason->setAttribute('style', 'color: red;');
-                    $comment_td->appendChild($comment_span_2_reason);
+                    if ($smth_before) $comment_td->appendChild($dom->createElement('span',', '));
+                    $comment_td->appendChild($dom->createElement('span',$p_i['comment']));
+                    $smth_before = true;
+                }
+                if (isset($p_i['assists'])) {
+                    foreach ($p_i['assists'] as $repl) {
+                        if ($smth_before) $comment_td->appendChild($dom->createElement('span',', '));
+                        $parts = explode(' ', $repl['assistant_name']);
+                        $comment_td->appendChild($dom->createElement('span',$parts[0] . ' ' . mb_substr($parts[1], 0, 1).'. '. mb_substr($parts[2], 0, 1).'. - зам.'));
+                        $smth_before = true;
+                    }
                 }
 
 
@@ -835,7 +858,7 @@ class DocumentController extends AbstractController
 //                foreach ($p_i['assists'] as $repl) {
 //                    $parts = explode(' ', $repl['assistant_name']);
 //                    $familia = $parts[0];
-//                    $initials = substr($parts[1], 0, 1) . '.' . substr($parts[2], 0, 1) . '.';
+//                    $initials = (str_split($parts[1]))[0] . '.' . (str_split($parts[1]))[0] . '.';
 //
 //                    $result = $familia . ' ' . $initials;
 //                    $assist_span = $dom->createElement('span',', ' . $result . '-зам.');

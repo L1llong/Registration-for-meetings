@@ -281,63 +281,32 @@ class MainPageController extends AbstractController
 //            $comment_td->setAttribute('valign','top');
             $comment_td = $dom->createElement('td');
             if ($p_i['fileReason'] == "Присутствует") {
-
-                $name_span_first = $dom->createElement('span', $p_i['firstName']);
-                $name_span_second = $dom->createElement('span', $p_i['secondName']);
-//                $post_p = $dom->createElement('p', $p_i['post']);
                 $comment_td = $dom->createElement('td', 'Присутствует');
                 $comment_td->setAttribute('style', 'width: 21%; font-weight: bold;');
             } elseif ($p_i['fileReason'] == "Другое") {
-                $name_span_first = $dom->createElement('span', $p_i['firstName']);
-                $name_span_second = $dom->createElement('span', $p_i['secondName']);
-                $post_p = $dom->createElement('p', $p_i['post']);
-
                 if ($p_i['anotherReason'] == 'null') {
                     if ($p_i['comment'] != '') {
                         $comment_td = $dom->createElement('td', $p_i['comment']);
                         $comment_td->setAttribute('style', 'color: red');
                     }
                 } else {
+                    $smth_before=false;
                     $comment_span_1 = $dom->createElement('span', $p_i['anotherReason']);
                     $comment_span_1->setAttribute('style', 'font-weight: bold; color: red;');
                     $comment_td->appendChild($comment_span_1);
+                    $comment_td->setAttribute('style','color: red;');
+                    $comment_td->appendChild($dom->createElement('br'));
                     if ($p_i['comment'] != '') {
-                        $comment_span_2 = $dom->createElement('span', "\n" . $p_i['comment']);
-                        $comment_span_2->setAttribute('style', 'color: red;');
-                        $comment_td->appendChild($comment_span_2);
-
-                        if (isset($p_i['assists'])) {
-                            foreach ($p_i['assists'] as $repl) {
-                                $parts = explode(' ', $repl['assistant_name']);
-                                $familia = $parts[0];
-                                $initials = substr($parts[1], 0, 1) . '.' . substr($parts[2], 0, 1) . '.';
-
-                                $result = $familia . ' ' . $initials;
-                                $assist_span = $dom->createElement('span', ', ' . $result . '-зам.');
-                                $assist_span->setAttribute('style', 'color: red;');
-                                $comment_td->appendChild($assist_span);
-                            }
-                        }
-
-                    } else {
-                        $i = 0;
-                        if (isset($p_i['assists'])) {
-                            foreach ($p_i['assists'] as $repl) {
-                                $parts = explode(' ', $repl['assistant_name']);
-                                $familia = $parts[0];
-                                $initials = substr($parts[1], 0, 1) . '.' . substr($parts[2], 0, 1) . '.';
-
-                                $result = $familia . ' ' . $initials;
-                                if ($i < 1) {
-                                    $assist_span = $dom->createElement('span', $result . '-зам.');
-                                    $assist_span->setAttribute('style', 'color: red;');
-                                    $comment_td->appendChild($assist_span);
-                                } else {
-                                    $assist_span = $dom->createElement('span', ', ' . $result . '-зам.');
-                                    $assist_span->setAttribute('style', 'color: red;');
-                                    $comment_td->appendChild($assist_span);
-                                }
-                            }
+                        if ($smth_before) $comment_td->appendChild($dom->createElement('span',', '));
+                        $comment_td->appendChild($dom->createElement('span',$p_i['comment']));
+                        $smth_before = true;
+                    }
+                    if (isset($p_i['assists'])) {
+                        foreach ($p_i['assists'] as $repl) {
+                            if ($smth_before) $comment_td->appendChild($dom->createElement('span',', '));
+                            $parts = explode(' ', $repl['assistant_name']);
+                            $comment_td->appendChild($dom->createElement('span',$parts[0] . ' ' . mb_substr($parts[1], 0, 1).'. '. mb_substr($parts[2], 0, 1).'. - зам.'));
+                            $smth_before = true;
                         }
                     }
                 }
@@ -345,22 +314,39 @@ class MainPageController extends AbstractController
                 $comment_td = $dom->createElement('td', ' ');
                 $comment_td->setAttribute('style', 'width: 21%; font-weight: bold; color: red;');
             } else {
+                $smth_before = false;
                 $comment_span_1_reason = $dom->createElement('span', $p_i['fileReason']);
                 $comment_span_1_reason->setAttribute('style', 'font-weight: bold; color: red;');
                 $comment_td->appendChild($comment_span_1_reason);
+                $comment_td->appendChild($dom->createElement('br'));
+
+                $comment_td->setAttribute('style', 'color: red;');
 
                 if (isset($p_i['city'])) {
-                    $comment_span_1_reason = $dom->createElement('span', "\n" . $p_i['city']);
-                    $comment_span_1_reason->setAttribute('style', 'color: red;');
-                    $comment_td->appendChild($comment_span_1_reason);
+                    if ($smth_before) $comment_td->appendChild($dom->createElement('span', ', '));
+                    $comment_td->appendChild($dom->createElement('span', $p_i['city']));
+                    $smth_before = true;
                 }
-
-
+                if (isset($p_i['date'])) {
+                    if ($smth_before) $comment_td->appendChild($dom->createElement('span', ', '));
+                    $comment_td->appendChild($dom->createElement('span', 'до ' . $p_i['date']));
+                    $smth_before = true;
+                }
                 if ($p_i['comment'] != '') {
-                    $comment_span_2_reason = $dom->createElement('span', $p_i['fileReason']);
-                    $comment_span_2_reason->setAttribute('style', 'color: red;');
-                    $comment_td->appendChild($comment_span_2_reason);
+                    if ($smth_before) $comment_td->appendChild($dom->createElement('span', ', '));
+                    $comment_td->appendChild($dom->createElement('span', $p_i['comment']));
+                    $smth_before=true;
                 }
+                if (isset($p_i['assists'])) {
+                    foreach ($p_i['assists'] as $repl) {
+                        if ($smth_before) $comment_td->appendChild($dom->createElement('span', ', '));
+                        $parts = explode(' ', $repl['assistant_name']);
+                        $comment_td->appendChild($dom->createElement('span', $parts[0] . ' ' . mb_substr($parts[1], 0, 1) . '. ' . mb_substr($parts[2], 0, 1) . '. - зам.'));
+                        $smth_before = true;
+                    }
+                }
+
+
             }
 
             $participant_tr->appendChild($pos_td);
