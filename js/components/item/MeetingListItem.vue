@@ -71,18 +71,17 @@
             :meeting-id="meeting.id"
             :is-visible="isPopupVisible"
             @delete-meeting="showConfirmationModal('delete')"
-            @stop-meeting='stopMeeting'
+            @stop-meeting="showConfirmationModal('stop')"
             @toggle-popup="togglePopup"
         />
-        <ConfirmModal
-
+        <ConfirmActionByMeetingModal
             v-if="showConfirmModal"
             :action-type="actionType"
+            :message="messageByInfoModal"
             @confirm="confirmAction"
             @cancel="showConfirmModal = false"
             @click.stop
         />
-
     </tr>
 </template>
 
@@ -94,7 +93,7 @@ import RefactorButton from "../../shared/ui/refactorButton/RefactorButton.vue";
 import DeleteButton from "../../shared/ui/deleteButton/DeleteButton.vue";
 import EllipsisButton from "../../shared/ui/ellipsisButton/EllipsisButton.vue";
 import RestoreButton from "../../shared/ui/restoreButton/RestoreButton.vue";
-import ConfirmModal from "../../shared/common/ConfirmModal.vue";
+import ConfirmActionByMeetingModal from "../blocks/ConfirmActionByMeetingModal.vue";
 
 const props = defineProps({
     meeting: {
@@ -107,7 +106,7 @@ const props = defineProps({
     }
 });
 
-const emit = defineEmits(['toggleSelect', 'meeting-deleted', 'meeting-rebuild','meeting-stoped']);
+const emit = defineEmits(['toggleSelect', 'meeting-deleted', 'meeting-rebuild','meeting-stop']);
 
 const isPopupVisible = ref(false);
 const showConfirmModal = ref(false);
@@ -123,39 +122,43 @@ const showConfirmationModal = (type) => {
 };
 
 const confirmAction = async () => {
+    showConfirmModal.value = false;
     if (actionType.value === 'delete') {
         await deleteMeeting();
     } else if (actionType.value === 'restore') {
         await rebuildMeeting();
+    } else if (actionType.value === 'stop') {
+        await stopMeeting();
     }
-    showConfirmModal.value = false;
 };
 
 const rebuildMeeting = async () => {
-    emit('meeting-rebuild', props.meeting.id);
     try {
         await MeetingsApi.rebuildAllMeetings([props.meeting.id]);
     } catch (error) {
         console.error('Ошибка обновления одного:', error);
     }
+    emit('meeting-rebuild', props.meeting.id);
 };
 
 const deleteMeeting = async () => {
-    emit('meeting-deleted', props.meeting.id);
+    isPopupVisible.value = false;
     try {
         await MeetingsApi.deleteMeetings([props.meeting.id]);
     } catch (error) {
         console.error('Ошибка удаления одного:', error);
     }
+    emit('meeting-deleted', props.meeting.id);
 };
 
 const stopMeeting = async () => {
-    emit('meeting-stop', props.meeting.id);
+    isPopupVisible.value = false;
     try {
         await MeetingsApi.finishMeeting([props.meeting.id]);
     } catch (error) {
         console.error('Ошибка остановки:', error);
     }
+    emit('meeting-stop', props.meeting.id);
 };
 
 const openMeetingDetails = () => {
@@ -175,6 +178,21 @@ const hasQueryParams = computed(() => {
 const currentTab = computed(() => {
     const urlParams = new URLSearchParams(window.location.search);
     return urlParams.get('tab');
+});
+
+const messageByInfoModal = computed(() => {
+    if (actionType.value === 'restore') {
+        return 'Собрание переместится в черновики';
+    } else if (actionType.value === 'delete') {
+        if (currentTab.value === 'basket') {
+            return 'Собрание удалится навсегда';
+        } else {
+            return 'Собрание переместится в корзину';
+        }
+    } else if (actionType.value === 'stop') {
+        return 'Собрание переместится в завершенные';
+    }
+    return 'Что-то не так';
 });
 </script>
 

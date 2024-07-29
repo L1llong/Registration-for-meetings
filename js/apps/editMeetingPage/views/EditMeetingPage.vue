@@ -147,13 +147,6 @@ const saveAs = async () => {
 
 <style lang="scss">
 
-.createMeeting__footer {
-  position: fixed;
-  bottom: 0;
-  width: 97%;
-  background: white;
-}
-
 
 input[type="checkbox"]:checked {
   accent-color: #9A41FE;
