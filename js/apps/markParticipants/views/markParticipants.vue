@@ -71,6 +71,7 @@
       @close-markModal="closeMarkModal"
       @mark-participant="markParticipantInList"
       @switch-tab="changeAbsenceReason"
+      @show-city-input="setOtherCity"
   />
 </template>
 
@@ -224,14 +225,17 @@ const openModal = (participant, index) => {
   selectedParticipantName.value = participant.name;
   selectedParticipantIndex.value = index + '.';
   assistants.value = participant.assistants;
+
+  const otherCity = markInfo.value.find(el => el.id === participant.id).otherCity;
+
   participantData.value = {
     ...participant,
     anotherReason: participant.anotherReason || '',
     comment: participant.comment || '',
     selectedAssistants: participant.selectedAssistants || [],
     holidayDate: participant.holidayDate || '',
-    tripPlace: markInfo.value.find(el => el.id === participant.id).tripPlace || 'Москва',
-    otherCity: markInfo.value.find(el => el.id === participant.id).otherCity || '',
+    tripPlace: otherCity !== '' ? 'Нет варианта' : (markInfo.value.find(el => el.id === participant.id).tripPlace || 'Москва'),
+    otherCity: otherCity || '',
   };
   isHiddenModal.value = true;
 }
@@ -252,6 +256,15 @@ const handleClick = (tab) => {
 const changeAbsenceReason = (reason) => {
     participantData.value.reason = reason;
 }
+
+const setOtherCity = (isShown) => {
+    if (isShown) {
+        participantData.value.otherCity = ' ';
+    } else {
+        participantData.value.otherCity = '';
+    }
+}
+
 </script>
 
 <style lang="scss">

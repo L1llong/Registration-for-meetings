@@ -120,9 +120,7 @@
                   <option value="Санкт-Петербург">
                     Санкт-Петербург
                   </option>
-                  <option
-                      value="Нет варианта"
-                  >
+                  <option value="Нет варианта">
                     Нет варианта
                   </option>
                 </select>
@@ -329,7 +327,7 @@ const props = defineProps({
     meetingId: Number,
 });
 
-const emit = defineEmits(['mark-participant', 'close-markModal', 'switch-tab']);
+const emit = defineEmits(['mark-participant', 'close-markModal', 'switch-tab', 'show-city-input']);
 
 let showCalendar = ref(false);
 
@@ -347,12 +345,16 @@ const formatDate = (date) => {
 const handleDayClick = (day) => {
     showCalendar.value = false;
     props.participantData.holidayDate = formatDate(day.date);
-
 }
-let showInput = ref(false);
+
+let showInput = computed(() => props.participantData.otherCity !== '');
 
 function handleSelectChange(event) {
-    showInput.value = event.target.value === 'Нет варианта';
+    if (event.target.value === 'Нет варианта') {
+        emit('show-city-input', true);
+    } else  {
+        emit('show-city-input', false);
+    }
 }
 
 let selectIsHidden = ref(true);
@@ -411,7 +413,7 @@ const markAbsence = () => {
             reason: 'Командировка',
             comment: props.participantData.comment,
             assistant: props.participantData.selectedAssistants,
-            city: props.participantData.tripPlace || props.participantData.otherCity,
+            city: props.participantData.otherCity.trim() || props.participantData.tripPlace.trim(),
         };
         MarkApi.markPresence(markInfo, props.meetingId)
             .then((response) => {
