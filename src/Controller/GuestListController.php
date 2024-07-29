@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Repository\AssistanceRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -215,8 +216,9 @@ class GuestListController extends AbstractController
         ], 200);
     }
 
-    #[Route('/guestlist/delete/{id}', name: 'delete_guest', methods: ['DELETE'])]
-    public function deletePerson(Request $request, PersonRepository $personRepository, int $id, EntityManagerInterface $entityManager): Response
+
+    #[Route('/guestlist/delete/{id}', name: 'delete_guest', methods: ['POST'])]
+    public function deletePerson(Request $request, PersonRepository $personRepository, int $id, EntityManagerInterface $entityManager, AssistanceRepository $assistanceRepository): Response
     {
         $person = $personRepository->find($id);
         if (!$person) {
@@ -226,6 +228,21 @@ class GuestListController extends AbstractController
             ], 404);
         }
         $person->setDeleted(true);
+
+        $relations = $assistanceRepository->getRowsByColumn('boss', $person->getId());
+        if (!empty($relations)) {
+            foreach ($relations as $relation) {
+                $entityManager->remove($relation);
+            }
+        }
+
+        $relations = $assistanceRepository->getRowsByColumn('assistant', $person->getId());
+        if (!empty($relations)) {
+            foreach ($relations as $relation) {
+                $entityManager->remove($relation);
+            }
+        }
+
         $entityManager->flush();
 
         return new JsonResponse([

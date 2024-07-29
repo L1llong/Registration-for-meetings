@@ -155,6 +155,15 @@ class DocumentServ
                             'comment' => $part['comment'],
                         ];
                     }
+                }elseif($part['reason'] == ''){
+                    $data[] = [
+                        'firstName' => $firstName,
+                        'secondName' => $secondName,
+                        'post' => $post,
+                        'group' => $pg['name'],
+
+                        'fileReason' => "Отсутствует",
+                    ];
                 }
             }
         }
