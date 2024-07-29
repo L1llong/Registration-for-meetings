@@ -56,13 +56,13 @@ class MainPageController extends AbstractController
         }
         if ($active_tab == 'completed')
         {
-            $start_default = (new \DateTime())->setTime(0, 0, 0);
-            $final_default = new \DateTime('+7 days');
+            $start_default = (new \DateTime())->setTime(0, 0, 0)->modify('-7 days');
+            $final_default = (new \DateTime())->setTime(23, 59, 59);
         }
         else
         {
-            $start_default = (new \DateTime())->setTime(0, 0, 0)->modify('-7 days');
-            $final_default = (new \DateTime())->setTime(23, 59, 59);
+            $start_default = (new \DateTime())->setTime(0, 0, 0);
+            $final_default = new \DateTime('+7 days');
         }
 
         if ($request->isMethod('POST')) {
@@ -71,6 +71,7 @@ class MainPageController extends AbstractController
                 'tab' => $active_tab,
                 'username' => $username,
                 'counts' => $counts,
+                'period' => $period,
             ], 201);
         }
 
