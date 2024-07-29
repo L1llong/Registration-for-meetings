@@ -20,13 +20,7 @@ use SymfonyBundleFrameworkBundleControllerAbstractController;
 use SymfonyComponentHttpFoundationResponse;
 use SymfonyComponentRoutingAnnotationRoute;
 use DoctrineORMEntityManagerInterface;
-use AppEntityPerson;
-use App\Entity\Category;
-use App\Entity\Limit;
-use App\Entity\MoneyOperation;
-use App\Service\CategoryService;
-use App\Service\MoneyOperationService;
-use App\Service\LimitService;
+
 use Symfony\Component\HttpFoundation\Request;
 
 class MarkController extends AbstractController
